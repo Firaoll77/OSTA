@@ -1,0 +1,192 @@
+const nodemailer = require('nodemailer');
+const fs = require('fs');
+const path = require('path');
+
+// Email configuration - use environment variables in production
+const transporter = nodemailer.createTransporter({
+  host: process.env.SMTP_HOST || 'smtp.gmail.com',
+  port: process.env.SMTP_PORT || 587,
+  secure: false,
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS
+  }
+});
+
+const sendApprovalTemplateEmail = async (application, admin, comment) => {
+  console.log('=== Starting Email Sending Process ===');
+  console.log('Recipient Email:', admin.email);
+  console.log('SMTP Configuration:', {
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: process.env.SMTP_PORT || 587,
+    user: process.env.SMTP_USER,
+    from: process.env.SMTP_FROM || 'noreply@osta.gov.et',
+    secure: process.env.SMTP_SECURE || false
+  });
+  
+  try {
+    // Populate student and university data
+    await application.populate('studentId universityId');
+    
+    const student = application.studentId;
+    const university = application.universityId;
+    
+    // Create email template with student information
+    const emailTemplate = `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Application Approved - Student Information</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .header { background: #2563eb; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .info-section { background: #f8f9fa; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .info-row { margin: 8px 0; }
+        .label { font-weight: bold; color: #374151; }
+        .value { color: #1f2937; }
+        .footer { background: #f3f4f6; padding: 15px; text-align: center; font-size: 12px; color: #6b7280; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎉 Application Approved</h1>
+        <p>Student Information & Approval Letter Details</p>
+    </div>
+    
+    <div class="content">
+        <h2>Student Information</h2>
+        <div class="info-section">
+            <div class="info-row">
+                <span class="label">Full Name:</span> 
+                <span class="value">${student.firstName} ${student.lastName}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Email:</span> 
+                <span class="value">${student.email}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Phone:</span> 
+                <span class="value">${student.phone || 'Not provided'}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Student ID:</span> 
+                <span class="value">${student.studentId || 'Not provided'}</span>
+            </div>
+        </div>
+
+        <h2>University Information</h2>
+        <div class="info-section">
+            <div class="info-row">
+                <span class="label">University:</span> 
+                <span class="value">${university.name}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Department:</span> 
+                <span class="value">${application.department || 'Not specified'}</span>
+            </div>
+        </div>
+
+        <h2>Application Details</h2>
+        <div class="info-section">
+            <div class="info-row">
+                <span class="label">Application ID:</span> 
+                <span class="value">${application._id}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Title:</span> 
+                <span class="value">${application.title || 'Not specified'}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Start Date:</span> 
+                <span class="value">${application.startDateRequested ? new Date(application.startDateRequested).toLocaleDateString() : 'Not specified'}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">End Date:</span> 
+                <span class="value">${application.endDateRequested ? new Date(application.endDateRequested).toLocaleDateString() : 'Not specified'}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Approved By:</span> 
+                <span class="value">${admin.firstName} ${admin.lastName} (${admin.email})</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Approved At:</span> 
+                <span class="value">${new Date().toLocaleString()}</span>
+            </div>
+        </div>
+
+        ${comment ? `
+        <h2>Admin Comment</h2>
+        <div class="info-section">
+            <p style="font-style: italic;">"${comment}"</p>
+        </div>
+        ` : ''}
+
+        <div style="margin-top: 30px; padding: 20px; background: #ecfdf5; border-left: 4px solid #10b981; border-radius: 5px;">
+            <h3 style="color: #065f46; margin-top: 0;">📋 Copy-Paste Ready Information</h3>
+            <p><strong>Student:</strong> ${student.firstName} ${student.lastName}</p>
+            <p><strong>Email:</strong> ${student.email}</p>
+            <p><strong>University:</strong> ${university.name}</p>
+            <p><strong>Department:</strong> ${application.department || 'Not specified'}</p>
+            <p><strong>Application ID:</strong> ${application._id}</p>
+            <p><strong>Period:</strong> ${application.startDateRequested ? new Date(application.startDateRequested).toLocaleDateString() : 'TBD'} - ${application.endDateRequested ? new Date(application.endDateRequested).toLocaleDateString() : 'TBD'}</p>
+        </div>
+
+        <div style="margin-top: 20px; padding: 20px; background: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 5px;">
+            <h3 style="color: #92400e; margin-top: 0;">⚠️ Next Step Required</h3>
+            <p>Please create and upload the approval letter using the student information above.</p>
+            <p>After uploading, the student will automatically receive a download notification.</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>OSTA Internship Portal - Automated Email</p>
+        <p>This email contains student information for the approved internship application.</p>
+    </div>
+</body>
+</html>
+    `;
+
+    const mailOptions = {
+      from: process.env.SMTP_FROM || 'noreply@osta.gov.et',
+      to: admin.email,
+      subject: `📋 Student Info Template - ${student.firstName} ${student.lastName} (${university.name})`,
+      html: emailTemplate
+    };
+
+    console.log('Sending email with options:', {
+      from: mailOptions.from,
+      to: mailOptions.to,
+      subject: mailOptions.subject
+    });
+    
+    const info = await transporter.sendMail(mailOptions);
+    console.log('✅ Email sent successfully!', {
+      messageId: info.messageId,
+      response: info.response,
+      envelope: info.envelope
+    });
+    
+  } catch (error) {
+    console.error('❌ Failed to send approval email:', {
+      error: error.message,
+      stack: error.stack,
+      response: error.response
+    });
+    
+    // Log SMTP configuration (without password)
+    console.log('SMTP Config (password hidden):', {
+      host: process.env.SMTP_HOST,
+      port: process.env.SMTP_PORT,
+      user: process.env.SMTP_USER,
+      secure: process.env.SMTP_SECURE
+    });
+    
+    // Don't throw error to prevent breaking the approval process
+  }
+};
+
+module.exports = {
+  sendApprovalTemplateEmail
+};

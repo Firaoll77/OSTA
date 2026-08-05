@@ -1,0 +1,743 @@
+export type Language = 'en' | 'am' | 'om';
+
+export interface Translations {
+  // Navigation
+  home: string;
+  applyNow: string;
+  trackApplication: string;
+  announcements: string;
+  faq: string;
+  contact: string;
+  login: string;
+  logout: string;
+  dashboard: string;
+  
+  // Common
+  loading: string;
+  error: string;
+  success: string;
+  submit: string;
+  cancel: string;
+  save: string;
+  edit: string;
+  delete: string;
+  search: string;
+  filter: string;
+  export: string;
+  download: string;
+  upload: string;
+  close: string;
+  open: string;
+  view: string;
+  back: string;
+  next: string;
+  previous: string;
+  confirm: string;
+  yes: string;
+  no: string;
+  
+  // Application
+  applicationForm: string;
+  personalInformation: string;
+  documents: string;
+  review: string;
+  fullName: string;
+  studentId: string;
+  email: string;
+  phone: string;
+  university: string;
+  department: string;
+  status: string;
+  applicationId: string;
+  submissionDate: string;
+  reviewDate: string;
+  
+  // Documents
+  studentIdDocument: string;
+  universityLetter: string;
+  cvResume: string;
+  uploadDocument: string;
+  downloadSummary: string;
+  documentRequired: string;
+  documentOptional: string;
+  
+  // Status
+  pending: string;
+  approved: string;
+  rejected: string;
+  submitted: string;
+  draft: string;
+  underReview: string;
+  
+  // Admin
+  adminDashboard: string;
+  manageApplications: string;
+  manageUniversities: string;
+  manageStudents: string;
+  systemSettings: string;
+  profileSettings: string;
+  statistics: string;
+  totalApplications: string;
+  totalStudents: string;
+  totalUniversities: string;
+  recentActivity: string;
+  
+  // Form Fields
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  gender: string;
+  address: string;
+  city: string;
+  region: string;
+  postalCode: string;
+  emergencyContact: string;
+  academicYear: string;
+  gpa: string;
+  
+  // Messages
+  applicationSubmitted: string;
+  applicationApproved: string;
+  applicationRejected: string;
+  documentUploaded: string;
+  profileUpdated: string;
+  passwordChanged: string;
+  invalidCredentials: string;
+  sessionExpired: string;
+  networkError: string;
+  fileUploadError: string;
+  fileTooLarge: string;
+  invalidFileType: string;
+  
+  // Validation
+  fieldRequired: string;
+  invalidEmail: string;
+  invalidPhone: string;
+  passwordTooShort: string;
+  passwordMismatch: string;
+  
+  // Time & Dates
+  today: string;
+  yesterday: string;
+  tomorrow: string;
+  thisWeek: string;
+  thisMonth: string;
+  thisYear: string;
+  
+  // System
+  systemName: string;
+  welcomeMessage: string;
+  footerCopyright: string;
+  privacyPolicy: string;
+  termsOfService: string;
+  aboutUs: string;
+  howItWorks: string;
+  support: string;
+  
+  // Homepage Content
+  heroTitle: string;
+  heroSubtitle: string;
+  getStarted: string;
+  learnMore: string;
+  howItWorksTitle: string;
+  step1Title: string;
+  step1Description: string;
+  step2Title: string;
+  step2Description: string;
+  step3Title: string;
+  step3Description: string;
+  step4Title: string;
+  step4Description: string;
+  featuresTitle: string;
+  feature1Title: string;
+  feature1Description: string;
+  feature2Title: string;
+  feature2Description: string;
+  feature3Title: string;
+  feature3Description: string;
+  faqSectionTitle: string;
+  faqQuestion1: string;
+  faqAnswer1: string;
+  faqQuestion2: string;
+  faqAnswer2: string;
+  faqQuestion3: string;
+  faqAnswer3: string;
+  readyToStart: string;
+  readyToStartSubtitle: string;
+  
+  // Contact Page
+  contactTitle: string;
+  contactSubtitle: string;
+  officeInformation: string;
+  sendMessage: string;
+  yourName: string;
+  yourEmail: string;
+  subject: string;
+  message: string;
+  
+  // FAQ Page
+  faqPageTitle: string;
+  faqPageSubtitle: string;
+  searchPlaceholder: string;
+  allCategories: string;
+  popularQuestions: string;
+  viewAllFaqs: string;
+}
+
+export const translations: Record<Language, Translations> = {
+  en: {
+    // Navigation
+    home: 'Home',
+    applyNow: 'Apply Now',
+    trackApplication: 'Track Application',
+    announcements: 'Announcements',
+    faq: 'FAQ',
+    contact: 'Contact',
+    login: 'Login',
+    logout: 'Logout',
+    dashboard: 'Dashboard',
+    
+    // Common
+    loading: 'Loading...',
+    error: 'Error',
+    success: 'Success',
+    submit: 'Submit',
+    cancel: 'Cancel',
+    save: 'Save',
+    edit: 'Edit',
+    delete: 'Delete',
+    search: 'Search',
+    filter: 'Filter',
+    export: 'Export',
+    download: 'Download',
+    upload: 'Upload',
+    close: 'Close',
+    open: 'Open',
+    view: 'View',
+    back: 'Back',
+    next: 'Next',
+    previous: 'Previous',
+    confirm: 'Confirm',
+    yes: 'Yes',
+    no: 'No',
+    
+    // Application
+    applicationForm: 'Application Form',
+    personalInformation: 'Personal Information',
+    documents: 'Documents',
+    review: 'Review',
+    fullName: 'Full Name',
+    studentId: 'Student ID',
+    email: 'Email',
+    phone: 'Phone',
+    university: 'University',
+    department: 'Department',
+    status: 'Status',
+    applicationId: 'Application ID',
+    submissionDate: 'Submission Date',
+    reviewDate: 'Review Date',
+    
+    // Documents
+    studentIdDocument: 'Student ID Document',
+    universityLetter: 'University Letter',
+    cvResume: 'CV/Resume',
+    uploadDocument: 'Upload Document',
+    downloadSummary: 'Download Summary',
+    documentRequired: 'Required',
+    documentOptional: 'Optional',
+    
+    // Status
+    pending: 'Pending',
+    approved: 'Approved',
+    rejected: 'Rejected',
+    submitted: 'Submitted',
+    draft: 'Draft',
+    underReview: 'Under Review',
+    
+    // Admin
+    adminDashboard: 'Admin Dashboard',
+    manageApplications: 'Manage Applications',
+    manageUniversities: 'Manage Universities',
+    manageStudents: 'Manage Students',
+    systemSettings: 'System Settings',
+    profileSettings: 'Profile Settings',
+    statistics: 'Statistics',
+    totalApplications: 'Total Applications',
+    totalStudents: 'Total Students',
+    totalUniversities: 'Total Universities',
+    recentActivity: 'Recent Activity',
+    
+    // Form Fields
+    firstName: 'First Name',
+    lastName: 'Last Name',
+    dateOfBirth: 'Date of Birth',
+    gender: 'Gender',
+    address: 'Address',
+    city: 'City',
+    region: 'Region',
+    postalCode: 'Postal Code',
+    emergencyContact: 'Emergency Contact',
+    academicYear: 'Academic Year',
+    gpa: 'GPA',
+    
+    // Messages
+    applicationSubmitted: 'Your application has been submitted successfully.',
+    applicationApproved: 'Your application has been approved.',
+    applicationRejected: 'Your application has been rejected.',
+    documentUploaded: 'Document uploaded successfully.',
+    profileUpdated: 'Profile updated successfully.',
+    passwordChanged: 'Password changed successfully.',
+    invalidCredentials: 'Invalid email or password.',
+    sessionExpired: 'Your session has expired. Please login again.',
+    networkError: 'Network error. Please check your connection.',
+    fileUploadError: 'Failed to upload file. Please try again.',
+    fileTooLarge: 'File size is too large. Maximum size is 10MB.',
+    invalidFileType: 'Invalid file type. Please upload PDF, DOC, or image files.',
+    
+    // Validation
+    fieldRequired: 'This field is required.',
+    invalidEmail: 'Please enter a valid email address.',
+    invalidPhone: 'Please enter a valid phone number.',
+    passwordTooShort: 'Password must be at least 8 characters long.',
+    passwordMismatch: 'Passwords do not match.',
+    
+    // Time & Dates
+    today: 'Today',
+    yesterday: 'Yesterday',
+    tomorrow: 'Tomorrow',
+    thisWeek: 'This Week',
+    thisMonth: 'This Month',
+    thisYear: 'This Year',
+    
+    // System
+    systemName: 'Oromia Internship Management System',
+    welcomeMessage: 'Welcome to the Oromia Science and Technology Authority Internship Portal',
+    footerCopyright: '© 2025 Oromia Science and Technology Authority. All rights reserved.',
+    privacyPolicy: 'Privacy Policy',
+    termsOfService: 'Terms of Service',
+    aboutUs: 'About Us',
+    howItWorks: 'How It Works',
+    support: 'Support',
+    
+    // Homepage Content
+    heroTitle: 'Launch Your Career with OSTA Internships',
+    heroSubtitle: 'Join the Oromia Science and Technology Authority internship program and gain valuable experience in cutting-edge technology fields.',
+    getStarted: 'Get Started',
+    learnMore: 'Learn More',
+    howItWorksTitle: 'How It Works',
+    step1Title: '1. Create Account',
+    step1Description: 'Register as a student with your university credentials.',
+    step2Title: '2. Fill Application',
+    step2Description: 'Complete your details and upload required documents.',
+    step3Title: '3. Review & Approval',
+    step3Description: 'University and OSTA review your submission.',
+    step4Title: '4. Start Internship',
+    step4Description: 'Receive placement and begin your internship journey.',
+    featuresTitle: 'Why Choose OSTA Internships?',
+    feature1Title: 'Real-World Experience',
+    feature1Description: 'Work on actual projects with industry professionals.',
+    feature2Title: 'Skill Development',
+    feature2Description: 'Learn cutting-edge technologies and methodologies.',
+    feature3Title: 'Career Growth',
+    feature3Description: 'Build your network and advance your career prospects.',
+    faqSectionTitle: 'Frequently Asked Questions',
+    faqQuestion1: 'Who can apply for an internship?',
+    faqAnswer1: 'Undergraduate and postgraduate students enrolled at recognized universities in Ethiopia are eligible, subject to program-specific criteria set by OSTA.',
+    faqQuestion2: 'What documents are required?',
+    faqAnswer2: 'At minimum: Student ID and University Letter. A CV (PDF) is optional. Check the Apply page for accepted formats and size limits.',
+    faqQuestion3: 'How long does approval take?',
+    faqAnswer3: 'Reviews are conducted by your university and OSTA. Timing varies, but updates are visible in your dashboard.',
+    readyToStart: 'Ready to start your internship journey?',
+    readyToStartSubtitle: 'Create your account and submit your application today.',
+    
+    // Contact Page
+    contactTitle: 'Contact',
+    contactSubtitle: 'Get in touch with the Oromia Science and Technology Authority regarding the internship portal.',
+    officeInformation: 'Office Information',
+    sendMessage: 'Send us a message',
+    yourName: 'Your Name',
+    yourEmail: 'Your Email',
+    subject: 'Subject',
+    message: 'Message',
+    
+    // FAQ Page
+    faqPageTitle: 'FAQ',
+    faqPageSubtitle: 'Find quick answers about applying, approvals, documents, and more.',
+    searchPlaceholder: 'Search questions...',
+    allCategories: 'All',
+    popularQuestions: 'Popular Questions',
+    viewAllFaqs: 'View All FAQs',
+  },
+  
+  am: {
+    // Navigation
+    home: 'መነሻ',
+    applyNow: 'አሁን ይመዝገቡ',
+    trackApplication: 'ማመልከቻ ይከታተሉ',
+    announcements: 'ማስታወቂያዎች',
+    faq: 'ተደጋጋሚ ጥያቄዎች',
+    contact: 'ያግኙን',
+    login: 'ግባ',
+    logout: 'ውጣ',
+    dashboard: 'ዳሽቦርድ',
+    
+    // Common
+    loading: 'በመጫን ላይ...',
+    error: 'ስህተት',
+    success: 'ተሳክቷል',
+    submit: 'አስገባ',
+    cancel: 'ሰርዝ',
+    save: 'አስቀምጥ',
+    edit: 'አርትዕ',
+    delete: 'ሰርዝ',
+    search: 'ፈልግ',
+    filter: 'ማጣሪያ',
+    export: 'ወደ ውጭ ላክ',
+    download: 'አውርድ',
+    upload: 'ስቀል',
+    close: 'ዝጋ',
+    open: 'ክፈት',
+    view: 'ተመልከት',
+    back: 'ተመለስ',
+    next: 'ቀጣይ',
+    previous: 'ቀዳሚ',
+    confirm: 'አረጋግጥ',
+    yes: 'አዎ',
+    no: 'አይ',
+    
+    // Application
+    applicationForm: 'የማመልከቻ ቅጽ',
+    personalInformation: 'የግል መረጃ',
+    documents: 'ሰነዶች',
+    review: 'ግምገማ',
+    fullName: 'ሙሉ ስም',
+    studentId: 'የተማሪ መለያ',
+    email: 'ኢሜይል',
+    phone: 'ስልክ',
+    university: 'ዩኒቨርሲቲ',
+    department: 'ክፍል',
+    status: 'ሁኔታ',
+    applicationId: 'የማመልከቻ መለያ',
+    submissionDate: 'የማስገባት ቀን',
+    reviewDate: 'የግምገማ ቀን',
+    
+    // Documents
+    studentIdDocument: 'የተማሪ መለያ ሰነድ',
+    universityLetter: 'የዩኒቨርሲቲ ደብዳቤ',
+    cvResume: 'ሲቪ/ሪዝዩሜ',
+    uploadDocument: 'ሰነድ ስቀል',
+    downloadSummary: 'ማጠቃለያ አውርድ',
+    documentRequired: 'አስፈላጊ',
+    documentOptional: 'አማራጭ',
+    
+    // Status
+    pending: 'በመጠባበቅ ላይ',
+    approved: 'ተቀባይነት አግኝቷል',
+    rejected: 'ውድቅ ሆኗል',
+    submitted: 'ተላክ',
+    draft: 'ረቂቅ',
+    underReview: 'በግምገማ ላይ',
+    
+    // Admin
+    adminDashboard: 'የአስተዳዳሪ ዳሽቦርድ',
+    manageApplications: 'ማመልከቻዎችን አስተዳድር',
+    manageUniversities: 'ዩኒቨርሲቲዎችን አስተዳድር',
+    manageStudents: 'ተማሪዎችን አስተዳድር',
+    systemSettings: 'የስርዓት ቅንብሮች',
+    profileSettings: 'የመገለጫ ቅንብሮች',
+    statistics: 'ስታቲስቲክስ',
+    totalApplications: 'ጠቅላላ ማመልከቻዎች',
+    totalStudents: 'ጠቅላላ ተማሪዎች',
+    totalUniversities: 'ጠቅላላ ዩኒቨርሲቲዎች',
+    recentActivity: 'የቅርብ ጊዜ እንቅስቃሴ',
+    
+    // Form Fields
+    firstName: 'የመጀመሪያ ስም',
+    lastName: 'የአባት ስም',
+    dateOfBirth: 'የልደት ቀን',
+    gender: 'ጾታ',
+    address: 'አድራሻ',
+    city: 'ከተማ',
+    region: 'ክልል',
+    postalCode: 'የፖስታ ኮድ',
+    emergencyContact: 'የአደጋ ጊዜ ተገናኝ',
+    academicYear: 'የትምህርት ዓመት',
+    gpa: 'ጂፒኤ',
+    
+    // Messages
+    applicationSubmitted: 'ማመልከቻዎ በተሳካ ሁኔታ ተላክ።',
+    applicationApproved: 'ማመልከቻዎ ተቀባይነት አግኝቷል።',
+    applicationRejected: 'ማመልከቻዎ ውድቅ ሆኗል።',
+    documentUploaded: 'ሰነድ በተሳካ ሁኔታ ተስቀል።',
+    profileUpdated: 'መገለጫ በተሳካ ሁኔታ ተዘመን።',
+    passwordChanged: 'የይለፍ ቃል በተሳካ ሁኔታ ተቀየረ።',
+    invalidCredentials: 'ትክክል ያልሆነ ኢሜይል ወይም የይለፍ ቃል።',
+    sessionExpired: 'የእርስዎ ክፍለ ጊዜ አልቋል። እባክዎ እንደገና ይግቡ።',
+    networkError: 'የአውታረ መረብ ስህተት። ግንኙነትዎን ይፈትሹ።',
+    fileUploadError: 'ፋይል መስቀል አልተሳካም። እባክዎ እንደገና ይሞክሩ።',
+    fileTooLarge: 'የፋይል መጠን በጣም ትልቅ ነው። ከፍተኛ መጠን 10MB ነው።',
+    invalidFileType: 'ትክክል ያልሆነ የፋይል አይነት። እባክዎ PDF፣ DOC ወይም ምስል ፋይሎች ይስቀሉ።',
+    
+    // Validation
+    fieldRequired: 'ይህ መስክ አስፈላጊ ነው።',
+    invalidEmail: 'እባክዎ ትክክለኛ ኢሜይል አድራሻ ያስገቡ።',
+    invalidPhone: 'እባክዎ ትክክለኛ ስልክ ቁጥር ያስገቡ።',
+    passwordTooShort: 'የይለፍ ቃል ቢያንስ 8 ቁምፊዎች ሊኖረው ይገባል።',
+    passwordMismatch: 'የይለፍ ቃሎች አይዛመዱም።',
+    
+    // Time & Dates
+    today: 'ዛሬ',
+    yesterday: 'ትናንት',
+    tomorrow: 'ነገ',
+    thisWeek: 'በዚህ ሳምንት',
+    thisMonth: 'በዚህ ወር',
+    thisYear: 'በዚህ ዓመት',
+    
+    // System
+    systemName: 'የኦሮሚያ ኢንተርንሺፕ አስተዳደር ስርዓት',
+    welcomeMessage: 'ወደ ኦሮሚያ ሳይንስ እና ቴክኖሎጂ ባለስልጣን ኢንተርንሺፕ ፖርታል እንኳን በደህና መጡ',
+    footerCopyright: '© 2025 ኦሮሚያ ሳይንስ እና ቴክኖሎጂ ባለስልጣን። ሁሉም መብቶች የተጠበቁ ናቸው።',
+    privacyPolicy: 'የግላዊነት ፖሊሲ',
+    termsOfService: 'የአገልግሎት ውሎች',
+    aboutUs: 'ስለ እኛ',
+    howItWorks: 'እንዴት እንደሚሰራ',
+    support: 'ድጋፍ',
+    
+    // Homepage Content
+    heroTitle: 'ከኦስታ ኢንተርንሺፕ ጋር ሙያዎን ይጀምሩ',
+    heroSubtitle: 'የኦሮሚያ ሳይንስ እና ቴክኖሎጂ ባለስልጣን ኢንተርንሺፕ ፕሮግራም ይቀላቀሉ እና በዘመናዊ ቴክኖሎጂ ዘርፎች ውስጥ ጠቃሚ ልምድ ያግኙ።',
+    getStarted: 'ጀምር',
+    learnMore: 'ተጨማሪ ይወቁ',
+    howItWorksTitle: 'እንዴት እንደሚሰራ',
+    step1Title: '1. መለያ ይፍጠሩ',
+    step1Description: 'የዩኒቨርሲቲ ምስክርዎችን በመጠቀም እንደ ተማሪ ይመዝገቡ።',
+    step2Title: '2. ማመልከቻ ይሙሉ',
+    step2Description: 'ዝርዝሮችዎን ይሙሉ እና የሚያስፈልጉ ሰነዶች ይስቀሉ።',
+    step3Title: '3. ግምገማ እና ማጽደቅ',
+    step3Description: 'ዩኒቨርሲቲ እና ኦስታ ማስገቢያዎን ይገመግማሉ።',
+    step4Title: '4. ኢንተርንሺፕ ይጀምሩ',
+    step4Description: 'ምደባ ይቀበሉ እና የኢንተርንሺፕ ጉዞዎን ይጀምሩ።',
+    featuresTitle: 'ለምን ኦስታ ኢንተርንሺፕ ይምረጡ?',
+    feature1Title: 'የገሃዱ ዓለም ልምድ',
+    feature1Description: 'ከኢንዱስትሪ ባለሙያዎች ጋር በተግባራዊ ፕሮጀክቶች ላይ ይሰሩ።',
+    feature2Title: 'የክህሎት ልማት',
+    feature2Description: 'ዘመናዊ ቴክኖሎጂዎችን እና ዘዴዎችን ይማሩ።',
+    feature3Title: 'የሙያ እድገት',
+    feature3Description: 'ኔትወርክዎን ይገንቡ እና የሙያ እድሎችዎን ያሳድጉ።',
+    faqSectionTitle: 'ተደጋጋሚ ጥያቄዎች',
+    faqQuestion1: 'ማን ለኢንተርንሺፕ ማመልከት ይችላል?',
+    faqAnswer1: 'በኢትዮጵያ ውስጥ በተመሰከሩ ዩኒቨርሲቲዎች የተመዘገቡ የመጀመሪያ ዲግሪ እና የድህረ ምረቃ ተማሪዎች በኦስታ የተቀመጡ የፕሮግራም ልዩ መስፈርቶች መሰረት ማመልከት ይችላሉ።',
+    faqQuestion2: 'ምን ሰነዶች ያስፈልጋሉ?',
+    faqAnswer2: 'ቢያንስ፦ የተማሪ መለያ እና የዩኒቨርሲቲ ደብዳቤ። ሲቪ (ፒዲኤፍ) አማራጭ ነው። የተቀበሉ ቅርጸቶችን እና የመጠን ገደቦችን ለማወቅ የማመልከቻ ገጹን ይመልከቱ።',
+    faqQuestion3: 'ማጽደቅ ምን ያህል ጊዜ ይወስዳል?',
+    faqAnswer3: 'ግምገማዎች በዩኒቨርሲቲዎ እና በኦስታ ይካሄዳሉ። ጊዜ ይለያያል፣ ነገር ግን ዝማኔዎች በዳሽቦርድዎ ውስጥ ይታያሉ።',
+    readyToStart: 'የኢንተርንሺፕ ጉዞዎን ለመጀመር ዝግጁ ነዎት?',
+    readyToStartSubtitle: 'መለያዎን ይፍጠሩ እና ዛሬ ማመልከቻዎን ያስገቡ።',
+    
+    // Contact Page
+    contactTitle: 'ያግኙን',
+    contactSubtitle: 'ስለ ኢንተርንሺፕ ፖርታል ከኦሮሚያ ሳይንስ እና ቴክኖሎጂ ባለስልጣን ጋር ይገናኙ።',
+    officeInformation: 'የቢሮ መረጃ',
+    sendMessage: 'መልእክት ይላኩልን',
+    yourName: 'ስምዎ',
+    yourEmail: 'ኢሜይልዎ',
+    subject: 'ርዕስ',
+    message: 'መልእክት',
+    
+    // FAQ Page
+    faqPageTitle: 'ተደጋጋሚ ጥያቄዎች',
+    faqPageSubtitle: 'ስለ ማመልከት፣ ማጽደቅ፣ ሰነዶች እና ሌሎችም ፈጣን መልሶች ያግኙ።',
+    searchPlaceholder: 'ጥያቄዎችን ይፈልጉ...',
+    allCategories: 'ሁሉም',
+    popularQuestions: 'ተወዳጅ ጥያቄዎች',
+    viewAllFaqs: 'ሁሉንም ተደጋጋሚ ጥያቄዎች ይመልከቱ',
+  },
+  
+  om: {
+    // Navigation
+    home: 'Mana',
+    applyNow: 'Amma Iyyaadhu',
+    trackApplication: 'Iyyannoo Hordofi',
+    announcements: 'Beeksisaawwan',
+    faq: 'Gaaffiwwan Gaafataman',
+    contact: 'Nu Qunnamaa',
+    login: 'Seeni',
+    logout: 'Baʼi',
+    dashboard: 'Gabatee Hojii',
+    
+    // Common
+    loading: 'Fe\'aa jira...',
+    error: 'Dogoggora',
+    success: 'Milkaaʼe',
+    submit: 'Galchi',
+    cancel: 'Dhiisi',
+    save: 'Olkaaʼi',
+    edit: 'Fooyyessi',
+    delete: 'Haqi',
+    search: 'Barbaadi',
+    filter: 'Calaluu',
+    export: 'Gad Baasi',
+    download: 'Buufadhu',
+    upload: 'Olkaaʼi',
+    close: 'Cufi',
+    open: 'Bani',
+    view: 'Ilaali',
+    back: 'Duubatti',
+    next: 'Itti Aanu',
+    previous: 'Dura',
+    confirm: 'Mirkaneessi',
+    yes: 'Eeyyee',
+    no: 'Lakki',
+    
+    // Application
+    applicationForm: 'Unka Iyyannoo',
+    personalInformation: 'Odeeffannoo Dhuunfaa',
+    documents: 'Ragaalee',
+    review: 'Gamaaggama',
+    fullName: 'Maqaa Guutuu',
+    studentId: 'Lakkoofsa Barataa',
+    email: 'Imeelii',
+    phone: 'Bilbilaa',
+    university: 'Yuunivarsiitii',
+    department: 'Damee',
+    status: 'Haala',
+    applicationId: 'Lakkoofsa Iyyannoo',
+    submissionDate: 'Guyyaa Galchuu',
+    reviewDate: 'Guyyaa Gamaaggamaa',
+    
+    // Documents
+    studentIdDocument: 'Ragaa Lakkoofsa Barataa',
+    universityLetter: 'Xalayaa Yuunivarsiitii',
+    cvResume: 'Seenaa Jireenyaa',
+    uploadDocument: 'Ragaa Olkaaʼi',
+    downloadSummary: 'Cuunfaa Buufadhu',
+    documentRequired: 'Barbaachisaa',
+    documentOptional: 'Filannoo',
+    
+    // Status
+    pending: 'Eegaa jira',
+    approved: 'Fudhatame',
+    rejected: 'Gatame',
+    submitted: 'Ergame',
+    draft: 'Qabatamaa',
+    underReview: 'Gamaaggama Keessa',
+    
+    // Admin
+    adminDashboard: 'Gabatee Bulchaa',
+    manageApplications: 'Iyyannoowwan Bulchi',
+    manageUniversities: 'Yuunivarsiitiileen Bulchi',
+    manageStudents: 'Barattootaa Bulchi',
+    systemSettings: 'Qindaʼina Sirna',
+    profileSettings: 'Qindaʼina Agarsiisa',
+    statistics: 'Istaatiistiksii',
+    totalApplications: 'Iyyannoo Hundaa',
+    totalStudents: 'Barattoota Hundaa',
+    totalUniversities: 'Yuunivarsiitii Hundaa',
+    recentActivity: 'Sochiiwwan Dhiyeenyaa',
+    
+    // Form Fields
+    firstName: 'Maqaa Jalqabaa',
+    lastName: 'Maqaa Abbaa',
+    dateOfBirth: 'Guyyaa Dhaloota',
+    gender: 'Saala',
+    address: 'Teessoo',
+    city: 'Magaalaa',
+    region: 'Naannoo',
+    postalCode: 'Koodii Poostaa',
+    emergencyContact: 'Qunnamtii Balaa',
+    academicYear: 'Waggaa Barnootaa',
+    gpa: 'Qabxii Dimshaashaa',
+    
+    // Messages
+    applicationSubmitted: 'Iyyannoon keessan milkaaʼinaan ergame.',
+    applicationApproved: 'Iyyannoon keessan fudhatame.',
+    applicationRejected: 'Iyyannoon keessan gatame.',
+    documentUploaded: 'Ragaan milkaaʼinaan olkaʼe.',
+    profileUpdated: 'Agarsiisni milkaaʼinaan haaromfame.',
+    passwordChanged: 'Jecha icciitii milkaaʼinaan jijjiirame.',
+    invalidCredentials: 'Imeelii ykn jecha icciitii sirrii miti.',
+    sessionExpired: 'Yeroon keessan xumurame. Maaloo ammas seenaa.',
+    networkError: 'Dogoggora networkii. Walitti dhufeenya keessan sakattaʼaa.',
+    fileUploadError: 'Faayilii olkaʼuun hin milkoofne. Maaloo ammas yaali.',
+    fileTooLarge: 'Hammantaan faayilii baayʼee guddaa dha. Hammantaan olaanaan 10MB dha.',
+    invalidFileType: 'Gosa faayilii sirrii miti. Maaloo faayiloota PDF, DOC ykn suuraa olkaaʼi.',
+    
+    // Validation
+    fieldRequired: 'Dirreen kun barbaachisaa dha.',
+    invalidEmail: 'Maaloo teessoo imeelii sirrii galchaa.',
+    invalidPhone: 'Maaloo lakkoofsa bilbilaa sirrii galchaa.',
+    passwordTooShort: 'Jecha icciitii yoo xiqqaate arfii 8 qabaachuu qaba.',
+    passwordMismatch: 'Jechoonni icciitii hin walsimman.',
+    
+    // Time & Dates
+    today: 'Har\'a',
+    yesterday: 'Kaleessa',
+    tomorrow: 'Bor',
+    thisWeek: 'Torban Kana',
+    thisMonth: 'Ji\'a Kana',
+    thisYear: 'Waggaa Kana',
+    
+    // System
+    systemName: 'Sirna Bulchiinsa Internship Oromiyaa',
+    welcomeMessage: 'Gara Portal Internship Abbaa Aangoo Saayinsii fi Teknooloojii Oromiyaa baga nagaan dhuftan',
+    footerCopyright: '© 2025 Abbaa Aangoo Saayinsii fi Teknooloojii Oromiyaa. Mirgi hundi eegame.',
+    privacyPolicy: 'Imaammata Dhuunfaa',
+    termsOfService: 'Haalota Tajaajilaa',
+    aboutUs: 'Waaʼee Keenya',
+    howItWorks: 'Akkamitti Akka Hojjetu',
+    support: 'Deeggarsa',
+    
+    // Homepage Content
+    heroTitle: 'Internship OSTA waliin Hojii Keessan Jalqabaa',
+    heroSubtitle: 'Sagantaa Internship Abbaa Aangoo Saayinsii fi Teknooloojii Oromiyaa keessa makamaa fi damee teknooloojii ammayyaa keessatti muuxannoo gatii qabu argadhaa.',
+    getStarted: 'Jalqabi',
+    learnMore: 'Dabalataan Beeki',
+    howItWorksTitle: 'Akkamitti Akka Hojjetu',
+    step1Title: '1. Herrega Uumi',
+    step1Description: 'Ragaa yuunivarsiitii keetiin akka barataatti galmeeffadhu.',
+    step2Title: '2. Iyyannoo Guuti',
+    step2Description: 'Bal\'ina kee guutii fi ragaalee barbaachisan olkaaʼi.',
+    step3Title: '3. Gamaaggamaa fi Fudhatama',
+    step3Description: 'Yuunivarsiitii fi OSTA galchii kee ni gamaaggamu.',
+    step4Title: '4. Internship Jalqabi',
+    step4Description: 'Ramaddii fudhattee imala internship keetii jalqabi.',
+    featuresTitle: 'Maaliif Internship OSTA Filachuu Qabda?',
+    feature1Title: 'Muuxannoo Addunyaa Dhugaa',
+    feature1Description: 'Ogeeyyii industirii waliin pirojektii dhugaa irratti hojjedhu.',
+    feature2Title: 'Guddina Dandeettii',
+    feature2Description: 'Teknooloojii fi mala ammayyaa baradhu.',
+    feature3Title: 'Guddina Hojii',
+    feature3Description: 'Networkii kee ijaarrattee carraa hojii keetii guddisi.',
+    faqSectionTitle: 'Gaaffiwwan Gaafataman',
+    faqQuestion1: 'Eenyutu internshipiif iyyachuu dandaʼa?',
+    faqAnswer1: 'Barattoonni digrii jalqabaa fi digrii lammaffaa yuunivarsiitii beekamoo Itoophiyaa keessatti galmeeffaman ulaagaa addaa sagantaa OSTA jalatti iyyachuu dandaʼu.',
+    faqQuestion2: 'Ragaaleen akkamii barbaachisu?',
+    faqAnswer2: 'Yoo xiqqaate: Lakkoofsa Barataa fi Xalayaa Yuunivarsiitii. CV (PDF) filannoo dha. Bifa fudhatamanii fi daangaa hammantaa beekuuf fuula Iyyannoo ilaali.',
+    faqQuestion3: 'Fudhatamni yeroo hammam fudhata?',
+    faqAnswer3: 'Gamaaggamni yuunivarsiitii keetii fi OSTA irraa ni raawwatama. Yeroon garaagarummaa qaba, garuu fooyaʼinsi gabatee hojii kee keessatti ni mulʼata.',
+    readyToStart: 'Imala internship keetii jalqabuuf qophaaʼaa?',
+    readyToStartSubtitle: 'Herrega kee uumii fi har\'a iyyannoo kee galchi.',
+    
+    // Contact Page
+    contactTitle: 'Nu Qunnamaa',
+    contactSubtitle: 'Waaʼee portal internship Abbaa Aangoo Saayinsii fi Teknooloojii Oromiyaa waliin qunnamaa.',
+    officeInformation: 'Odeeffannoo Waajjiraa',
+    sendMessage: 'Ergaa nuu ergaa',
+    yourName: 'Maqaa Keetii',
+    yourEmail: 'Imeelii Keetii',
+    subject: 'Mata Duree',
+    message: 'Ergaa',
+    
+    // FAQ Page
+    faqPageTitle: 'Gaaffiwwan Gaafataman',
+    faqPageSubtitle: 'Waaʼee iyyachuu, fudhatama, ragaalee fi kanneen biroo deebii saffisaa argadhaa.',
+    searchPlaceholder: 'Gaaffiwwan barbaadi...',
+    allCategories: 'Hunda',
+    popularQuestions: 'Gaaffiwwan Jaallataman',
+    viewAllFaqs: 'Gaaffiwwan Gaafataman Hunda Ilaali'
+  },
+};
+
+export const getTranslation = (lang: Language, key: keyof Translations): string => {
+  return translations[lang][key] || translations.en[key];
+};

@@ -1,0 +1,12 @@
+backend
+node_modules
+.env
+.env.local
+.env.development
+.env.production
+.git
+.vscode
+scripts
+src
+check_status.js
+debug_apps.js
