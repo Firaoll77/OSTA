@@ -21,9 +21,9 @@ export interface User {
 export interface Application {
   _id: string;
   status: 'draft' | 'submitted' | 'approved' | 'rejected' | 'pending_letter_upload' | 'completed';
-  studentId: string;
+  studentId: string | { _id: string; name: string; studentId: string; email: string };
   studentName?: string;
-  universityId: string;
+  universityId: string | { _id: string; name: string; code: string };
   universityName?: string;
   fieldId?: string;
   fieldName?: string;
