@@ -871,8 +871,15 @@ function NotificationsSection({ apiBase, token }: { apiBase: string; token: stri
 function SettingsSection({ user }: { user: User | null }) {
   const [name, setName] = useState(user?.name || '');
   const [email] = useState(user?.email || '');
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState(user?.phone || '');
   const [lang, setLang] = useState<string>(typeof window !== 'undefined' ? (localStorage.getItem('lang') || 'en') : 'en');
+  
+  // Track original values for diff view
+  const [originalValues, setOriginalValues] = useState({
+    name: user?.name || '',
+    phone: user?.phone || '',
+    lang: typeof window !== 'undefined' ? (localStorage.getItem('lang') || 'en') : 'en'
+  });
   
   // Password change states
   const [showPasswordForm, setShowPasswordForm] = useState(false);
@@ -884,16 +891,50 @@ function SettingsSection({ user }: { user: User | null }) {
   const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [showDiff, setShowDiff] = useState(false);
   const [profileImage, setProfileImage] = useState('/default-avatar.png');
 
   const apiBase = useMemo(() => process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000', []);
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
-  useEffect(() => { setName(user?.name || ''); }, [user?.name]);
+  useEffect(() => { 
+    setName(user?.name || ''); 
+    setPhone(user?.phone || '');
+    setOriginalValues({
+      name: user?.name || '',
+      phone: user?.phone || '',
+      lang: typeof window !== 'undefined' ? (localStorage.getItem('lang') || 'en') : 'en'
+    });
+  }, [user?.name, user?.phone]);
 
   const save = () => {
+    setShowDiff(true);
+  };
+
+  const confirmSave = () => {
     localStorage.setItem('lang', lang);
+    setOriginalValues({ name, phone, lang });
+    setShowDiff(false);
     alert('Preferences saved (profile updates require backend endpoint).');
+  };
+
+  const cancelSave = () => {
+    setShowDiff(false);
+  };
+
+  const getChanges = () => {
+    const changes: Array<{ field: string; old: string; new: string }> = [];
+    if (originalValues.name !== name) {
+      changes.push({ field: 'Name', old: originalValues.name || 'Not set', new: name });
+    }
+    if (originalValues.phone !== phone) {
+      changes.push({ field: 'Phone', old: originalValues.phone || 'Not set', new: phone });
+    }
+    if (originalValues.lang !== lang) {
+      const langNames: Record<string, string> = { en: 'English', am: 'አማርኛ', om: 'Afaan Oromoo' };
+      changes.push({ field: 'Language', old: langNames[originalValues.lang] || originalValues.lang, new: langNames[lang] || lang });
+    }
+    return changes;
   };
 
   const handlePasswordChange = async () => {
@@ -1552,6 +1593,57 @@ function SettingsSection({ user }: { user: User | null }) {
           </div>
         )}
       </div>
+      
+      {/* Diff View Modal */}
+      {showDiff && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-lg w-full p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-lg shadow-md">
+                📝
+              </div>
+              <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200">Review Changes</h3>
+            </div>
+            
+            <div className="space-y-3 mb-6">
+              {getChanges().map((change, idx) => (
+                <div key={idx} className="rounded-xl border border-gray-200 dark:border-gray-700 p-4 bg-gray-50 dark:bg-gray-900/50">
+                  <div className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">{change.field}</div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-red-600 dark:text-red-400 font-medium line-through text-sm">{change.old}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-green-600 dark:text-green-400 font-medium text-sm">{change.new}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {getChanges().length === 0 && (
+                <div className="text-center text-gray-500 dark:text-gray-400 py-4">
+                  No changes to review
+                </div>
+              )}
+            </div>
+            
+            <div className="flex gap-3">
+              <button
+                onClick={cancelSave}
+                className="flex-1 rounded-xl bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-3 font-semibold transition-all duration-200"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmSave}
+                disabled={getChanges().length === 0}
+                className="flex-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white px-4 py-3 font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Confirm Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       
       <div className="flex justify-end">
         <button 
