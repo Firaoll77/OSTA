@@ -53,6 +53,7 @@ export default function AdminApplicationsPage() {
   }, [debouncedSearchTerm, status]);
 
   const downloadApprovedStudents = async () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
     if (!token) return;
     try {
       const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
