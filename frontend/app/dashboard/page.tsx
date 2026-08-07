@@ -129,7 +129,7 @@ export default function StudentDashboardPage() {
             </div>
             <div>
               <div className="text-xl sm:text-2xl font-semibold text-gray-900">Student Dashboard</div>
-              <div className="text-sm text-gray-600 hidden sm:block">{user?.name ? `Welcome back, ${user.name}!` : "Welcome to your dashboard"}</div>
+              <div className="text-sm text-gray-600 hidden sm:block">{currentUser?.name ? `Welcome back, ${currentUser.name}!` : "Welcome to your dashboard"}</div>
             </div>
           </div>
           <div className="flex items-center gap-3">
