@@ -143,20 +143,20 @@ export default function AdminApplicationsPage() {
                     <Td>
                       <div className="flex flex-col">
                         <span className="font-medium text-gray-900 dark:text-gray-100">
-                          {a.studentId?.name || 'Unknown Student'}
+                          {typeof a.studentId === 'object' && a.studentId?.name ? a.studentId.name : a.studentName || 'Unknown Student'}
                         </span>
-                        <p className="text-sm text-gray-500 font-mono">{a.studentId?.studentId || 'N/A'}</p>
+                        <p className="text-sm text-gray-500 font-mono">{typeof a.studentId === 'object' && a.studentId?.studentId ? a.studentId.studentId : 'N/A'}</p>
                         <span className="text-xs text-gray-500 dark:text-gray-400">
-                          {a.studentId?.email || ''}
+                          {typeof a.studentId === 'object' && a.studentId?.email ? a.studentId.email : ''}
                         </span>
                       </div>
                     </Td>
                     <Td>
                       <div className="flex flex-col">
                         <span className="font-medium text-gray-900 dark:text-gray-100">
-                          {a.universityId?.name || 'Unknown University'}
+                          {typeof a.universityId === 'object' && a.universityId?.name ? a.universityId.name : a.universityName || 'Unknown University'}
                         </span>
-                        {a.universityId?.code && (
+                        {typeof a.universityId === 'object' && a.universityId?.code && (
                           <span className="inline-block mt-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded text-xs font-mono">
                             {a.universityId.code}
                           </span>
@@ -193,16 +193,16 @@ export default function AdminApplicationsPage() {
                 <div className="flex justify-between items-start mb-3">
                   <div>
                     <div className="font-medium text-gray-900 dark:text-gray-100">
-                      {a.studentId?.name || 'Unknown Student'}
+                      {typeof a.studentId === 'object' && a.studentId?.name ? a.studentId.name : a.studentName || 'Unknown Student'}
                     </div>
-                    <div className="text-sm text-gray-500">{a.studentId?.studentId || 'N/A'}</div>
+                    <div className="text-sm text-gray-500">{typeof a.studentId === 'object' && a.studentId?.studentId ? a.studentId.studentId : 'N/A'}</div>
                   </div>
                   <StatusBadge status={a.status} />
                 </div>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-gray-500">University:</span>
-                    <span className="text-gray-900 dark:text-gray-100">{a.universityId?.name || 'N/A'}</span>
+                    <span className="text-gray-900 dark:text-gray-100">{typeof a.universityId === 'object' && a.universityId?.name ? a.universityId.name : a.universityName || 'N/A'}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-500">Submitted:</span>
