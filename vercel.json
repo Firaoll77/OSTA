@@ -2,5 +2,16 @@
   "buildCommand": "cd frontend && npm run build",
   "outputDirectory": "frontend/.next",
   "installCommand": "cd frontend && npm install",
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "env": {
+    "NODE_ENV": "production",
+    "MONGO_URI": "",
+    "SMTP_HOST": "smtp.gmail.com",
+    "SMTP_PORT": "587",
+    "SMTP_SECURE": "false",
+    "SMTP_USER": "",
+    "SMTP_PASS": "",
+    "SMTP_FROM": "noreply@osta.gov.et",
+    "UPLOAD_DIR": "/tmp/uploads"
+  }
 }
