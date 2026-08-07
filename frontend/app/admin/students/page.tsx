@@ -208,7 +208,7 @@ export default function AdminStudentsPage() {
                     </td>
                     <td className="px-6 py-4">
                       <button
-                        onClick={() => handleToggleStatus(student._id, student.active)}
+                        onClick={() => handleToggleStatus(student._id, student.active ?? false)}
                         className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
                       >
                         {student.active ? 'Deactivate' : 'Activate'}
