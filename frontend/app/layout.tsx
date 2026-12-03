@@ -4,42 +4,46 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import logo from "@/srs/image/logo.jpg";
-import { Roboto } from "next/font/google";
 import AuthHeader from "../components/AuthHeader";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { LanguageProvider, useLanguage } from "../lib/language-context";
 import "./globals.css";
 import ClientLayout from "./layout.client";
 
-const roboto = Roboto({
-  variable: "--font-roboto",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
-});
-
 function HeaderComponent() {
   const { t, language } = useLanguage();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [applicationsOpen, setApplicationsOpen] = useState(true);
+
+  useEffect(() => {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+    fetch(`${apiBase}/settings`, { method: "GET", headers: { "Content-Type": "application/json" } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.applications_open === "boolean") {
+          setApplicationsOpen(data.applications_open);
+        }
+      })
+      .catch(() => {});
+  }, []);
   
   return (
-    <header className="sticky top-0 z-50 glass-nav shadow-sm">
+    <header className="sticky top-0 z-50 glass-nav">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
+        <div className="flex justify-between items-center h-16 gap-2">
           {/* Left: Logo + System Name */}
-          <Link href="/" className="flex items-center gap-4 hover:opacity-90 transition-opacity">
-            <div className="relative">
-              <Image
-                src={logo}
-                alt="Oromia Science & Technology logo"
-                className="h-12 w-12 rounded-lg object-cover shadow-sm border border-border flex-shrink-0"
-              />
-              <div className="absolute -bottom-1 -right-1 h-3.5 w-3.5 bg-primary rounded-full border-2 border-background"></div>
-            </div>
+          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 hover:opacity-90 transition-opacity shrink-0">
+            <Image
+              src={logo}
+              alt="Oromia Science & Technology Authority seal"
+              className="h-9 w-9 rounded object-cover border border-border flex-shrink-0"
+            />
             <div className="flex flex-col">
-              <span className="font-bold text-foreground tracking-tight sm:text-lg lg:text-xl leading-tight">
+              <span className="font-semibold text-foreground tracking-tight text-base leading-none">
                 OSTA
               </span>
-              <span className="text-muted-foreground font-medium text-xs sm:text-sm">
+              <span className="hidden sm:block text-muted-foreground text-xs mt-0.5 leading-none">
                 {language === 'am' ? 'የኢንተርንሺፕ አስተዳደር' : 'Internship Portal'}
               </span>
             </div>
@@ -48,16 +52,16 @@ function HeaderComponent() {
           {/* Center: Desktop Navigation Links */}
           <NavigationLinks />
 
-          {/* Right: Language + Auth Buttons + Mobile Toggle */}
-          <div className="flex items-center gap-3 sm:gap-5">
+          {/* Right: Language + Login/Status + Mobile Toggle */}
+          <div className="flex items-center gap-2 sm:gap-3">
             <LanguageSelector />
-            <div className="hidden md:block">
-              <AuthHeader />
-            </div>
+            <AuthHeader />
             <button 
-              className="md:hidden p-2 -mr-2 text-foreground hover:bg-muted rounded-md transition-colors"
+              type="button"
+              className="md:hidden inline-flex items-center justify-center min-h-[40px] min-w-[40px] -mr-1 text-foreground hover:bg-muted rounded-md transition-colors"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Toggle mobile menu"
+              aria-expanded={isMobileMenuOpen}
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 {isMobileMenuOpen ? (
@@ -73,20 +77,23 @@ function HeaderComponent() {
 
       {/* Mobile Drawer Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden absolute top-20 left-0 w-full bg-background border-b border-border shadow-lg animate-in slide-in-from-top-2">
-          <div className="px-4 py-6 space-y-4">
-            <nav className="flex flex-col space-y-4">
-              <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="text-foreground font-medium hover:text-primary transition-colors">{t('home')}</Link>
-              <Link href="/track" onClick={() => setIsMobileMenuOpen(false)} className="text-foreground font-medium hover:text-primary transition-colors">{t('trackApplication')}</Link>
-              <Link href="/announcements" onClick={() => setIsMobileMenuOpen(false)} className="text-foreground font-medium hover:text-primary transition-colors">{t('announcements')}</Link>
-              <Link href="/faq" onClick={() => setIsMobileMenuOpen(false)} className="text-foreground font-medium hover:text-primary transition-colors">{t('faq')}</Link>
-              <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)} className="text-foreground font-medium hover:text-primary transition-colors">{t('contact')}</Link>
+        <div className="md:hidden absolute top-16 left-0 w-full bg-background border-b border-border shadow-lg">
+          <div className="px-4 py-5 space-y-4">
+            <nav className="flex flex-col space-y-1">
+              <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="flex min-h-[44px] items-center rounded-md px-2 text-foreground font-medium hover:bg-muted transition-colors">{t('home')}</Link>
+              <Link href="/track" onClick={() => setIsMobileMenuOpen(false)} className="flex min-h-[44px] items-center rounded-md px-2 text-foreground font-medium hover:bg-muted transition-colors">{t('trackApplication')}</Link>
+              <Link href="/announcements" onClick={() => setIsMobileMenuOpen(false)} className="flex min-h-[44px] items-center rounded-md px-2 text-foreground font-medium hover:bg-muted transition-colors">{t('announcements')}</Link>
+              <Link href="/faq" onClick={() => setIsMobileMenuOpen(false)} className="flex min-h-[44px] items-center rounded-md px-2 text-foreground font-medium hover:bg-muted transition-colors">{t('faq')}</Link>
+              <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)} className="flex min-h-[44px] items-center rounded-md px-2 text-foreground font-medium hover:bg-muted transition-colors">{t('contact')}</Link>
             </nav>
-            <div className="pt-6 border-t border-border flex flex-col gap-4">
-              <Link href="/apply" onClick={() => setIsMobileMenuOpen(false)} className="w-full text-center px-4 py-3 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary-hover transition-colors shadow-sm">{t('applyNow')}</Link>
-              <div className="flex justify-center w-full">
-                <AuthHeader />
-              </div>
+            <div className="pt-4 border-t border-border flex flex-col items-start gap-3">
+              {applicationsOpen ? (
+                <Link href="/apply" onClick={() => setIsMobileMenuOpen(false)} className="w-fit min-h-[48px] inline-flex items-center justify-center rounded-md bg-primary px-6 text-primary-foreground font-medium hover:bg-primary-hover transition-colors">{t('applyNow')}</Link>
+              ) : (
+                <button type="button" disabled aria-disabled="true" className="w-fit min-h-[48px] inline-flex items-center justify-center rounded-md border border-border bg-muted px-6 text-muted-foreground font-medium cursor-not-allowed opacity-70">
+                  Applications Closed
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -96,7 +103,7 @@ function HeaderComponent() {
 }
 
 function NavigationLinks() {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   
   return (
     <nav className="hidden md:flex items-center justify-center gap-6 lg:gap-8 text-sm font-medium text-muted-foreground">
@@ -105,7 +112,6 @@ function NavigationLinks() {
       <Link href="/announcements" className="hover:text-foreground transition-colors whitespace-nowrap">{t('announcements')}</Link>
       <Link href="/faq" className="hover:text-foreground transition-colors whitespace-nowrap">{t('faq')}</Link>
       <Link href="/contact" className="hover:text-foreground transition-colors whitespace-nowrap">{t('contact')}</Link>
-      <Link href="/apply" className="ml-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold hover:bg-primary-hover shadow-sm transition-all whitespace-nowrap">{t('applyNow')}</Link>
     </nav>
   );
 }
@@ -114,20 +120,21 @@ function LanguageSelector() {
   const { language, setLanguage } = useLanguage();
   
   return (
-    <div className="flex items-center gap-2 text-sm">
+    <div className="flex items-center gap-1.5 text-sm">
       <svg className="w-4 h-4 text-muted-foreground hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
       </svg>
+      <label htmlFor="lang" className="sr-only">Language</label>
       <select 
         id="lang" 
         name="lang" 
         value={language}
         onChange={(e) => setLanguage(e.target.value as any)}
-        className="border border-border rounded-md px-2 py-1.5 text-sm bg-transparent text-foreground min-w-[100px] focus:border-foreground focus:outline-none transition-colors"
+        className="min-h-[40px] border border-border rounded-md px-2 py-1.5 text-xs sm:text-sm bg-card text-foreground min-w-0 max-w-[116px] sm:max-w-none focus:border-primary focus:outline-none transition-colors"
       >
         <option value="en">English</option>
         <option value="am">አማርኛ</option>
-        <option value="om">Afaan Oromo</option>
+        <option value="om">Afaan Oromoo</option>
       </select>
     </div>
   );
@@ -204,7 +211,7 @@ function FooterComponent() {
             </div>
             
             <div className="pt-6 border-t border-border">
-              <Link href={{ pathname: "/login", query: { email: "oromiasciencetechnology@gmail.com", password: "qwer1234" } }} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group">
+              <Link href="/login" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group">
                 <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
                 Institutional Login
               </Link>
@@ -212,11 +219,10 @@ function FooterComponent() {
           </div>
         </div>
         
-        <div className="mt-16 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-sm text-muted-foreground">{t('footerCopyright')}</p>
-          <div className="text-sm text-muted-foreground">
-            OSTA © {new Date().getFullYear()} All rights reserved.
-          </div>
+        <div className="mt-12 pt-8 border-t border-border">
+          <p className="text-sm text-muted-foreground">
+            © 2026 Oromia Science and Technology Authority (OSTA). All rights reserved.
+          </p>
         </div>
       </div>
     </footer>
@@ -224,6 +230,11 @@ function FooterComponent() {
 }
 
 function LayoutContent({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isAdmin = pathname?.startsWith('/admin');
+
+  if (isAdmin) return <>{children}</>;
+
   return (
     <>
       <HeaderComponent />
@@ -240,7 +251,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${roboto.variable} antialiased`} suppressHydrationWarning={true}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap"
+        />
+      </head>
+      <body className="antialiased" suppressHydrationWarning={true}>
 
           <LanguageProvider>
             <ClientLayout />

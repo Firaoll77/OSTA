@@ -131,19 +131,19 @@ export default function AdminSignaturePage() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border">
+          <div className="" rounded-lg p-4 border">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <div>
-                <span className="font-medium text-gray-700 dark:text-gray-300">File Name:</span>
-                <p className="text-gray-600 dark:text-gray-400">{signature.originalName}</p>
+                <span className="font-medium "">File Name:</span>
+                <p className=""">{signature.originalName}</p>
               </div>
               <div>
-                <span className="font-medium text-gray-700 dark:text-gray-300">Type:</span>
-                <p className="text-gray-600 dark:text-gray-400 capitalize">{signature.type}</p>
+                <span className="font-medium "">Type:</span>
+                <p className="" capitalize">{signature.type}</p>
               </div>
               <div>
-                <span className="font-medium text-gray-700 dark:text-gray-300">Uploaded:</span>
-                <p className="text-gray-600 dark:text-gray-400">
+                <span className="font-medium "">Uploaded:</span>
+                <p className=""">
                   {new Date(signature.createdAt).toLocaleDateString()}
                 </p>
               </div>
@@ -161,7 +161,7 @@ export default function AdminSignaturePage() {
         <div
           className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors ${
             dragActive
-              ? 'border-gray-900 bg-gray-50 dark:bg-gray-700'
+              ? 'border-gray-900 "'
               : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
           }`}
           onDragEnter={handleDrag}
@@ -192,12 +192,12 @@ export default function AdminSignaturePage() {
               <p className="text-lg font-medium text-gray-900 dark:text-white">
                 {isUploading ? 'Uploading...' : 'Drop your signature file here'}
               </p>
-              <p className="text-gray-600 dark:text-gray-400">
+              <p className=""">
                 or click to browse files
               </p>
             </div>
 
-            <div className="text-sm text-gray-500 dark:text-gray-400">
+            <div className="text-sm "">
               <p>Supported formats: PNG, JPEG, PDF</p>
               <p>Maximum size: 5MB</p>
             </div>
@@ -206,11 +206,11 @@ export default function AdminSignaturePage() {
       </div>
 
       {/* Instructions */}
-      <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-6 border border-gray-200 dark:border-gray-600">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">
+      <div className="" rounded-lg p-6 border "">
+        <h3 className="text-lg font-semibold " mb-3">
           Signature Guidelines
         </h3>
-        <div className="space-y-2 text-gray-700 dark:text-gray-300">
+        <div className="space-y-2 "">
           <p>• <strong>Image signatures:</strong> Use PNG or JPEG with transparent background for best results</p>
           <p>• <strong>PDF signatures:</strong> Upload a PDF containing your signature for official documents</p>
           <p>• <strong>Quality:</strong> Ensure your signature is clear and high-resolution</p>

@@ -94,7 +94,7 @@ export default function AuthHeader() {
             {user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
           </div>
           <span className="hidden sm:inline">{user.name || user.email}</span>
-          <span className="text-xs text-gray-500">({getRoleDisplayName(user.role)})</span>
+          <span className="text-xs text-muted-foreground">({getRoleDisplayName(user.role)})</span>
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
           </svg>
@@ -102,9 +102,9 @@ export default function AuthHeader() {
 
         {showDropdown && (
           <div className="absolute right-0 top-full mt-2 w-48 bg-card border border-border rounded-lg shadow-lg z-50 overflow-hidden">
-            <div className="p-3 border-b">
-              <div className="font-medium text-sm">{user.name || user.email}</div>
-              <div className="text-xs text-gray-500">{getRoleDisplayName(user.role)}</div>
+            <div className="p-3 border-b border-border">
+              <div className="font-medium text-sm text-foreground">{user.name || user.email}</div>
+              <div className="text-xs text-muted-foreground">{getRoleDisplayName(user.role)}</div>
             </div>
             <div className="py-1">
               <Link
@@ -134,7 +134,7 @@ export default function AuthHeader() {
               )}
               <button
                 onClick={logout}
-                className="block w-full text-left px-3 py-2 text-sm hover:bg-muted text-red-500 font-medium transition-colors"
+                className="block w-full text-left px-3 py-2 text-sm hover:bg-muted text-[#ff5630] font-medium transition-colors"
               >
                 Logout
               </button>
@@ -146,13 +146,11 @@ export default function AuthHeader() {
   }
 
   return (
-    <>
-      <Link href="/login" className="inline-flex items-center justify-center rounded-md border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted transition-colors">
-        Login
-      </Link>
-      <Link href="/register" className="inline-flex items-center justify-center rounded-md bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:bg-primary-hover transition-colors">
-        Register
-      </Link>
-    </>
+    <Link
+      href="/login"
+      className="inline-flex min-h-[40px] items-center justify-center rounded-md border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted whitespace-nowrap"
+    >
+      Login
+    </Link>
   );
 }

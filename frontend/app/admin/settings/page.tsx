@@ -9,9 +9,9 @@ export default function AdminSettingsPage() {
       title="System Settings" 
       description="Configure system-wide settings and preferences."
     >
-      <div className="rounded-xl border bg-white dark:bg-gray-800 p-6 shadow-sm mb-6">
-        <h2 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">Planned Features</h2>
-        <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
+      <div className="rounded-2xl p-5" style={{ backgroundColor: "var(--adm-surface)", boxShadow: "var(--adm-shadow-card)" }} mb-6">
+        <h2 className="text-lg font-semibold mb-3 "">Planned Features</h2>
+        <ul className="space-y-2 text-sm "">
           <li>• System configuration</li>
           <li>• Email templates</li>
           <li>• Notification settings</li>
@@ -21,9 +21,9 @@ export default function AdminSettingsPage() {
         </ul>
       </div>
 
-      <div className="rounded-xl border bg-white dark:bg-gray-800 p-6 shadow-sm">
-        <h2 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">Current Configuration</h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+      <div className="rounded-2xl p-5" style={{ backgroundColor: "var(--adm-surface)", boxShadow: "var(--adm-shadow-card)" }}">
+        <h2 className="text-lg font-semibold mb-3 "">Current Configuration</h2>
+        <p className="text-sm "">
           System settings are currently managed through environment variables and database configuration.
         </p>
         <div className="mt-3">

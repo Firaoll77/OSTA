@@ -355,8 +355,8 @@ Generated on: ${new Date().toLocaleString()}
         <div className="bg-white dark:bg-gray-800/50 rounded-2xl shadow-lg px-6 py-4 mb-8 flex items-center justify-between border border-gray-200 dark:border-gray-700">
           <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100">Apply for Internship</h1>
           <div className="flex items-center gap-4">
-            <button className="relative rounded-full h-10 w-10 flex items-center justify-center text-lg text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" aria-label="Notifications">
-              🔔
+            <button className="relative rounded-lg border border-border h-9 w-9 flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors" aria-label="Notifications" onClick={() => {}}>
+              <i className="fi fi-rr-bell text-base" />
               <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500"></span>
             </button>
             <button onClick={() => { localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href='/'; }} className="rounded-full border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">Logout</button>
@@ -488,13 +488,15 @@ Generated on: ${new Date().toLocaleString()}
       )}
 
       {step === 4 && (
-        <section className="bg-white dark:bg-gray-800/50 rounded-2xl shadow-lg p-6 sm:p-8 border border-gray-200 dark:border-gray-700 text-center">
-          <div className="text-6xl mb-4">✅</div>
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-2">Application Submitted!</h2>
+        <section className="bg-white dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700 p-6 sm:p-8 text-center">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+            <i className="fi fi-rr-check-circle text-3xl text-green-600 dark:text-green-400" />
+          </div>
+          <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">Application Submitted!</h2>
           <p className="text-gray-600 dark:text-gray-300 mb-6">An administrator will review your documents. You will receive a notification upon approval.</p>
-          <div className="flex items-center justify-center gap-4 pt-2">
-            <button onClick={()=>{ window.location.href = '/dashboard'; }} className="rounded-full bg-blue-600 text-white px-6 py-2.5 text-sm font-semibold hover:bg-blue-700 transition-colors shadow-md hover:shadow-lg">Go to Dashboard</button>
-            <button onClick={downloadSummary} className="rounded-full border border-gray-300 dark:border-gray-600 px-6 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">Download Summary</button>
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <button onClick={()=>{ window.location.href = '/dashboard'; }} className="rounded-lg bg-primary text-primary-foreground px-6 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors">Go to Dashboard</button>
+            <button onClick={downloadSummary} className="rounded-lg border border-border px-6 py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">Download Summary</button>
           </div>
         </section>
       )}
@@ -505,14 +507,11 @@ Generated on: ${new Date().toLocaleString()}
 
 function StepItem({ label, stepNum, active, done, loading }: { label: string; stepNum: number; active?: boolean; done?: boolean; loading?: boolean }) {
   return (
-    <div className={`flex flex-col items-center gap-2 w-24 ${active ? 'font-semibold text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'}`}>
-      <div className={`h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm transition-colors ${done ? 'bg-green-500 border-green-500 text-white' : active ? 'border-blue-600 dark:border-blue-400' : 'border-gray-300 dark:border-gray-600'}`}>
+    <div className={`flex flex-col items-center gap-2 w-24 ${active ? 'font-semibold text-primary' : 'text-muted-foreground'}`}>
+      <div className={`h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm transition-colors ${done ? 'bg-green-500 border-green-500 text-white' : active ? 'border-primary text-primary' : 'border-border text-muted-foreground'}`}>
         {loading ? (
-          <svg className="animate-spin h-5 w-5 text-blue-600 dark:text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-        ) : (done ? '✓' : stepNum)}
+          <div className="animate-spin h-4 w-4 rounded-full border-2 border-border border-t-primary" />
+        ) : (done ? <i className="fi fi-rr-check text-xs" /> : stepNum)}
       </div>
       <span className="text-xs text-center">{label}</span>
     </div>

@@ -124,8 +124,8 @@ export default function StudentDashboardPage() {
               </svg>
             </button>
             
-            <div className="w-12 h-12 rounded bg-gray-100 flex items-center justify-center text-2xl">
-              🎓
+            <div className="w-10 h-10 rounded bg-gray-100 flex items-center justify-center flex-shrink-0">
+              <i className="fi fi-rr-graduation-cap text-xl text-gray-600" />
             </div>
             <div>
               <div className="text-xl sm:text-2xl font-semibold text-gray-900">Student Dashboard</div>
@@ -134,13 +134,13 @@ export default function StudentDashboardPage() {
           </div>
           <div className="flex items-center gap-3">
             <button 
-              className="relative rounded border border-gray-300 bg-gray-50 p-3 hover:bg-gray-100 transition-colors" 
+              className="relative rounded border border-gray-300 bg-gray-50 p-2.5 hover:bg-gray-100 transition-colors" 
               aria-label="Notifications" 
               onClick={() => setSection("notifications")}
             >
-              <span className="text-xl text-gray-600"></span>
+              <i className="fi fi-rr-bell text-lg text-gray-600" />
               {notifCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-[#1e3a5f] text-white text-xs rounded-full px-2 py-1 font-medium">{notifCount}</span>
+                <span className="absolute -top-1.5 -right-1.5 bg-primary text-white text-xs rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 font-medium">{notifCount}</span>
               )}
             </button>
             <button 
@@ -148,7 +148,7 @@ export default function StudentDashboardPage() {
               className="rounded border border-gray-300 bg-gray-50 text-gray-700 px-4 py-2 text-sm font-medium hover:bg-gray-100 transition-colors"
             >
               <span className="hidden sm:inline">Logout</span>
-              <span className="sm:hidden"></span>
+              <span className="sm:hidden"><i className="fi fi-rr-sign-out-alt text-sm" /></span>
             </button>
           </div>
       </div>
@@ -160,7 +160,7 @@ export default function StudentDashboardPage() {
           <div className="fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-white shadow-xl transform transition-transform duration-300 ease-in-out">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-gray-900">📋 Navigation</h3>
+                <h3 className="text-lg font-semibold text-gray-900">Navigation</h3>
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="rounded p-2 hover:bg-gray-100 transition-colors"
@@ -173,34 +173,34 @@ export default function StudentDashboardPage() {
               <div className="h-1 bg-gray-200 rounded mb-6"></div>
               <nav className="space-y-2">
                 <SidebarButton 
-                  label=" Dashboard (Home)" 
+                  label="Dashboard" 
                   active={section==='overview'} 
                   onClick={() => { setSection('overview'); setIsMobileMenuOpen(false); }} 
                 />
                 <SidebarButton 
-                  label=" My Application" 
+                  label="My Application" 
                   active={section==='application'} 
                   onClick={() => { setSection('application'); setIsMobileMenuOpen(false); }} 
                 />
                 <SidebarButton 
-                  label=" Approval Letter" 
+                  label="Approval Letter" 
                   active={section==='letters'} 
                   onClick={() => { setSection('letters'); setIsMobileMenuOpen(false); }} 
                   disabled={!isApproved} 
                 />
                 <SidebarButton 
-                  label=" Choose Internship Field" 
+                  label="Choose Internship Field" 
                   active={section==='choose'} 
                   onClick={() => { setSection('choose'); setIsMobileMenuOpen(false); }} 
                   disabled={!isApproved} 
                 />
                 <SidebarButton 
-                  label=" Notifications" 
+                  label="Notifications" 
                   active={section==='notifications'} 
                   onClick={() => { setSection('notifications'); setIsMobileMenuOpen(false); }} 
                 />
                 <SidebarButton 
-                  label=" Settings" 
+                  label="Settings" 
                   active={section==='settings'} 
                   onClick={() => { setSection('settings'); setIsMobileMenuOpen(false); }} 
                 />
@@ -214,7 +214,7 @@ export default function StudentDashboardPage() {
           {/* Desktop Sidebar */}
           <aside className="hidden md:block rounded border border-gray-200 bg-white p-6 h-max sticky top-[80px] shadow-sm">
             <div className="mb-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">📋 Navigation</h3>
+            <h3 className="text-base font-semibold text-gray-900 mb-3">Navigation</h3>
               <div className="h-1 bg-gray-200 rounded"></div>
             </div>
           <nav className="space-y-2 text-sm">
@@ -264,39 +264,40 @@ function OverviewSection({ latest, loading, error, isApproved, onDownload, apps 
   const hasApprovalLetter = latest?.approvalLetterPath || false;
   return (
     <>
-      <div className="rounded border border-gray-200 bg-white p-6 shadow-sm">
-        <div className="flex items-center gap-4 mb-4">
-          <div className="w-12 h-12 rounded bg-gray-100 flex items-center justify-center text-2xl">🚀</div>
+        <div className="rounded border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="flex items-center gap-3 mb-4">
+          <i className="fi fi-rr-rocket-lunch text-xl text-primary" />
           <div>
             <div className="text-xl font-semibold text-gray-900">{latest ? "Track Your Journey" : "Start Your Journey"}</div>
-            <p className="text-gray-600 mt-1">{latest ? "Monitor your internship application progress" : "Begin your internship application today"}</p>
+            <p className="text-gray-600 mt-0.5 text-sm">{latest ? "Monitor your internship application progress" : "Begin your internship application today"}</p>
           </div>
         </div>
       </div>
 
       <div className="rounded border border-gray-200 bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded bg-gray-100 flex items-center justify-center text-2xl">📊</div>
+          <div className="flex items-center gap-3">
+            <i className="fi fi-rr-chart-pie-alt text-xl text-primary" />
             <h2 className="text-xl font-semibold text-gray-900">Application Status</h2>
           </div>
           {isApproved && hasApprovalLetter && (
-            <button onClick={onDownload} className="rounded bg-[#1e3a5f] text-white px-4 py-2 font-medium hover:bg-[#2c5282] transition-colors">
-              📥 Download Letter
+            <button onClick={onDownload} className="inline-flex items-center gap-2 rounded bg-primary text-primary-foreground px-4 py-2 font-medium hover:bg-primary-hover transition-colors text-sm">
+              <i className="fi fi-rr-download text-sm" />
+              Download Letter
             </button>
           )}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-          <StatusPill label="Pending Review" active={latest?.status === "submitted" || latest?.status === "under_review"} icon="🟡" />
-          <StatusPill label="Approved" active={latest?.status === "approved"} icon="✅" />
-          <StatusPill label="Rejected" active={latest?.status === "rejected"} icon="❌" />
+          <StatusPill label="Pending Review" active={latest?.status === "submitted" || latest?.status === "under_review"} dotColor="bg-yellow-500" />
+          <StatusPill label="Approved" active={latest?.status === "approved"} dotColor="bg-green-500" />
+          <StatusPill label="Rejected" active={latest?.status === "rejected"} dotColor="bg-red-500" />
         </div>
         {latest && (
           <div className="mt-4 p-3 bg-gray-50 rounded border border-gray-200">
             <div className="text-sm text-gray-800">Current status: <span className="font-semibold capitalize">{latest.status.replace('_', ' ')}</span></div>
             {latest.comments && latest.comments.length > 0 && (
               <div className="mt-3 p-3 bg-white rounded border border-gray-200">
-                <div className="text-sm font-semibold text-gray-700 mb-2">💬 Admin Messages:</div>
+                <div className="text-sm font-semibold text-gray-700 mb-2">Admin Messages:</div>
                 {latest.comments.map((comment: any, index: number) => (
                   <div key={index} className="mb-2 last:mb-0">
                     <div className="text-sm text-gray-600 bg-gray-50 p-2 rounded">
@@ -311,9 +312,10 @@ function OverviewSection({ latest, loading, error, isApproved, onDownload, apps 
                   <div className="mt-3 pt-3 border-t border-gray-200">
                     <Link 
                       href={`/applications/${latest._id}/upload-docs`}
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#1e3a5f] text-white rounded hover:bg-[#2c5282] transition-colors text-sm font-medium"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary-hover transition-colors text-sm font-medium"
                     >
-                      📎 Upload Additional Documents
+                      <i className="fi fi-rr-paperclip text-sm" />
+                      Upload Additional Documents
                     </Link>
                   </div>
                 )}
@@ -323,31 +325,31 @@ function OverviewSection({ latest, loading, error, isApproved, onDownload, apps 
         )}
         {!latest && !loading && (
           <div className="mt-4 p-4 bg-gray-50 rounded border border-gray-200 text-center">
-            <div className="text-2xl mb-2">🎯</div>
-            <div className="text-sm text-gray-800">Ready to start? <Link href="/apply" className="font-medium underline hover:text-[#1e3a5f]">Apply now</Link></div>
+            <i className="fi fi-rr-target text-2xl text-muted-foreground mb-2 block" />
+            <div className="text-sm text-gray-800">Ready to start? <Link href="/apply" className="font-medium underline hover:text-primary">Apply now</Link></div>
           </div>
         )}
-        {loading && <div className="mt-4 text-center text-sm text-gray-600">⏳ Loading...</div>}
+        {loading && <div className="mt-4 flex items-center gap-2 text-sm text-gray-600"><div className="animate-spin h-4 w-4 rounded-full border-2 border-border border-t-foreground" />Loading…</div>}
         {error && <div className="mt-4 p-3 bg-red-50 rounded border border-red-200 text-sm text-red-600">{error}</div>}
       </div>
 
       <div className="rounded border border-gray-200 bg-white p-6 shadow-sm">
-        <div className="flex items-center gap-4 mb-6">
-          <div className="w-12 h-12 rounded bg-gray-100 flex items-center justify-center text-2xl">⚡</div>
+        <div className="flex items-center gap-3 mb-6">
+          <i className="fi fi-rr-bolt text-xl text-primary" />
           <h2 className="text-xl font-semibold text-gray-900">Quick Actions</h2>
         </div>
         <div className="flex flex-wrap gap-4">
-          <Link href="/apply" className="rounded bg-[#1e3a5f] text-white px-6 py-3 font-medium hover:bg-[#2c5282] transition-colors">
-             Apply Now
+          <Link href="/apply" className="inline-flex items-center gap-2 rounded bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary-hover transition-colors">
+            <i className="fi fi-rr-file-add text-sm" /> Apply Now
           </Link>
           {isApproved && hasApprovalLetter && (
-            <button onClick={onDownload} className="rounded bg-[#1e3a5f] text-white px-6 py-3 font-medium hover:bg-[#2c5282] transition-colors">
-             Download Letter
+            <button onClick={onDownload} className="inline-flex items-center gap-2 rounded bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary-hover transition-colors">
+              <i className="fi fi-rr-download text-sm" /> Download Letter
             </button>
           )}
           {isApproved && !hasApprovalLetter && (
-            <div className="rounded bg-gray-200 text-gray-700 px-6 py-3 font-medium">
-             Letter Being Prepared
+            <div className="inline-flex items-center gap-2 rounded bg-gray-200 text-gray-700 px-6 py-3 font-medium">
+              <i className="fi fi-rr-clock text-sm" /> Letter Being Prepared
             </div>
           )}
         </div>
@@ -421,14 +423,13 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
             {!loading && docs && docs.length > 0 && (
               <ul className="space-y-2">
                 {docs.map((d) => (
-                  <li key={d._id} className="flex items-center justify-between gap-2 rounded-xl border-2 border-emerald-300 bg-gradient-to-r from-emerald-50 to-green-50 px-4 py-3 dark:from-emerald-900/20 dark:to-green-900/20 dark:border-emerald-600 shadow-sm">
-                    <div className="truncate">
-                      <span className="font-medium">{d.filename}</span>
-                      <span className="ml-2 text-black/50 dark:text-white/50">{d.mimeType || ''}</span>
+                  <li key={d._id} className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-4 py-3">
+                    <div className="truncate flex items-center gap-2">
+                      <i className="fi fi-rr-file-pdf text-primary text-sm flex-shrink-0" />
+                      <span className="font-medium text-sm text-foreground truncate">{d.filename}</span>
+                      <span className="text-xs text-muted-foreground">{d.mimeType || ''}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <button onClick={() => downloadDoc(d._id, d.filename)} className="rounded border px-2 py-1 hover:bg-black/[.05] dark:hover:bg-white/[.06]">Download</button>
-                    </div>
+                    <button onClick={() => downloadDoc(d._id, d.filename)} className="rounded border border-border px-2 py-1 text-xs hover:bg-muted transition-colors flex-shrink-0">Download</button>
                   </li>
                 ))}
               </ul>
@@ -476,7 +477,10 @@ function LettersSection({ latest, apiBase, token }: { latest?: Application; apiB
         <div className="rounded border p-3 text-sm space-y-3">
           <div className="flex items-center justify-between">
             <div>Latest approval letter</div>
-            <button onClick={handleDownloadLetter} disabled={downloading} className="rounded-md bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-3 py-1.5 text-sm shadow hover:opacity-90">{downloading ? 'Preparing…' : 'Download'}</button>
+            <button onClick={handleDownloadLetter} disabled={downloading} className="inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-3 py-1.5 text-sm font-medium hover:bg-primary-hover transition-colors disabled:opacity-60">
+              <i className="fi fi-rr-download text-sm" />
+              {downloading ? 'Preparing…' : 'Download'}
+            </button>
           </div>
           <div className="text-xs text-black/60 dark:text-white/60">Previous letters (if any) are listed below:</div>
           <ul className="list-disc ml-5 text-xs">
@@ -531,10 +535,10 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
 
   if (!isApproved) {
     return (
-      <div className="bg-gradient-to-br from-gray-50 to-blue-50 dark:from-gray-800 dark:to-gray-700 rounded-2xl p-8 text-center border border-gray-200 dark:border-gray-600">
-        <div className="text-4xl mb-4">🔒</div>
-        <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">Field Selection Locked</h3>
-        <p className="text-sm text-gray-500 dark:text-gray-400">This feature will be available after your application is approved.</p>
+      <div className="rounded-xl border border-border bg-card p-8 text-center">
+        <i className="fi fi-rr-lock text-3xl text-muted-foreground" />
+        <h3 className="text-base font-semibold text-foreground mt-4 mb-1">Field Selection Locked</h3>
+        <p className="text-sm text-muted-foreground">This feature will be available after your application is approved.</p>
       </div>
     );
   }
@@ -586,8 +590,8 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            🎯 Choose Internship Field
+          <h2 className="text-xl font-bold text-foreground">
+            Choose Internship Field
           </h2>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             Select your preferred internship specialization
@@ -596,9 +600,10 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
         {currentSelection && !isEditing && (
           <button
             onClick={() => setIsEditing(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-100 hover:bg-blue-200 dark:bg-blue-900 dark:hover:bg-blue-800 text-blue-700 dark:text-blue-300 rounded-lg transition-colors text-sm font-medium"
+            className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg text-sm font-medium text-foreground hover:bg-muted transition-colors"
           >
-            ✏️ Edit Selection
+            <i className="fi fi-rr-edit text-sm" />
+            Edit Selection
           </button>
         )}
       </div>
@@ -606,14 +611,14 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
       {/* Success/Error Messages */}
       {success && (
         <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 flex items-center gap-3">
-          <div className="text-green-500 text-xl">✅</div>
+          <i className="fi fi-rr-check-circle text-green-600 text-lg flex-shrink-0" />
           <p className="text-green-700 dark:text-green-300 text-sm font-medium">{success}</p>
         </div>
       )}
       
       {error && (
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 flex items-center gap-3">
-          <div className="text-red-500 text-xl">❌</div>
+          <i className="fi fi-rr-ban text-red-500 text-lg flex-shrink-0" />
           <p className="text-red-700 dark:text-red-300 text-sm font-medium">{error}</p>
         </div>
       )}
@@ -622,9 +627,9 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
       {currentSelection && !isEditing && (
         <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border-2 border-green-200 dark:border-green-800 rounded-2xl p-6">
           <div className="flex items-start justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white text-xl font-bold">
-                ✓
+          <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                <i className="fi fi-rr-check text-white text-sm" />
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-green-800 dark:text-green-200">Selected Field</h3>
@@ -641,13 +646,13 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
             <div className="flex flex-wrap gap-4 text-sm">
               {currentSelection.startDate && (
                 <div className="flex items-center gap-2 text-green-700 dark:text-green-300">
-                  <span>📅</span>
+                  <i className="fi fi-rr-calendar text-sm" />
                   <span>Start: {new Date(currentSelection.startDate).toLocaleDateString()}</span>
                 </div>
               )}
               {typeof currentSelection.quota === 'number' && (
                 <div className="flex items-center gap-2 text-green-700 dark:text-green-300">
-                  <span>👥</span>
+                  <i className="fi fi-rr-users text-sm" />
                   <span>Capacity: {currentSelection.assignedCount || 0}/{currentSelection.quota}</span>
                 </div>
               )}
@@ -1742,15 +1747,15 @@ function RecentNotifications({ apps }: { apps: Application[] | null }) {
   );
 }
 
-function StatusPill({ label, active, icon }: { label: string; active?: boolean; icon: string }) {
+function StatusPill({ label, active, dotColor }: { label: string; active?: boolean; dotColor: string }) {
   return (
-    <div className={`rounded-2xl px-6 py-4 border text-sm font-semibold flex items-center gap-3 transition-all duration-300 transform hover:scale-105 ${
-      active 
-        ? "bg-gradient-to-r from-green-400 to-emerald-500 border-green-300 text-white shadow-xl" 
-        : "bg-white/50 dark:bg-gray-700/50 border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-400 shadow-lg"
+    <div className={`rounded-lg px-4 py-3 border text-sm font-medium flex items-center gap-2 ${
+      active
+        ? "bg-muted border-border text-foreground"
+        : "bg-white border-gray-200 text-gray-400"
     }`}>
-      <span className="text-xl">{icon}</span>
-      <span className="font-semibold">{label}</span>
+      <span className={`w-2 h-2 rounded-full flex-shrink-0 ${active ? dotColor : 'bg-gray-300'}`} aria-hidden="true" />
+      {label}
     </div>
   );
 }

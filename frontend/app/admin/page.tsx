@@ -25,8 +25,8 @@ export default function AdminDashboardPage() {
 
   const fetchStats = async () => {
     try {
-      const response = await api.get('/admin/stats');
-      setStats(response.data);
+      const r = await api.get('/admin/stats');
+      setStats(r.data);
     } catch (e: any) {
       setError(e?.response?.data?.error || e.message || 'Failed to load stats');
     } finally {
@@ -36,152 +36,224 @@ export default function AdminDashboardPage() {
 
   const fetchActivities = async () => {
     try {
-      const response = await api.get('/admin/activities?limit=5');
-      setActivities(response.data.activities || []);
-    } catch (e) {
-      console.error('Failed to load activities:', e);
-      // Don't set error for activities, just log it
-    }
+      const r = await api.get('/admin/activities?limit=5');
+      setActivities(r.data.activities || []);
+    } catch {}
   };
 
+  const total = stats
+    ? Object.values(stats.byStatus || {}).reduce((a: number, b: unknown) => a + (typeof b === 'number' ? b : 0), 0)
+    : 0;
+
   return (
-    <AdminLayout 
-      title="Admin Overview" 
-      description="Manage internship applications, fields, and system settings."
-    >
-      {error && <div className="rounded border border-red-600 bg-red-50 text-red-700 p-3 text-sm">{error}</div>}
+    <AdminLayout title="Overview" description="Monitor applications, fields, and system activity.">
 
-      {loading && <div className="text-sm">Loading statistics...</div>}
-
-      {!loading && stats && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard title="Total Applications" value={Object.values(stats.byStatus || {}).reduce((a: number, b: unknown) => a + (typeof b === 'number' ? b : 0), 0)} />
-          <StatCard title="Pending Review" value={stats.pending || 0} />
-          <StatCard title="Approved" value={stats.byStatus?.approved || 0} />
-          <StatCard title="Rejected" value={stats.byStatus?.rejected || 0} />
+      {error && (
+        <div className="rounded-xl px-4 py-3 text-sm"
+             style={{ backgroundColor: 'rgba(255,86,48,.12)', color: '#ff5630', border: '1px solid rgba(255,86,48,.3)' }}>
+          {error}
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* ── Stat cards ────────────────────────────────────────────────────── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          title="Total Applications"
+          value={loading ? null : total}
+          icon="fi-rr-document"
+          accent="#00b8d9"
+          shadow="rgba(0,184,217,.24) 0px 8px 16px 0px"
+        />
+        <StatCard
+          title="Pending Review"
+          value={loading ? null : (stats?.pending ?? 0)}
+          icon="fi-rr-clock"
+          accent="#ffab00"
+          shadow="rgba(255,171,0,.24) 0px 8px 16px 0px"
+        />
+        <StatCard
+          title="Approved"
+          value={loading ? null : (stats?.byStatus?.approved ?? 0)}
+          icon="fi-rr-check-circle"
+          accent="#00a76f"
+          shadow="rgba(0,167,111,.24) 0px 8px 16px 0px"
+        />
+        <StatCard
+          title="Rejected"
+          value={loading ? null : (stats?.byStatus?.rejected ?? 0)}
+          icon="fi-rr-ban"
+          accent="#ff5630"
+          shadow="rgba(255,86,48,.24) 0px 8px 16px 0px"
+        />
+      </div>
+
+      {/* ── Lower two-col ─────────────────────────────────────────────────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <QuickActions />
         <RecentActivity activities={activities} />
       </div>
+
     </AdminLayout>
   );
 }
 
-function StatCard({ title, value }: { title: string; value: number }) {
+// ─── StatCard ────────────────────────────────────────────────────────────────
+function StatCard({
+  title,
+  value,
+  icon,
+  accent,
+  shadow,
+}: {
+  title: string;
+  value: number | null;
+  icon: string;
+  accent: string;
+  shadow: string;
+}) {
   return (
-    <div className="rounded-xl border bg-white dark:bg-gray-800 p-6 shadow-sm hover:shadow-md transition-all duration-200">
-      <div className="flex items-center justify-between mb-2">
-        <div className="text-3xl font-bold text-gray-900 dark:text-gray-100">{value}</div>
-        <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
+    <div
+      className="rounded-2xl p-5 flex items-center justify-between gap-4"
+      style={{
+        backgroundColor: 'var(--adm-surface)',
+        boxShadow: 'var(--adm-shadow-card)',
+        borderRadius: 'var(--adm-radius-card)',
+      }}
+    >
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-widest mb-2"
+           style={{ color: 'var(--")', letterSpacing: '0.08em' }}>
+          {title}
+        </p>
+        <p className="text-3xl font-semibold" style={{ color: 'var(--adm-text)', fontWeight: 600 }}>
+          {value === null ? (
+            <span className="inline-block w-12 h-8 rounded-lg animate-pulse" style={{ backgroundColor: 'var(--adm-surface-2)' }} />
+          ) : value}
+        </p>
       </div>
-      <div className="text-sm font-medium text-gray-600 dark:text-gray-400">{title}</div>
+      <div
+        className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
+        style={{ backgroundColor: `${accent}1a`, boxShadow: shadow }}
+      >
+        <i className={`fi ${icon} text-xl`} style={{ color: accent }} />
+      </div>
     </div>
   );
 }
+
+// ─── QuickActions ─────────────────────────────────────────────────────────────
+const ACTIONS = [
+  { href: '/admin/review',                              label: 'Review Pending Applications',  icon: 'fi-rr-clock' },
+  { href: '/admin/fields',                              label: 'Manage Internship Fields',     icon: 'fi-rr-briefcase' },
+  { href: '/admin/applications?status=pending_letter_upload', label: 'Upload Pending Letters', icon: 'fi-rr-upload' },
+  { href: '/admin/applications',                        label: 'View All Applications',        icon: 'fi-rr-document' },
+  { href: '/admin/announcements',                       label: 'Post Announcement',            icon: 'fi-rr-megaphone' },
+  { href: '/admin/students',                            label: 'Manage Students',              icon: 'fi-rr-users' },
+];
 
 function QuickActions() {
   return (
-    <div className="rounded-xl border bg-white dark:bg-gray-800 p-6 shadow-sm">
-      <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-gray-200">Quick Actions</h2>
-      <div className="space-y-3">
-        <Link href="/admin/review" className="flex items-center gap-3 rounded-lg border px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 group">
-          <svg className="w-5 h-5 text-gray-500 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          Review Pending Applications
-        </Link>
-        <Link href="/admin/fields" className="flex items-center gap-3 rounded-lg border px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 group">
-          <svg className="w-5 h-5 text-gray-500 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-          </svg>
-          Manage Internship Fields
-        </Link>
-        <Link href="/admin/applications?status=pending_letter_upload" className="flex items-center gap-3 rounded-lg border px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 group">
-          <svg className="w-5 h-5 text-gray-500 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          Need Letter Upload
-        </Link>
-        <Link href="/admin/applications" className="flex items-center gap-3 rounded-lg border px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 group">
-          <svg className="w-5 h-5 text-gray-500 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-          </svg>
-          View All Applications
-        </Link>
+    <div
+      className="rounded-2xl p-5"
+      style={{
+        backgroundColor: 'var(--adm-surface)',
+        boxShadow: 'var(--adm-shadow-card)',
+        borderRadius: 'var(--adm-radius-card)',
+      }}
+    >
+      <h2 className="text-base font-semibold mb-4" style={{ color: 'var(--adm-text)', fontWeight: 600 }}>
+        Quick Actions
+      </h2>
+      <div className="space-y-1">
+        {ACTIONS.map(a => (
+          <Link
+            key={a.href}
+            href={a.href}
+            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors"
+            style={{ color: 'var(--")', borderRadius: 'var(--adm-radius)' }}
+            onMouseEnter={e => {
+              e.currentTarget.style.backgroundColor = 'rgba(0,184,217,.08)';
+              e.currentTarget.style.color = 'var(--adm-accent)';
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.backgroundColor = 'transparent';
+              e.currentTarget.style.color = 'var(--")';
+            }}
+          >
+            <i className={`fi ${a.icon} text-base flex-shrink-0`} style={{ width: 18, textAlign: 'center' }} />
+            {a.label}
+            <i className="fi fi-rr-angle-right text-xs ml-auto opacity-40" />
+          </Link>
+        ))}
       </div>
     </div>
   );
 }
 
+// ─── RecentActivity ───────────────────────────────────────────────────────────
+const ACTIVITY_ICONS: Record<string, { icon: string; color: string }> = {
+  application_approved:  { icon: 'fi-rr-check-circle', color: '#00a76f' },
+  application_submitted: { icon: 'fi-rr-document',     color: '#00b8d9' },
+  application_rejected:  { icon: 'fi-rr-ban',          color: '#ff5630' },
+  field_created:         { icon: 'fi-rr-briefcase',    color: '#7635dc' },
+};
+
+function formatTimeAgo(ts: string) {
+  const diff = Date.now() - new Date(ts).getTime();
+  const mins  = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days  = Math.floor(diff / 86400000);
+  if (mins < 1)  return 'Just now';
+  if (mins < 60) return `${mins}m ago`;
+  if (hours < 24) return `${hours}h ago`;
+  return `${days}d ago`;
+}
+
 function RecentActivity({ activities }: { activities: Activity[] }) {
-  const getActivityIcon = (type: string) => {
-    switch (type) {
-      case 'application_approved':
-        return (
-          <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-          </svg>
-        );
-      case 'application_submitted':
-        return (
-          <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-        );
-      case 'field_created':
-        return (
-          <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-          </svg>
-        );
-      default:
-        return (
-          <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        );
-    }
-  };
-
-  const formatTimeAgo = (timestamp: string) => {
-    const now = new Date();
-    const time = new Date(timestamp);
-    const diffInMs = now.getTime() - time.getTime();
-    const diffInMins = Math.floor(diffInMs / 60000);
-    const diffInHours = Math.floor(diffInMs / 3600000);
-    const diffInDays = Math.floor(diffInMs / 86400000);
-
-    if (diffInMins < 1) return 'Just now';
-    if (diffInMins < 60) return `${diffInMins} minute${diffInMins > 1 ? 's' : ''} ago`;
-    if (diffInHours < 24) return `${diffInHours} hour${diffInHours > 1 ? 's' : ''} ago`;
-    return `${diffInDays} day${diffInDays > 1 ? 's' : ''} ago`;
-  };
-
   return (
-    <div className="rounded-xl border bg-white dark:bg-gray-800 p-6 shadow-sm">
-      <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-gray-200">Recent Activity</h2>
-      <div className="space-y-4 text-sm">
-        {activities.length === 0 ? (
-          <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-            No recent activity
-          </div>
-        ) : (
-          activities.map((activity) => (
-            <div key={activity.id} className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-700">
-              <div className="flex items-center gap-3">
-                {getActivityIcon(activity.type)}
-                <span className="font-medium text-gray-800 dark:text-gray-200">{activity.description}</span>
+    <div
+      className="rounded-2xl p-5"
+      style={{
+        backgroundColor: 'var(--adm-surface)',
+        boxShadow: 'var(--adm-shadow-card)',
+        borderRadius: 'var(--adm-radius-card)',
+      }}
+    >
+      <h2 className="text-base font-semibold mb-4" style={{ color: 'var(--adm-text)', fontWeight: 600 }}>
+        Recent Activity
+      </h2>
+
+      {activities.length === 0 ? (
+        <div className="py-10 text-center text-sm" style={{ color: 'var(--")' }}>
+          No recent activity
+        </div>
+      ) : (
+        <div className="space-y-1">
+          {activities.map(a => {
+            const cfg = ACTIVITY_ICONS[a.type] ?? { icon: 'fi-rr-info', color: '#637381' };
+            return (
+              <div
+                key={a.id}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-lg"
+                style={{ borderRadius: 'var(--adm-radius)' }}
+              >
+                <div
+                  className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                  style={{ backgroundColor: `${cfg.color}1a` }}
+                >
+                  <i className={`fi ${cfg.icon} text-sm`} style={{ color: cfg.color }} />
+                </div>
+                <p className="flex-1 text-sm min-w-0 truncate" style={{ color: 'var(--adm-text)' }}>
+                  {a.description}
+                </p>
+                <span className="text-xs flex-shrink-0" style={{ color: 'var(--")' }}>
+                  {formatTimeAgo(a.timestamp)}
+                </span>
               </div>
-              <span className="text-gray-600 dark:text-gray-400 text-xs">{formatTimeAgo(activity.timestamp)}</span>
-            </div>
-          ))
-        )}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

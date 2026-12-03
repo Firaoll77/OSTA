@@ -121,7 +121,7 @@ export default function UploadAdditionalDocsPage() {
       <div className="max-w-4xl mx-auto px-4">
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
           <div className="text-center mb-8">
-            <div className="text-4xl mb-4">📎</div>
+            <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-blue-100 flex items-center justify-center"><i class="fi fi-rr-paperclip text-2xl text-primary" /></div>
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Upload Additional Documents</h1>
             <p className="text-gray-600 dark:text-gray-400">Please upload the requested additional documents for your application.</p>
           </div>
@@ -229,7 +229,7 @@ function FileUploadField({
       </div>
       {selectedFile && (
         <div className="text-sm text-green-600 dark:text-green-400">
-          ✓ Selected: {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
+          Selected: {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
         </div>
       )}
     </div>
