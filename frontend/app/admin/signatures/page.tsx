@@ -131,19 +131,19 @@ export default function AdminSignaturePage() {
             </div>
           </div>
 
-          <div className="" rounded-lg p-4 border">
+          <div className="rounded-lg p-4 border border-border bg-card">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <div>
-                <span className="font-medium "">File Name:</span>
-                <p className=""">{signature.originalName}</p>
+                <span className="font-medium text-muted-foreground">File Name:</span>
+                <p className="text-foreground">{signature.originalName}</p>
               </div>
               <div>
-                <span className="font-medium "">Type:</span>
-                <p className="" capitalize">{signature.type}</p>
+                <span className="font-medium text-muted-foreground">Type:</span>
+                <p className="text-foreground capitalize">{signature.type}</p>
               </div>
               <div>
-                <span className="font-medium "">Uploaded:</span>
-                <p className=""">
+                <span className="font-medium text-muted-foreground">Uploaded:</span>
+                <p className="text-foreground">
                   {new Date(signature.createdAt).toLocaleDateString()}
                 </p>
               </div>
@@ -161,7 +161,7 @@ export default function AdminSignaturePage() {
         <div
           className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors ${
             dragActive
-              ? 'border-gray-900 "'
+              ? 'border-gray-900 bg-muted/40'
               : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
           }`}
           onDragEnter={handleDrag}
@@ -192,12 +192,12 @@ export default function AdminSignaturePage() {
               <p className="text-lg font-medium text-gray-900 dark:text-white">
                 {isUploading ? 'Uploading...' : 'Drop your signature file here'}
               </p>
-              <p className=""">
+              <p className="text-sm text-muted-foreground">
                 or click to browse files
               </p>
             </div>
 
-            <div className="text-sm "">
+            <div className="text-sm text-muted-foreground">
               <p>Supported formats: PNG, JPEG, PDF</p>
               <p>Maximum size: 5MB</p>
             </div>
@@ -206,11 +206,11 @@ export default function AdminSignaturePage() {
       </div>
 
       {/* Instructions */}
-      <div className="" rounded-lg p-6 border "">
-        <h3 className="text-lg font-semibold " mb-3">
+      <div className="rounded-lg p-6 border border-border bg-card">
+        <h3 className="text-lg font-semibold text-foreground mb-3">
           Signature Guidelines
         </h3>
-        <div className="space-y-2 "">
+        <div className="space-y-2 text-sm text-muted-foreground">
           <p>• <strong>Image signatures:</strong> Use PNG or JPEG with transparent background for best results</p>
           <p>• <strong>PDF signatures:</strong> Upload a PDF containing your signature for official documents</p>
           <p>• <strong>Quality:</strong> Ensure your signature is clear and high-resolution</p>

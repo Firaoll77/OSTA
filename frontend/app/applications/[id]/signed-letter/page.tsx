@@ -91,7 +91,7 @@ export default function DownloadSignedLetterPage() {
   return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="text-center">
-        <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-green-100 flex items-center justify-center"><i class="fi fi-rr-check-circle text-2xl text-green-600" /></div>
+        <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-green-100 flex items-center justify-center"><i className="fi fi-rr-check-circle text-2xl text-green-600" /></div>
         <h1 className="text-xl font-semibold text-gray-900 mb-2">Download Complete</h1>
         <p className="text-gray-600">Your signed letter should start downloading shortly.</p>
       </div>

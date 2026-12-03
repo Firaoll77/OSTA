@@ -234,7 +234,7 @@ export default function StudentDashboardPage() {
           {section === 'letters' && <LettersSection latest={latest || undefined} apiBase={apiBase} token={token} />}
           {section === 'choose' && <ChooseFieldSection isApproved={isApproved} applicationId={latest?._id} />}
           {section === 'notifications' && <NotificationsSection apiBase={apiBase} token={token} />}
-          {section === 'settings' && <SettingsSection user={user} />}
+          {section === 'settings' && <SettingsSection user={currentUser ?? null} />}
           </section>
         </div>
       </div>

@@ -20,7 +20,7 @@ export interface User {
 // Application types
 export interface Application {
   _id: string;
-  status: 'draft' | 'submitted' | 'approved' | 'rejected' | 'pending_letter_upload' | 'completed';
+  status: 'draft' | 'submitted' | 'under_review' | 'requested_more_docs' | 'approved' | 'rejected' | 'pending_letter_upload' | 'completed';
   studentId: string | { _id: string; name: string; studentId: string; email: string };
   studentName?: string;
   universityId: string | { _id: string; name: string; code: string };
@@ -34,6 +34,7 @@ export interface Application {
   letterUploadRequired?: boolean;
   comments?: ApplicationComment[];
   documents?: Document[];
+  pdfRecords?: Array<{ issuedAt?: string; hash?: string }>;
 }
 
 export interface ApplicationComment {

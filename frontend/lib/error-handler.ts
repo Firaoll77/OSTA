@@ -71,7 +71,7 @@ export function isValidationError(error: any): boolean {
  */
 export function isServerError(error: any): boolean {
   const status = getErrorStatusCode(error);
-  return status && status >= 500;
+  return Boolean(status && status >= 500);
 }
 
 /**

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useCallback } from "react";
+import { Suspense, useEffect, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import React from "react";
 import api from "@/lib/api";
@@ -43,6 +43,14 @@ const TABS = [
 
 // ─── main page ────────────────────────────────────────────────────────────────
 export default function AdminApplicationsPage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-sm">Loading…</div>}>
+      <AdminApplicationsContent />
+    </Suspense>
+  );
+}
+
+function AdminApplicationsContent() {
   const searchParams = useSearchParams();
   const status = searchParams.get("status") || "all";
 
