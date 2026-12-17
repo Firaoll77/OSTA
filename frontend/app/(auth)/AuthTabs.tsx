@@ -5,8 +5,11 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { useSearchParams } from "next/navigation";
 import { toast, Toaster } from "react-hot-toast";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useAnimation } from "framer-motion";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
+
+const fieldShake = { x: [0, -8, 8, -6, 6, -3, 3, 0] };
+const fieldShakeTransition = { duration: 0.35 };
 
 type Tab = "login" | "register";
 
@@ -102,9 +105,12 @@ function LoginCard() {
   const presetEmail = search.get("email") || "";
   const presetPassword = search.get("password") || "";
   const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const shake = useAnimation();
 
-  const { register, handleSubmit, formState: { errors }, setValue } = useForm<LoginForm>({
+  const { register, handleSubmit, formState: { errors } } = useForm<LoginForm>({
     defaultValues: { email: presetEmail, password: presetPassword, remember: false },
+    mode: "onSubmit",
+    reValidateMode: "onChange",
   });
 
   const onSubmit = async (data: LoginForm) => {
@@ -133,28 +139,30 @@ function LoginCard() {
     }
   };
 
+  const onInvalid = () => {
+    shake.start({ x: [0, -8, 8, -6, 6, -3, 3, 0], transition: { duration: 0.35 } });
+  };
+
+  const inputClass = (hasError?: boolean) =>
+    `w-full rounded-lg border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 transition-colors placeholder:text-muted-foreground ${
+      hasError ? "border-red-400 focus:border-red-500 focus:ring-red-500/15" : "border-border focus:border-primary focus:ring-primary/20"
+    }`;
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
-      className="rounded-xl border border-border bg-card p-8 shadow-sm"
-    >
-      <div className="text-center mb-6">
-        <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
-          <i className="fi fi-rr-sign-in-alt text-xl text-primary" />
-        </div>
+    <div className="rounded-xl border border-border bg-card p-6 sm:p-8 shadow-sm">
+      <div className="mb-6">
         <h2 className="text-xl font-bold text-foreground">Sign in</h2>
-        <p className="text-muted-foreground text-sm mt-1">Welcome back. Enter your credentials below.</p>
+        <p className="text-muted-foreground text-sm mt-1">Use your account to continue.</p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+      <motion.form onSubmit={handleSubmit(onSubmit, onInvalid)} animate={shake} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium mb-1.5 text-foreground">Email address</label>
+          <label className="block text-sm font-medium mb-1.5 text-foreground">Email</label>
           <input
             type="email"
-            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors placeholder:text-muted-foreground"
-            placeholder="you@university.edu"
+            className={inputClass(!!errors.email)}
+            placeholder="name@example.com"
+            aria-invalid={!!errors.email}
             {...register("email", {
               required: "Email is required",
               pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: "Enter a valid email" }
@@ -164,25 +172,26 @@ function LoginCard() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1.5 text-foreground">Password</label>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-sm font-medium text-foreground">Password</label>
+            <button type="button" onClick={() => setShowForgotPassword(true)} className="text-primary hover:underline font-medium text-xs">
+              Forgot password?
+            </button>
+          </div>
           <input
             type="password"
-            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors placeholder:text-muted-foreground"
-            placeholder="Your password"
+            className={inputClass(!!errors.password)}
+            placeholder="Password"
+            aria-invalid={!!errors.password}
             {...register("password", { required: "Password is required" })}
           />
           {errors.password && <p className="mt-1.5 text-xs text-red-500">{errors.password.message}</p>}
         </div>
 
-        <div className="flex items-center justify-between text-sm">
-          <label className="flex items-center gap-2 text-muted-foreground cursor-pointer">
-            <input type="checkbox" className="h-4 w-4 rounded border-border text-primary focus:ring-primary/30" {...register("remember")} />
-            Remember me
-          </label>
-          <button type="button" onClick={() => setShowForgotPassword(true)} className="text-primary hover:underline font-medium text-sm">
-            Forgot password?
-          </button>
-        </div>
+        <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer w-fit">
+          <input type="checkbox" className="h-4 w-4 rounded border-border text-primary focus:ring-primary/30" {...register("remember")} />
+          Remember me
+        </label>
 
         <button
           type="submit"
@@ -190,7 +199,7 @@ function LoginCard() {
         >
           Sign in
         </button>
-      </form>
+      </motion.form>
 
       <div className="mt-5">
         <GoogleSignInButton mode="signin" />
@@ -198,7 +207,7 @@ function LoginCard() {
 
       {/* Forgot Password Modal */}
       {showForgotPassword && <ForgotPasswordModal onClose={() => setShowForgotPassword(false)} />}
-    </motion.div>
+    </div>
   );
 }
 
@@ -327,7 +336,8 @@ function ForgotPasswordModal({ onClose }: { onClose: () => void }) {
 }
 
 function RegisterCard() {
-  const { register, handleSubmit, watch, formState: { errors } } = useForm<RegisterForm>({
+  const shake = useAnimation();
+  const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<RegisterForm>({
     defaultValues: {
       name: "",
       email: "",
@@ -339,15 +349,35 @@ function RegisterCard() {
       confirmPassword: "",
       agree: false,
     },
+    mode: "onSubmit",
+    reValidateMode: "onChange",
   });
 
-  const password = watch("password");
+  const password = watch("password") || "";
+  const agreed = watch("agree");
+  const selectedUniversity = watch("university");
+
+  const rules = [
+    { ok: password.length >= 8, label: "8+ chars" },
+    { ok: /[A-Z]/.test(password), label: "Uppercase" },
+    { ok: /[a-z]/.test(password), label: "Lowercase" },
+    { ok: /\d/.test(password), label: "Number" },
+    { ok: /[!@#$%^&*(),.?":{}|<>]/.test(password), label: "Symbol" },
+  ];
+
+  const inputClass = (hasError?: boolean) =>
+    `w-full rounded-lg border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 transition-colors placeholder:text-muted-foreground ${
+      hasError ? "border-red-400 focus:border-red-500 focus:ring-red-500/15" : "border-border focus:border-primary focus:ring-primary/20"
+    }`;
+
+  const onInvalid = () => {
+    shake.start({ x: [0, -8, 8, -6, 6, -3, 3, 0], transition: { duration: 0.35 } });
+  };
 
   const onSubmit = async (data: RegisterForm) => {
-    if (!data.agree) return toast.error("You must agree to the Terms & Conditions");
-    if (data.password !== data.confirmPassword) return toast.error("Passwords do not match");
+    if (!data.agree) return;
     const universityName = data.university === "other" ? (data.universityOther || "").trim() : data.university;
-    if (data.university === "other" && !universityName) return toast.error("Please enter your university name.");
+    if (data.university === "other" && !universityName) return;
     try {
       const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
       const payload: any = {
@@ -365,7 +395,7 @@ function RegisterCard() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Registration failed');
-      toast.success('Registration successful! Redirecting to dashboard...');
+      toast.success('Account created. Redirecting...');
       localStorage.setItem('token', json.token);
       localStorage.setItem('user', JSON.stringify(json.user));
       setTimeout(() => {
@@ -377,89 +407,71 @@ function RegisterCard() {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
-      className="rounded-xl border border-border bg-card p-8 shadow-sm"
-    >
-      <div className="text-center mb-6">
-        <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
-          <i className="fi fi-rr-user-add text-xl text-primary" />
-        </div>
+    <div className="rounded-xl border border-border bg-card p-6 sm:p-8 shadow-sm">
+      <div className="mb-6">
         <h2 className="text-xl font-bold text-foreground">Create account</h2>
         <p className="text-muted-foreground text-sm mt-1">Register to start your internship application.</p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.1 }}
-          className="sm:col-span-2"
-        >
-          <label className="block text-sm font-medium mb-1.5 text-foreground">Full Name</label>
+      <motion.form onSubmit={handleSubmit(onSubmit, onInvalid)} animate={shake} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="sm:col-span-2">
+          <label className="block text-sm font-medium mb-1.5 text-foreground">Full name</label>
           <input
             type="text"
-            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors placeholder:text-muted-foreground"
-            placeholder="Enter your full name"
+            className={inputClass(!!errors.name)}
+            placeholder="Full name"
+            aria-invalid={!!errors.name}
             {...register("name", { required: "Full name is required" })}
           />
           {errors.name && <p className="mt-1.5 text-xs text-red-500">{errors.name.message}</p>}
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <label className="block text-sm font-medium mb-1.5 text-foreground">Email Address</label>
+        <div>
+          <label className="block text-sm font-medium mb-1.5 text-foreground">Email</label>
           <input
             type="email"
-            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors placeholder:text-muted-foreground"
-            placeholder="Enter your email address"
+            className={inputClass(!!errors.email)}
+            placeholder="name@example.com"
+            aria-invalid={!!errors.email}
             {...register("email", {
               required: "Email is required",
               pattern: {
                 value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                message: "Please enter a valid email address"
+                message: "Enter a valid email"
               }
             })}
           />
           {errors.email && <p className="mt-1.5 text-xs text-red-500">{errors.email.message}</p>}
-          <p className="mt-1 text-xs text-muted-foreground">Please use your institutional email address</p>
-        </motion.div>
+          <p className="mt-1 text-xs text-muted-foreground">Use your institutional email.</p>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.3 }}
-        >
-          <label className="block text-sm font-medium mb-1.5 text-foreground">Phone Number</label>
+        <div>
+          <label className="block text-sm font-medium mb-1.5 text-foreground">Phone number</label>
           <input
             type="tel"
-            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors placeholder:text-muted-foreground"
-            placeholder="Enter your phone number (e.g., +251912345678 or +251712345678)"
+            className={inputClass(!!errors.phone)}
+            placeholder="0912345678"
+            aria-invalid={!!errors.phone}
             {...register("phone", {
               required: "Phone number is required",
               pattern: {
                 value: /^(\+251|0)[79]\d{8}$/,
-                message: "Please enter a valid Ethiopian phone number"
+                message: "Enter a valid Ethiopian phone number"
               }
             })}
           />
           {errors.phone && <p className="mt-1.5 text-xs text-red-500">{errors.phone.message}</p>}
-          <p className="mt-1 text-xs text-muted-foreground">Format: +251912345678, 0912345678, +251712345678, or 0712345678</p>
-        </motion.div>
+          <p className="mt-1 text-xs text-muted-foreground">e.g. 0912345678 or +251912345678</p>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.4 }}
-        >
+        <div>
           <label className="block text-sm font-medium mb-1.5 text-foreground">University</label>
-          <select className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors" {...register("university", { required: "Select a university" })}>
-            <option value="">Select Your University</option>
+          <select
+            className={inputClass(!!errors.university)}
+            aria-invalid={!!errors.university}
+            {...register("university", { required: "Select a university" })}
+          >
+            <option value="">Select university</option>
             <option value="Adama University">Adama University</option>
             <option value="Addis Ababa University">Addis Ababa University</option>
             <option value="Addis Ababa Science and Technology University">Addis Ababa Science and Technology University</option>
@@ -493,159 +505,108 @@ function RegisterCard() {
             <option value="other">Other (type below)</option>
           </select>
           {errors.university && <p className="mt-1.5 text-xs text-red-500">{errors.university.message}</p>}
-          {watch("university") === "other" && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="mt-3"
-            >
-              <label className="block text-sm font-medium mb-1.5 text-foreground">University Name (Other)</label>
+          {selectedUniversity === "other" && (
+            <div className="mt-3">
+              <label className="block text-sm font-medium mb-1.5 text-foreground">University name</label>
               <input
                 type="text"
-                className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors placeholder-gray-400"
-                placeholder="Enter your university name"
+                className={inputClass(!!errors.universityOther)}
+                placeholder="Your university name"
+                aria-invalid={!!errors.universityOther}
                 {...register("universityOther", {
-                  validate: (v) => (watch("university") !== "other" || (v && v.trim().length >= 2)) || "Enter your university name",
+                  validate: (v) => (selectedUniversity !== "other" || (v && v.trim().length >= 2)) || "Enter your university name",
                 })}
               />
               {errors.universityOther && <p className="mt-1.5 text-xs text-red-500">{errors.universityOther.message as string}</p>}
-            </motion.div>
+            </div>
           )}
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.5 }}
-        >
+        <div>
           <label className="block text-sm font-medium mb-1.5 text-foreground">Department</label>
           <input
             type="text"
-            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors placeholder:text-muted-foreground"
-            placeholder="e.g. Computer Science, Engineering"
+            className={inputClass(!!errors.department)}
+            placeholder="e.g. Computer Science"
+            aria-invalid={!!errors.department}
             {...register("department", { required: "Department is required" })}
           />
           {errors.department && <p className="mt-1.5 text-xs text-red-500">{errors.department.message}</p>}
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.6 }}
-        >
+        <div>
           <label className="block text-sm font-medium mb-1.5 text-foreground">Password</label>
           <input
             type="password"
-            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors placeholder:text-muted-foreground"
-            placeholder="Create a strong password"
+            className={inputClass(!!errors.password)}
+            placeholder="Create a password"
+            aria-invalid={!!errors.password}
             {...register("password", {
               required: "Password is required",
-              minLength: {
-                value: 8,
-                message: "Password must be at least 8 characters"
-              },
+              minLength: { value: 8, message: "Password must be at least 8 characters" },
               validate: {
-                hasUpperCase: (value) => /[A-Z]/.test(value) || "Password must contain at least one uppercase letter",
-                hasLowerCase: (value) => /[a-z]/.test(value) || "Password must contain at least one lowercase letter",
-                hasNumber: (value) => /\d/.test(value) || "Password must contain at least one number",
-                hasSpecialChar: (value) => /[!@#$%^&*(),.?":{}|<>]/.test(value) || "Password must contain at least one special character"
+                hasUpperCase: (value) => /[A-Z]/.test(value) || "Include an uppercase letter",
+                hasLowerCase: (value) => /[a-z]/.test(value) || "Include a lowercase letter",
+                hasNumber: (value) => /\d/.test(value) || "Include a number",
+                hasSpecialChar: (value) => /[!@#$%^&*(),.?":{}|<>]/.test(value) || "Include a special character"
               }
             })}
           />
           {errors.password && <p className="mt-1.5 text-xs text-red-500">{errors.password.message}</p>}
-          <div className="mt-2 text-xs text-gray-500 space-y-1">
-            <p>Password must contain:</p>
-            <ul className="ml-4 space-y-0.5">
-              <li className={`flex items-center gap-1 ${watch("password") && watch("password").length >= 8 ? 'text-green-600' : 'text-gray-400'}`}>
-                {watch("password") && watch("password").length >= 8 ? (
-                  <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
-                ) : (
-                  <svg className="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm0-2a6 6 0 100-12 6 6 0 000 12z" clipRule="evenodd" /></svg>
-                )}
-                At least 8 characters
-              </li>
-              <li className={`flex items-center gap-1 ${watch("password") && /[A-Z]/.test(watch("password")) ? 'text-green-600' : 'text-gray-400'}`}>
-                {watch("password") && /[A-Z]/.test(watch("password")) ? (
-                  <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
-                ) : (
-                  <svg className="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm0-2a6 6 0 100-12 6 6 0 000 12z" clipRule="evenodd" /></svg>
-                )}
-                One uppercase letter
-              </li>
-              <li className={`flex items-center gap-1 ${watch("password") && /[a-z]/.test(watch("password")) ? 'text-green-600' : 'text-gray-400'}`}>
-                {watch("password") && /[a-z]/.test(watch("password")) ? (
-                  <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
-                ) : (
-                  <svg className="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm0-2a6 6 0 100-12 6 6 0 000 12z" clipRule="evenodd" /></svg>
-                )}
-                One lowercase letter
-              </li>
-              <li className={`flex items-center gap-1 ${watch("password") && /\d/.test(watch("password")) ? 'text-green-600' : 'text-gray-400'}`}>
-                {watch("password") && /\d/.test(watch("password")) ? (
-                  <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
-                ) : (
-                  <svg className="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm0-2a6 6 0 100-12 6 6 0 000 12z" clipRule="evenodd" /></svg>
-                )}
-                One number
-              </li>
-              <li className={`flex items-center gap-1 ${watch("password") && /[!@#$%^&*(),.?":{}|<>]/.test(watch("password")) ? 'text-green-600' : 'text-gray-400'}`}>
-                {watch("password") && /[!@#$%^&*(),.?":{}|<>]/.test(watch("password")) ? (
-                  <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
-                ) : (
-                  <svg className="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm0-2a6 6 0 100-12 6 6 0 000 12z" clipRule="evenodd" /></svg>
-                )}
-                One special character
-              </li>
-            </ul>
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+            {rules.map((r) => (
+              <span key={r.label} className={`text-[11px] ${r.ok ? "text-emerald-600" : "text-muted-foreground"}`}>
+                {r.ok ? "✓" : "•"} {r.label}
+              </span>
+            ))}
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.7 }}
-        >
+        <div>
           <label className="block text-sm font-medium mb-1.5 text-foreground">Confirm password</label>
           <input
             type="password"
-            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors placeholder:text-muted-foreground"
-            placeholder="Repeat your password"
-            {...register("confirmPassword", { required: "Confirm your password", validate: (v) => v === password || "Passwords do not match" })}
+            className={inputClass(!!errors.confirmPassword)}
+            placeholder="Confirm password"
+            aria-invalid={!!errors.confirmPassword}
+            {...register("confirmPassword", {
+              required: "Confirm your password",
+              validate: (v) => v === password || "Passwords do not match"
+            })}
           />
           {errors.confirmPassword && <p className="mt-1.5 text-xs text-red-500">{errors.confirmPassword.message}</p>}
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.8 }}
-          className="sm:col-span-2 flex items-start gap-3 text-sm"
-        >
-          <input type="checkbox" className="h-4 w-4 mt-0.5 rounded border-border text-primary focus:ring-primary/30" {...register("agree", { required: true })} />
-          <span className="text-muted-foreground">
-            I agree to the <Link href="/terms" className="text-primary hover:underline font-medium">Terms &amp; Conditions</Link> and <Link href="/privacy" className="text-primary hover:underline font-medium">Privacy Policy</Link>
-          </span>
-        </motion.div>
+        <div className="sm:col-span-2 pt-1">
+          <label className="flex items-start gap-3 text-sm cursor-pointer">
+            <input
+              type="checkbox"
+              className="h-4 w-4 mt-0.5 rounded border-border text-primary focus:ring-primary/30"
+              aria-invalid={!!errors.agree}
+              {...register("agree", { required: "You must agree to the Terms & Conditions and Privacy Policy" })}
+            />
+            <span className="text-muted-foreground">
+              I agree to the <Link href="/terms" className="text-primary hover:underline font-medium">Terms &amp; Conditions</Link> and <Link href="/privacy" className="text-primary hover:underline font-medium">Privacy Policy</Link>
+            </span>
+          </label>
+          {errors.agree && <p className="mt-1.5 text-xs text-red-500">{errors.agree.message as string}</p>}
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.9 }}
-          className="sm:col-span-2"
-        >
+        <div className="sm:col-span-2">
           <button
             type="submit"
-            className="w-full rounded-lg bg-primary text-primary-foreground py-2.5 text-sm font-semibold hover:bg-primary-hover active:scale-[0.98] transition-all"
+            disabled={!agreed || isSubmitting}
+            className="w-full rounded-lg bg-primary text-primary-foreground py-2.5 text-sm font-semibold hover:bg-primary-hover active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
           >
-            Create account
+            {isSubmitting ? "Creating account..." : "Create account"}
           </button>
-        </motion.div>
-      </form>
+          {!agreed && <p className="mt-2 text-xs text-muted-foreground text-center">Agree to the Terms &amp; Privacy Policy to continue.</p>}
+        </div>
+      </motion.form>
 
       <div className="mt-5">
         <GoogleSignInButton mode="signup" />
       </div>
-    </motion.div>
+    </div>
   );
 }
