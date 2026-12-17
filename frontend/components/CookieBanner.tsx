@@ -43,14 +43,14 @@ export default function CookieBanner() {
       {!hasResponded && !isModalOpen && (
         <aside
           aria-label="Cookie consent"
-          className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-5xl rounded-lg border border-border bg-card p-5 sm:p-6"
+          className="fixed bottom-3 left-3 right-3 z-50 mx-auto max-w-3xl rounded-lg border border-border bg-card p-4 sm:bottom-4 sm:left-4 sm:right-4 sm:p-5"
         >
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-2xl space-y-1.5 text-sm">
+          <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl space-y-1 text-sm">
               <h2 className="text-base font-medium text-foreground [text-wrap:balance]">
                 {t('cookieSettingsTitle')}
               </h2>
-              <p className="leading-relaxed text-muted-foreground [text-wrap:pretty]">
+              <p className="text-xs leading-snug text-muted-foreground [text-wrap:pretty] sm:text-sm">
                 {t('cookieBannerPrefix')}{' '}
                 <Link href="/privacy" className="text-foreground underline underline-offset-4 hover:text-primary">
                   {t('privacyPolicy')}
@@ -63,25 +63,25 @@ export default function CookieBanner() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={openPreferences}
-                className="inline-flex min-h-[44px] w-fit items-center justify-center rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                className="inline-flex min-h-[40px] w-fit items-center justify-center rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted sm:min-h-[44px] sm:px-4 sm:py-2 sm:text-sm"
               >
                 {t('customize')}
               </button>
               <button
                 type="button"
                 onClick={rejectOptional}
-                className="inline-flex min-h-[44px] w-fit items-center justify-center rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                className="inline-flex min-h-[40px] w-fit items-center justify-center rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted sm:min-h-[44px] sm:px-4 sm:py-2 sm:text-sm"
               >
                 {t('essentialOnly')}
               </button>
               <button
                 type="button"
                 onClick={acceptAll}
-                className="inline-flex min-h-[44px] w-fit items-center justify-center rounded-md bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+                className="inline-flex min-h-[40px] w-fit items-center justify-center rounded-md bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover sm:min-h-[44px] sm:px-5 sm:py-2 sm:text-sm"
               >
                 {t('acceptAll')}
               </button>

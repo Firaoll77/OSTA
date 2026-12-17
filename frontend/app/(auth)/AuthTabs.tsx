@@ -11,6 +11,19 @@ import GoogleSignInButton from "@/components/GoogleSignInButton";
 const fieldShake = { x: [0, -8, 8, -6, 6, -3, 3, 0] };
 const fieldShakeTransition = { duration: 0.35 };
 
+function EyeToggleIcon({ visible }: { visible: boolean }) {
+  return visible ? (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3 3l18 18M10.6 10.7a2 2 0 002.8 2.8M9.9 5.2A9.8 9.8 0 0112 5c5 0 9 4.5 9 7 0 .9-.5 2.1-1.5 3.3M6.2 6.3C4.2 7.7 3 9.7 3 12c0 2.5 4 7 9 7 1.4 0 2.8-.3 4-.9" />
+    </svg>
+  ) : (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M2.5 12s3.6-7 9.5-7 9.5 7 9.5 7-3.6 7-9.5 7-9.5-7-9.5-7z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
 type Tab = "login" | "register";
 
 type LoginForm = {
@@ -31,48 +44,58 @@ type RegisterForm = {
   agree: boolean;
 };
 
-export default function AuthTabs({ initialTab = "login" }: { initialTab?: Tab }) {
-  const [tab, setTab] = useState<Tab>(initialTab);
+type AuthTabsProps = {
+  initialTab?: Tab;
+  showRegister?: boolean;
+};
+
+export default function AuthTabs({ initialTab = "login", showRegister = true }: AuthTabsProps) {
+  const [tab, setTab] = useState<Tab>(showRegister ? initialTab : "login");
+  const activeTab = showRegister ? tab : "login";
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <Toaster position="top-center" reverseOrder={false} />
-      <div className="mx-auto max-w-3xl">
-        {/* Tab Navigation */}
-        <div className="mb-8 flex items-center justify-center">
-          <div className="rounded-lg border border-border bg-card p-1">
-            <div className="flex gap-1">
-              <motion.button
-                whileTap={{ scale: 0.98 }}
-                className={`px-6 py-2.5 rounded text-sm font-medium transition-colors ${
-                  tab === "login"
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted"
-                }`}
-                onClick={() => setTab("login")}
-                aria-pressed={tab === "login"}
-              >
-                Login
-              </motion.button>
-              <motion.button
-                whileTap={{ scale: 0.98 }}
-                className={`px-6 py-2.5 rounded text-sm font-medium transition-colors ${
-                  tab === "register"
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted"
-                }`}
-                onClick={() => setTab("register")}
-                aria-pressed={tab === "register"}
-              >
-                Register
-              </motion.button>
+      <div className={`mx-auto ${activeTab === "login" ? "max-w-md" : "max-w-2xl"}`}>
+        {showRegister && (
+          <>
+            {/* Tab Navigation */}
+            <div className="mb-6 flex items-center justify-center">
+              <div className="rounded-lg border border-border bg-card p-1">
+                <div className="flex gap-1">
+                  <motion.button
+                    whileTap={{ scale: 0.98 }}
+                    className={`px-5 py-2 rounded text-sm font-medium transition-colors ${
+                      tab === "login"
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-muted"
+                    }`}
+                    onClick={() => setTab("login")}
+                    aria-pressed={tab === "login"}
+                  >
+                    Login
+                  </motion.button>
+                  <motion.button
+                    whileTap={{ scale: 0.98 }}
+                    className={`px-5 py-2 rounded text-sm font-medium transition-colors ${
+                      tab === "register"
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-muted"
+                    }`}
+                    onClick={() => setTab("register")}
+                    aria-pressed={tab === "register"}
+                  >
+                    Register
+                  </motion.button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          </>
+        )}
 
         <div className="grid grid-cols-1 gap-6">
           <AnimatePresence mode="wait">
-            {tab === "login" ? (
+            {activeTab === "login" ? (
               <motion.div
                 key="login"
                 initial={{ opacity: 0, x: -20 }}
@@ -105,6 +128,7 @@ function LoginCard() {
   const presetEmail = search.get("email") || "";
   const presetPassword = search.get("password") || "";
   const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const shake = useAnimation();
 
   const { register, handleSubmit, formState: { errors } } = useForm<LoginForm>({
@@ -178,13 +202,23 @@ function LoginCard() {
               Forgot password?
             </button>
           </div>
-          <input
-            type="password"
-            className={inputClass(!!errors.password)}
-            placeholder="Password"
-            aria-invalid={!!errors.password}
-            {...register("password", { required: "Password is required" })}
-          />
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              className={`${inputClass(!!errors.password)} pr-12`}
+              placeholder="Password"
+              aria-invalid={!!errors.password}
+              {...register("password", { required: "Password is required" })}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute inset-y-0 right-2 flex items-center rounded px-2 text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+            >
+              <EyeToggleIcon visible={showPassword} />
+            </button>
+          </div>
           {errors.password && <p className="mt-1.5 text-xs text-red-500">{errors.password.message}</p>}
         </div>
 
@@ -195,7 +229,7 @@ function LoginCard() {
 
         <button
           type="submit"
-          className="w-full rounded-lg bg-primary text-primary-foreground py-2.5 text-sm font-semibold hover:bg-primary-hover active:scale-[0.98] transition-all"
+          className="mx-auto block rounded-lg bg-primary px-6 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover active:scale-[0.98] transition-all"
         >
           Sign in
         </button>
@@ -353,17 +387,21 @@ function RegisterCard() {
     reValidateMode: "onChange",
   });
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const password = watch("password") || "";
   const agreed = watch("agree");
   const selectedUniversity = watch("university");
 
   const rules = [
-    { ok: password.length >= 8, label: "8+ chars" },
-    { ok: /[A-Z]/.test(password), label: "Uppercase" },
-    { ok: /[a-z]/.test(password), label: "Lowercase" },
-    { ok: /\d/.test(password), label: "Number" },
-    { ok: /[!@#$%^&*(),.?":{}|<>]/.test(password), label: "Symbol" },
+    { ok: password.length >= 8, label: "8+" },
+    { ok: /[A-Z]/.test(password), label: "A" },
+    { ok: /[a-z]/.test(password), label: "a" },
+    { ok: /\d/.test(password), label: "0-9" },
+    { ok: /[!@#$%^&*(),.?":{}|<>]/.test(password), label: "!" },
   ];
+  const strength = rules.filter((r) => r.ok).length;
+  const strengthLabel = ["", "Weak", "Fair", "Good", "Strong", "Strong"][strength];
 
   const inputClass = (hasError?: boolean) =>
     `w-full rounded-lg border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 transition-colors placeholder:text-muted-foreground ${
@@ -536,44 +574,65 @@ function RegisterCard() {
 
         <div>
           <label className="block text-sm font-medium mb-1.5 text-foreground">Password</label>
-          <input
-            type="password"
-            className={inputClass(!!errors.password)}
-            placeholder="Create a password"
-            aria-invalid={!!errors.password}
-            {...register("password", {
-              required: "Password is required",
-              minLength: { value: 8, message: "Password must be at least 8 characters" },
-              validate: {
-                hasUpperCase: (value) => /[A-Z]/.test(value) || "Include an uppercase letter",
-                hasLowerCase: (value) => /[a-z]/.test(value) || "Include a lowercase letter",
-                hasNumber: (value) => /\d/.test(value) || "Include a number",
-                hasSpecialChar: (value) => /[!@#$%^&*(),.?":{}|<>]/.test(value) || "Include a special character"
-              }
-            })}
-          />
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              className={`${inputClass(!!errors.password)} pr-12`}
+              placeholder="Create a password"
+              aria-invalid={!!errors.password}
+              {...register("password", {
+                required: "Password is required",
+                minLength: { value: 8, message: "Password must be at least 8 characters" },
+                validate: {
+                  hasUpperCase: (value) => /[A-Z]/.test(value) || "Include an uppercase letter",
+                  hasLowerCase: (value) => /[a-z]/.test(value) || "Include a lowercase letter",
+                  hasNumber: (value) => /\d/.test(value) || "Include a number",
+                  hasSpecialChar: (value) => /[!@#$%^&*(),.?":{}|<>]/.test(value) || "Include a special character"
+                }
+              })}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute inset-y-0 right-2 flex items-center rounded px-2 text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+            >
+              <EyeToggleIcon visible={showPassword} />
+            </button>
+          </div>
           {errors.password && <p className="mt-1.5 text-xs text-red-500">{errors.password.message}</p>}
-          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
-            {rules.map((r) => (
-              <span key={r.label} className={`text-[11px] ${r.ok ? "text-emerald-600" : "text-muted-foreground"}`}>
-                {r.ok ? "✓" : "•"} {r.label}
-              </span>
-            ))}
+          <div className="mt-2 flex items-center gap-2">
+            <div className="flex flex-1 gap-1">
+              {rules.map((r, i) => (
+                <span key={r.label} className={`h-1 flex-1 rounded-full ${i < strength ? "bg-emerald-500" : "bg-muted"}`} />
+              ))}
+            </div>
+            <span className="text-[11px] text-muted-foreground">{strengthLabel}</span>
           </div>
         </div>
 
         <div>
           <label className="block text-sm font-medium mb-1.5 text-foreground">Confirm password</label>
-          <input
-            type="password"
-            className={inputClass(!!errors.confirmPassword)}
-            placeholder="Confirm password"
-            aria-invalid={!!errors.confirmPassword}
-            {...register("confirmPassword", {
-              required: "Confirm your password",
-              validate: (v) => v === password || "Passwords do not match"
-            })}
-          />
+          <div className="relative">
+            <input
+              type={showConfirm ? "text" : "password"}
+              className={`${inputClass(!!errors.confirmPassword)} pr-12`}
+              placeholder="Confirm password"
+              aria-invalid={!!errors.confirmPassword}
+              {...register("confirmPassword", {
+                required: "Confirm your password",
+                validate: (v) => v === password || "Passwords do not match"
+              })}
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirm((v) => !v)}
+              aria-label={showConfirm ? "Hide confirmation" : "Show confirmation"}
+              className="absolute inset-y-0 right-2 flex items-center rounded px-2 text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+            >
+              <EyeToggleIcon visible={showConfirm} />
+            </button>
+          </div>
           {errors.confirmPassword && <p className="mt-1.5 text-xs text-red-500">{errors.confirmPassword.message}</p>}
         </div>
 
@@ -596,7 +655,7 @@ function RegisterCard() {
           <button
             type="submit"
             disabled={!agreed || isSubmitting}
-            className="w-full rounded-lg bg-primary text-primary-foreground py-2.5 text-sm font-semibold hover:bg-primary-hover active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
+            className="mx-auto block w-full max-w-xs rounded-lg bg-primary text-primary-foreground py-2 text-sm font-semibold hover:bg-primary-hover active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
           >
             {isSubmitting ? "Creating account..." : "Create account"}
           </button>

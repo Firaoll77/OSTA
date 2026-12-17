@@ -493,7 +493,7 @@ export const translations: Record<Language, Translations> = {
 
     // Cookie Consent & Map Embed
     cookieSettingsTitle: 'Cookie & Storage Settings',
-    cookieBannerPrefix: 'Essential session storage keeps login and applications working. You can also allow language persistence and third-party Google Maps, as described in our',
+    cookieBannerPrefix: 'Essential cookies keep the site working. Optional cookies: language and maps. See our',
     cookieBannerAnd: 'and',
     customize: 'Customize',
     essentialOnly: 'Essential Only',
@@ -750,7 +750,7 @@ export const translations: Record<Language, Translations> = {
 
     // Cookie Consent & Map Embed
     cookieSettingsTitle: 'የኩኪ እና ማከማቻ ቅንብሮች',
-    cookieBannerPrefix: 'መግቢያ እና ማመልከቻዎች እንዲሰሩ አስፈላጊ ክፍለ-ጊዜ ማከማቻ እንጠቀማለን። የቋንቋ ምርጫ እና የሶስተኛ ወገን Google Maps እንዲሁ መፍቀድ ይችላሉ፤ ዝርዝሩን በ',
+    cookieBannerPrefix: 'አስፈላጊ ኩኪዎች ጣቢያውን ያስራሉ። አማራጭ፡ ቋንቋ እና ካርታ። ዝርዝር በ',
     cookieBannerAnd: 'እና በ',
     customize: 'አስተካክል',
     essentialOnly: 'አስፈላጊ ብቻ',
@@ -1007,7 +1007,7 @@ export const translations: Record<Language, Translations> = {
 
     // Cookie Consent & Map Embed
     cookieSettingsTitle: 'Qindaaʼina Kuukii fi Kuusaa',
-    cookieBannerPrefix: 'Seensaa fi iyyannoowwan hojjechiisuuf kuusaa barbaachisaa ni fayyadamna. Kuusaa filannoo afaanii fi Google Maps qaama sadaffaa akkaataa',
+    cookieBannerPrefix: 'Kuukii barbaachisaa hojii poortaalii ni eegisa. Filannoo: afaanii fi kaartaa. Dabalataaf:',
     cookieBannerAnd: 'fi',
     customize: 'Sirreessi',
     essentialOnly: 'Barbaachisaa Qofa',
