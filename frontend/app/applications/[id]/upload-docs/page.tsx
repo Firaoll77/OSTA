@@ -117,21 +117,21 @@ export default function UploadAdditionalDocsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-8">
+    <div className="min-h-screen bg-background text-foreground py-8">
       <div className="max-w-4xl mx-auto px-4">
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
+        <div className="bg-card border border-border rounded-2xl p-8">
           <div className="text-center mb-8">
-            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-blue-100 flex items-center justify-center"><i className="fi fi-rr-paperclip text-2xl text-primary" /></div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Upload Additional Documents</h1>
-            <p className="text-gray-600 dark:text-gray-400">Please upload the requested additional documents for your application.</p>
+            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-primary/15 flex items-center justify-center"><i className="fi fi-rr-paperclip text-2xl text-primary" /></div>
+            <h1 className="text-3xl font-bold text-foreground mb-2">Upload Additional Documents</h1>
+            <p className="text-muted-foreground">Please upload the requested additional documents for your application.</p>
           </div>
 
           {application.comments && application.comments.length > 0 && (
-            <div className="mb-8 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
-              <div className="text-sm font-semibold text-yellow-800 dark:text-yellow-200 mb-2">💬 Admin Request:</div>
+            <div className="mb-8 p-4 bg-[#EDBF9B]/10 border border-[#EDBF9B]/30 rounded-lg">
+              <div className="text-sm font-semibold text-[#EDBF9B] mb-2">Admin Request:</div>
               {application.comments.map((comment: any, index: number) => (
-                <div key={index} className="text-sm text-yellow-700 dark:text-yellow-300">
-                  "{comment.text}"
+                <div key={index} className="text-sm text-foreground">
+                  &ldquo;{comment.text}&rdquo;
                 </div>
               ))}
             </div>
@@ -174,14 +174,14 @@ export default function UploadAdditionalDocsPage() {
           <div className="mt-8 flex gap-4 justify-center">
             <button
               onClick={() => router.push('/dashboard')}
-              className="px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+              className="px-6 py-3 border border-border text-foreground rounded-lg hover:bg-muted transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleUpload}
               disabled={uploading}
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+              className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {uploading ? 'Uploading...' : 'Upload Documents'}
             </button>
@@ -215,20 +215,20 @@ function FileUploadField({
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+      <label className="block text-sm font-medium text-foreground">
         {label}
       </label>
-      <p className="text-xs text-gray-500 dark:text-gray-400">{description}</p>
+      <p className="text-xs text-muted-foreground">{description}</p>
       <div className="flex items-center space-x-4">
         <input
           type="file"
           accept={accept}
           onChange={handleFileSelect}
-          className="block w-full text-sm text-gray-500 dark:text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900/20 dark:file:text-blue-400"
+          className="block w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary/15 file:text-primary hover:file:bg-primary/25"
         />
       </div>
       {selectedFile && (
-        <div className="text-sm text-green-600 dark:text-green-400">
+        <div className="text-sm text-[#58B884]">
           Selected: {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
         </div>
       )}

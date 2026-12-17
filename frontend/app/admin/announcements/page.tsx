@@ -17,12 +17,12 @@ const S = {
   textPrimary: { color: 'var(--adm-text)' } as React.CSSProperties,
   textMuted: { color: 'var(--adm-text-muted)' } as React.CSSProperties,
   input: { backgroundColor: 'var(--adm-bg)', border: '1px solid var(--adm-border)', color: 'var(--adm-text)', borderRadius: 8, width: '100%', padding: '8px 12px', fontSize: 14, outline: 'none' } as React.CSSProperties,
-  btnPrimary: { backgroundColor: 'var(--adm-accent)', color: '#141a21', borderRadius: 8, padding: '8px 16px', fontSize: 14, fontWeight: 500, border: 'none', cursor: 'pointer' } as React.CSSProperties,
+  btnPrimary: { backgroundColor: 'var(--adm-accent)', color: '#202225', borderRadius: 8, padding: '8px 16px', fontSize: 14, fontWeight: 500, border: 'none', cursor: 'pointer' } as React.CSSProperties,
   btnOutline: { border: '1px solid var(--adm-border)', color: 'var(--adm-text-muted)', borderRadius: 8, padding: '8px 16px', fontSize: 14, fontWeight: 500, backgroundColor: 'transparent', cursor: 'pointer' } as React.CSSProperties,
 };
 
-const TYPE_ACCENT: Record<string, string> = { info: '#00b8d9', warning: '#ffab00', success: '#00a76f', error: '#ff5630' };
-const PRI_COLOR: Record<string, string> = { high: '#ff5630', medium: '#ffab00', low: '#00a76f' };
+const TYPE_ACCENT: Record<string, string> = { info: '#FD7B41', warning: '#EDBF9B', success: '#58B884', error: '#ff5630' };
+const PRI_COLOR: Record<string, string> = { high: '#ff5630', medium: '#EDBF9B', low: '#58B884' };
 
 export default function AdminAnnouncementsPage() {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
@@ -77,7 +77,7 @@ export default function AdminAnnouncementsPage() {
   return (
     <AdminLayout title="Announcements Management" description="Create and manage announcements for students and users.">
       {successMessage && (
-        <div className="rounded-lg p-3 text-sm" style={{ backgroundColor: 'rgba(0,167,111,.12)', border: '1px solid rgba(0,167,111,.3)', color: 'var(--adm-green)' }}>{successMessage}</div>
+        <div className="rounded-lg p-3 text-sm" style={{ backgroundColor: 'rgba(88,184,132,.12)', border: '1px solid rgba(88,184,132,.3)', color: 'var(--adm-green)' }}>{successMessage}</div>
       )}
       {error && (
         <div className="rounded-lg p-3 text-sm flex items-center justify-between" style={{ backgroundColor: 'rgba(255,86,48,.12)', border: '1px solid rgba(255,86,48,.3)', color: '#ff5630' }}>

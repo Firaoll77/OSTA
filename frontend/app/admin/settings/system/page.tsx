@@ -47,7 +47,7 @@ export default function AdminSystemSettingsPage() {
   return (
     <AdminLayout title="System Settings" description="Control application status and system-wide settings.">
       {message && (
-        <div className="rounded-lg p-3 text-sm" style={{ backgroundColor: message.ok ? 'rgba(0,167,111,.12)' : 'rgba(255,86,48,.12)', border: `1px solid ${message.ok ? 'rgba(0,167,111,.3)' : 'rgba(255,86,48,.3)'}`, color: message.ok ? 'var(--adm-green)' : '#ff5630' }}>
+        <div className="rounded-lg p-3 text-sm" style={{ backgroundColor: message.ok ? 'rgba(88,184,132,.12)' : 'rgba(255,86,48,.12)', border: `1px solid ${message.ok ? 'rgba(88,184,132,.3)' : 'rgba(255,86,48,.3)'}`, color: message.ok ? 'var(--adm-green)' : '#ff5630' }}>
           {message.text}
         </div>
       )}
@@ -126,7 +126,7 @@ export default function AdminSystemSettingsPage() {
           onClick={initializeSettings}
           disabled={saving}
           className="text-sm font-medium px-4 py-2 rounded-lg"
-          style={{ backgroundColor: 'var(--adm-accent)', color: '#141a21', borderRadius: 8, border: 'none', cursor: 'pointer', opacity: saving ? 0.6 : 1 }}
+          style={{ backgroundColor: 'var(--adm-accent)', color: '#202225', borderRadius: 8, border: 'none', cursor: 'pointer', opacity: saving ? 0.6 : 1 }}
         >
           {saving ? 'Initializing…' : 'Initialize Settings'}
         </button>

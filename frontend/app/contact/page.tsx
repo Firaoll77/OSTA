@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useLanguage } from "../../lib/language-context";
+import MapEmbed from "@/components/MapEmbed";
 
 export default function ContactPage() {
   const { t } = useLanguage();
@@ -43,29 +44,21 @@ export default function ContactPage() {
               </a>
             </li>
           </ul>
-          <div className="pt-2 flex gap-2">
-            <a href="#" aria-label="Telegram" className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
+          <div className="pt-2 flex flex-wrap gap-2">
+            <a href="https://t.me/oromiascientechnology" target="_blank" rel="noopener noreferrer" aria-label="Telegram" className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
               <i className="fi fi-brands-telegram text-sm" /> Telegram
             </a>
-            <a href="#" aria-label="Facebook" className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
+            <a href="https://www.facebook.com/ATSTQO" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
               <i className="fi fi-brands-facebook text-sm" /> Facebook
             </a>
-            <a href="#" aria-label="LinkedIn" className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
+            <a href="https://et.linkedin.com/in/otib123" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
               <i className="fi fi-brands-linkedin text-sm" /> LinkedIn
             </a>
           </div>
         </div>
 
         {/* Map */}
-        <div className="rounded-xl overflow-hidden border border-border">
-          <iframe
-            title="Oromia S&T Authority Location"
-            src="https://www.google.com/maps?q=Oromia+Science+and+Technology+Authority,+Nifas+Silk-Lafto,+Addis+Ababa&output=embed"
-            className="w-full h-72 border-0 grayscale opacity-90 contrast-125"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
+        <MapEmbed className="min-h-[18rem] w-full" />
       </section>
 
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">

@@ -19,32 +19,86 @@ export default function StudentDashboardPage() {
   const [notifCount, setNotifCount] = useState<number>(0);
   const [section, setSection] = useState<Section>("overview");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
+  const [profileUser, setProfileUser] = useState<User | null>(null);
+  const [profileLoaded, setProfileLoaded] = useState<boolean>(false);
+  const [bannerDismissed, setBannerDismissed] = useState<boolean>(false);
 
   const apiBase = useMemo(() => process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000", []);
 
+  useEffect(() => {
+    if (currentUser && !profileLoaded) {
+      setProfileUser({
+        ...currentUser,
+        _id: currentUser._id || currentUser.id || '',
+      });
+    }
+  }, [currentUser, profileLoaded]);
+
+  useEffect(() => {
+    if (!tokenLoaded) return;
+    if (!token) {
+      setProfileLoaded(true);
+      return;
+    }
+
+    let cancelled = false;
+    const syncMe = async () => {
+      try {
+        const res = await fetch(`${apiBase}/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.status === 401) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          if (!cancelled) window.location.href = '/login';
+          return;
+        }
+        const json = await res.json();
+        if (!cancelled && res.ok && json?.user) {
+          const freshUser: User = {
+            ...json.user,
+            _id: json.user._id || json.user.id || '',
+          };
+          setProfileUser(freshUser);
+          try {
+            localStorage.setItem('user', JSON.stringify(freshUser));
+          } catch {}
+        }
+      } catch {
+        // Keep localStorage fallback if /auth/me fails transiently
+      } finally {
+        if (!cancelled) setProfileLoaded(true);
+      }
+    };
+
+    syncMe();
+    return () => {
+      cancelled = true;
+    };
+  }, [apiBase, token, tokenLoaded]);
 
   // Simple client-side guard: require student role
   useEffect(() => {
     if (!tokenLoaded || !userLoaded) return;
     if (!token) { window.location.href = '/login'; return; }
     try {
-      const uStr = localStorage.getItem('user');
-      if (uStr) {
-        const u = JSON.parse(uStr);
-        if (u && u.role && u.role !== 'student') {
-          // Only redirect verified admin/osto roles to admin dashboard
-          if (u.role === 'admin' || u.role === 'osto') {
-            window.location.href = '/admin/review';
-          } else {
-            // Unknown role or corrupted data, logout and redirect to login
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            window.location.href = '/login';
-          }
+      const u = profileUser || (() => {
+        const uStr = localStorage.getItem('user');
+        return uStr ? JSON.parse(uStr) : null;
+      })();
+      if (u && u.role && u.role !== 'student') {
+        // Only redirect verified admin/osto roles to admin dashboard
+        if (u.role === 'admin' || u.role === 'osto') {
+          window.location.href = '/admin/review';
+        } else {
+          // Unknown role or corrupted data, logout and redirect to login
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          window.location.href = '/login';
         }
       }
     } catch {}
-  }, [token, currentUser, tokenLoaded, userLoaded]);
+  }, [token, currentUser, profileUser, tokenLoaded, userLoaded]);
 
   useEffect(() => {
     const fetchApps = async () => {
@@ -81,6 +135,12 @@ export default function StudentDashboardPage() {
   const latest = apps && apps[0];
   const isApproved = latest?.status === "approved";
   const hasApprovalLetter = latest?.approvalLetterPath || false;
+  const isProfileIncomplete =
+    profileLoaded &&
+    !!profileUser &&
+    (!profileUser.phone ||
+      (!profileUser.universityName && !profileUser.universityCode && !profileUser.universityId));
+  const isGoogleUser = profileUser?.authProvider === "google";
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -108,44 +168,44 @@ export default function StudentDashboardPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-7xl px-4 py-6">
         {/* Top bar */}
-        <div className="rounded border border-gray-200 bg-white px-4 sm:px-6 py-5 mb-8 flex items-center justify-between shadow-sm">
+        <div className="rounded border border-border bg-card px-4 sm:px-6 py-5 mb-8 flex items-center justify-between shadow-sm">
           <div className="flex items-center gap-4">
             {/* Mobile menu button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden rounded border border-gray-300 bg-gray-50 p-3 hover:bg-gray-100 transition-colors"
+              className="md:hidden rounded border border-border bg-background p-3 hover:bg-muted transition-colors"
               aria-label="Toggle menu"
             >
-              <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
             
-            <div className="w-10 h-10 rounded bg-gray-100 flex items-center justify-center flex-shrink-0">
-              <i className="fi fi-rr-graduation-cap text-xl text-gray-600" />
+            <div className="w-10 h-10 rounded bg-muted flex items-center justify-center flex-shrink-0">
+              <i className="fi fi-rr-graduation-cap text-xl text-muted-foreground" />
             </div>
             <div>
-              <div className="text-xl sm:text-2xl font-semibold text-gray-900">Student Dashboard</div>
-              <div className="text-sm text-gray-600 hidden sm:block">{currentUser?.name ? `Welcome back, ${currentUser.name}!` : "Welcome to your dashboard"}</div>
+              <div className="text-xl sm:text-2xl font-semibold text-foreground">Student Dashboard</div>
+              <div className="text-sm text-muted-foreground hidden sm:block">{profileUser?.name ? `Welcome back, ${profileUser.name}!` : "Welcome to your dashboard"}</div>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <button 
-              className="relative rounded border border-gray-300 bg-gray-50 p-2.5 hover:bg-gray-100 transition-colors" 
+              className="relative rounded border border-border bg-background p-2.5 hover:bg-muted transition-colors" 
               aria-label="Notifications" 
               onClick={() => setSection("notifications")}
             >
-              <i className="fi fi-rr-bell text-lg text-gray-600" />
+              <i className="fi fi-rr-bell text-lg text-muted-foreground" />
               {notifCount > 0 && (
                 <span className="absolute -top-1.5 -right-1.5 bg-primary text-white text-xs rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 font-medium">{notifCount}</span>
               )}
             </button>
             <button 
               onClick={handleLogout} 
-              className="rounded border border-gray-300 bg-gray-50 text-gray-700 px-4 py-2 text-sm font-medium hover:bg-gray-100 transition-colors"
+              className="rounded border border-border bg-background text-foreground px-4 py-2 text-sm font-medium hover:bg-muted transition-colors"
             >
               <span className="hidden sm:inline">Logout</span>
               <span className="sm:hidden"><i className="fi fi-rr-sign-out-alt text-sm" /></span>
@@ -153,24 +213,76 @@ export default function StudentDashboardPage() {
           </div>
       </div>
 
+      {isProfileIncomplete && !bannerDismissed && (
+        <div className="mb-8 rounded-lg border border-primary/40 bg-card p-5 shadow-sm">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i className="fi fi-rr-user-pen text-lg text-primary" />
+              </div>
+              <div className="space-y-1.5">
+                <h2 className="text-base font-semibold text-foreground">
+                  {isGoogleUser
+                    ? "Finish setting up your Google-linked student profile"
+                    : "Complete your student profile"}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {isGoogleUser
+                    ? "You signed in with Google. Add your Ethiopian phone number, university, and student ID so your internship application pre-fills automatically."
+                    : "Add your phone number and university details to keep your student profile up to date and pre-fill your internship application."}
+                  {profileUser?.hasPassword === false &&
+                    " You can also set an optional local password in Profile Settings."}
+                </p>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <Link
+                    href="/dashboard/profile"
+                    className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover transition-colors"
+                  >
+                    <i className="fi fi-rr-user text-xs" />
+                    Complete Profile
+                  </Link>
+                  <Link
+                    href="/apply"
+                    className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                  >
+                    <i className="fi fi-rr-file-add text-xs" />
+                    Start Application
+                  </Link>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setBannerDismissed(true)}
+              aria-label="Dismiss profile recommendation banner"
+              className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors flex-shrink-0"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Mobile menu overlay */}
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="fixed inset-0 bg-black/50" onClick={() => setIsMobileMenuOpen(false)}></div>
-          <div className="fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-white shadow-xl transform transition-transform duration-300 ease-in-out">
+          <div className="fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-card shadow-xl transform transition-transform duration-300 ease-in-out">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-gray-900">Navigation</h3>
+                <h3 className="text-lg font-semibold text-foreground">Navigation</h3>
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="rounded p-2 hover:bg-gray-100 transition-colors"
+                  className="rounded p-2 hover:bg-muted transition-colors"
                 >
-                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
               </div>
-              <div className="h-1 bg-gray-200 rounded mb-6"></div>
+              <div className="h-1 bg-border rounded mb-6"></div>
               <nav className="space-y-2">
                 <SidebarButton 
                   label="Dashboard" 
@@ -212,10 +324,10 @@ export default function StudentDashboardPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-8">
           {/* Desktop Sidebar */}
-          <aside className="hidden md:block rounded border border-gray-200 bg-white p-6 h-max sticky top-[80px] shadow-sm">
+          <aside className="hidden md:block rounded border border-border bg-card p-6 h-max sticky top-[80px] shadow-sm">
             <div className="mb-6">
-            <h3 className="text-base font-semibold text-gray-900 mb-3">Navigation</h3>
-              <div className="h-1 bg-gray-200 rounded"></div>
+            <h3 className="text-base font-semibold text-foreground mb-3">Navigation</h3>
+              <div className="h-1 bg-border rounded"></div>
             </div>
           <nav className="space-y-2 text-sm">
             <SidebarButton label="Dashboard (Home)" active={section==='overview'} onClick={() => setSection('overview')} />
@@ -234,7 +346,7 @@ export default function StudentDashboardPage() {
           {section === 'letters' && <LettersSection latest={latest || undefined} apiBase={apiBase} token={token} />}
           {section === 'choose' && <ChooseFieldSection isApproved={isApproved} applicationId={latest?._id} />}
           {section === 'notifications' && <NotificationsSection apiBase={apiBase} token={token} />}
-          {section === 'settings' && <SettingsSection user={currentUser ?? null} />}
+          {section === 'settings' && <SettingsSection user={profileUser ?? null} />}
           </section>
         </div>
       </div>
@@ -249,10 +361,10 @@ function SidebarButton({ label, active, onClick, disabled }: { label: string; ac
       disabled={disabled}
       className={`w-full text-left rounded px-4 py-3 font-medium transition-colors ${
         active 
-          ? 'bg-[#1e3a5f] text-white' 
+          ? 'bg-primary text-primary-foreground' 
           : disabled
-          ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-          : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
+          ? 'bg-muted text-muted-foreground cursor-not-allowed'
+          : 'bg-card text-foreground hover:bg-background border border-border'
       }`}
     >
       {label}
@@ -264,21 +376,21 @@ function OverviewSection({ latest, loading, error, isApproved, onDownload, apps 
   const hasApprovalLetter = latest?.approvalLetterPath || false;
   return (
     <>
-        <div className="rounded border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="rounded border border-border bg-card p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-4">
           <i className="fi fi-rr-rocket-lunch text-xl text-primary" />
           <div>
-            <div className="text-xl font-semibold text-gray-900">{latest ? "Track Your Journey" : "Start Your Journey"}</div>
-            <p className="text-gray-600 mt-0.5 text-sm">{latest ? "Monitor your internship application progress" : "Begin your internship application today"}</p>
+            <div className="text-xl font-semibold text-foreground">{latest ? "Track Your Journey" : "Start Your Journey"}</div>
+            <p className="text-muted-foreground mt-0.5 text-sm">{latest ? "Monitor your internship application progress" : "Begin your internship application today"}</p>
           </div>
         </div>
       </div>
 
-      <div className="rounded border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded border border-border bg-card p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <i className="fi fi-rr-chart-pie-alt text-xl text-primary" />
-            <h2 className="text-xl font-semibold text-gray-900">Application Status</h2>
+            <h2 className="text-xl font-semibold text-foreground">Application Status</h2>
           </div>
           {isApproved && hasApprovalLetter && (
             <button onClick={onDownload} className="inline-flex items-center gap-2 rounded bg-primary text-primary-foreground px-4 py-2 font-medium hover:bg-primary-hover transition-colors text-sm">
@@ -293,23 +405,23 @@ function OverviewSection({ latest, loading, error, isApproved, onDownload, apps 
           <StatusPill label="Rejected" active={latest?.status === "rejected"} dotColor="bg-red-500" />
         </div>
         {latest && (
-          <div className="mt-4 p-3 bg-gray-50 rounded border border-gray-200">
-            <div className="text-sm text-gray-800">Current status: <span className="font-semibold capitalize">{latest.status.replace('_', ' ')}</span></div>
+          <div className="mt-4 p-3 bg-background rounded border border-border">
+            <div className="text-sm text-foreground">Current status: <span className="font-semibold capitalize">{latest.status.replace('_', ' ')}</span></div>
             {latest.comments && latest.comments.length > 0 && (
-              <div className="mt-3 p-3 bg-white rounded border border-gray-200">
-                <div className="text-sm font-semibold text-gray-700 mb-2">Admin Messages:</div>
+              <div className="mt-3 p-3 bg-card rounded border border-border">
+                <div className="text-sm font-semibold text-foreground mb-2">Admin Messages:</div>
                 {latest.comments.map((comment: any, index: number) => (
                   <div key={index} className="mb-2 last:mb-0">
-                    <div className="text-sm text-gray-600 bg-gray-50 p-2 rounded">
+                    <div className="text-sm text-muted-foreground bg-background p-2 rounded">
                       "{comment.text}"
                     </div>
-                    <div className="text-xs text-gray-500 mt-1">
+                    <div className="text-xs text-muted-foreground mt-1">
                       {new Date(comment.at).toLocaleDateString()} at {new Date(comment.at).toLocaleTimeString()}
                     </div>
                   </div>
                 ))}
                 {latest.status === 'requested_more_docs' && (
-                  <div className="mt-3 pt-3 border-t border-gray-200">
+                  <div className="mt-3 pt-3 border-t border-border">
                     <Link 
                       href={`/applications/${latest._id}/upload-docs`}
                       className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary-hover transition-colors text-sm font-medium"
@@ -324,19 +436,19 @@ function OverviewSection({ latest, loading, error, isApproved, onDownload, apps 
           </div>
         )}
         {!latest && !loading && (
-          <div className="mt-4 p-4 bg-gray-50 rounded border border-gray-200 text-center">
+          <div className="mt-4 p-4 bg-background rounded border border-border text-center">
             <i className="fi fi-rr-target text-2xl text-muted-foreground mb-2 block" />
-            <div className="text-sm text-gray-800">Ready to start? <Link href="/apply" className="font-medium underline hover:text-primary">Apply now</Link></div>
+            <div className="text-sm text-foreground">Ready to start? <Link href="/apply" className="font-medium underline hover:text-primary">Apply now</Link></div>
           </div>
         )}
-        {loading && <div className="mt-4 flex items-center gap-2 text-sm text-gray-600"><div className="animate-spin h-4 w-4 rounded-full border-2 border-border border-t-foreground" />Loading…</div>}
+        {loading && <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground"><div className="animate-spin h-4 w-4 rounded-full border-2 border-border border-t-foreground" />Loading…</div>}
         {error && <div className="mt-4 p-3 bg-red-50 rounded border border-red-200 text-sm text-red-600">{error}</div>}
       </div>
 
-      <div className="rounded border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded border border-border bg-card p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-6">
           <i className="fi fi-rr-bolt text-xl text-primary" />
-          <h2 className="text-xl font-semibold text-gray-900">Quick Actions</h2>
+          <h2 className="text-xl font-semibold text-foreground">Quick Actions</h2>
         </div>
         <div className="flex flex-wrap gap-4">
           <Link href="/apply" className="inline-flex items-center gap-2 rounded bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary-hover transition-colors">
@@ -348,7 +460,7 @@ function OverviewSection({ latest, loading, error, isApproved, onDownload, apps 
             </button>
           )}
           {isApproved && !hasApprovalLetter && (
-            <div className="inline-flex items-center gap-2 rounded bg-gray-200 text-gray-700 px-6 py-3 font-medium">
+            <div className="inline-flex items-center gap-2 rounded bg-border text-foreground px-6 py-3 font-medium">
               <i className="fi fi-rr-clock text-sm" /> Letter Being Prepared
             </div>
           )}
@@ -593,7 +705,7 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
           <h2 className="text-xl font-bold text-foreground">
             Choose Internship Field
           </h2>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Select your preferred internship specialization
           </p>
         </div>
@@ -639,9 +751,9 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
           </div>
           
           <div className="space-y-3">
-            <h4 className="text-xl font-bold text-gray-800 dark:text-gray-200">{currentSelection.name}</h4>
+            <h4 className="text-xl font-bold text-foreground dark:text-gray-200">{currentSelection.name}</h4>
             {currentSelection.description && (
-              <p className="text-gray-600 dark:text-gray-400">{currentSelection.description}</p>
+              <p className="text-muted-foreground">{currentSelection.description}</p>
             )}
             <div className="flex flex-wrap gap-4 text-sm">
               {currentSelection.startDate && (
@@ -663,7 +775,7 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
 
       {/* Field Selection Interface */}
       {(!currentSelection || isEditing) && (
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-lg">
+        <div className="bg-card bg-card rounded-2xl border border-border p-6 shadow-lg">
           <div className="space-y-6">
             {/* Field Grid */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -679,10 +791,10 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
                     onClick={() => !isFull && setFieldId(field._id)}
                     className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
                       isSelected 
-                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 shadow-lg transform scale-105' 
+                        ? 'border-primary bg-primary/10 shadow-lg transform scale-105' 
                         : isFull
-                        ? 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 opacity-50 cursor-not-allowed'
-                        : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 hover:shadow-md hover:bg-gray-50 dark:hover:bg-gray-700'
+                        ? 'border-border bg-background bg-card opacity-50 cursor-not-allowed'
+                        : 'border-border hover:border-primary/50 hover:shadow-md hover:bg-background dark:hover:bg-gray-700'
                     }`}
                   >
                     {isFull && (
@@ -692,19 +804,19 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
                     )}
                     
                     <div className="space-y-3">
-                      <h3 className={`font-semibold ${isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-gray-800 dark:text-gray-200'}`}>
+                      <h3 className={`font-semibold ${isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-foreground dark:text-gray-200'}`}>
                         {field.name}
                       </h3>
                       
                       {field.description && (
-                        <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-3">
+                        <p className="text-sm text-muted-foreground line-clamp-3">
                           {field.description}
                         </p>
                       )}
                       
                       <div className="flex flex-wrap gap-2 text-xs">
                         {field.startDate && (
-                          <span className="bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-1 rounded-full">
+                          <span className="bg-primary/15 text-primary px-2 py-1 rounded-full">
                             📅 {new Date(field.startDate).toLocaleDateString()}
                           </span>
                         )}
@@ -721,7 +833,7 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
                     </div>
                     
                     {isSelected && (
-                      <div className="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
+                      <div className="absolute -top-2 -right-2 w-6 h-6 bg-primary rounded-full flex items-center justify-center">
                         <span className="text-white text-sm">✓</span>
                       </div>
                     )}
@@ -732,7 +844,7 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
 
             {/* Selected Field Details */}
             {selectedFieldData && (
-              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+              <div className="bg-primary/10 border border-primary/30 rounded-lg p-4">
                 <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-2">Selected: {selectedFieldData.name}</h4>
                 {selectedFieldData.description && (
                   <p className="text-sm text-blue-700 dark:text-blue-300 mb-3">{selectedFieldData.description}</p>
@@ -749,8 +861,8 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
             )}
 
             {/* Action Buttons */}
-            <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+            <div className="flex items-center justify-between pt-4 border-t border-border">
+              <p className="text-xs text-muted-foreground">
                 {currentSelection ? 'Changes require admin approval' : 'Select a field to proceed'}
               </p>
               
@@ -762,7 +874,7 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
                       setFieldId(currentSelection?._id || '');
                       setError(null);
                     }}
-                    className="px-4 py-2 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors text-sm font-medium"
+                    className="px-4 py-2 text-muted-foreground hover:text-foreground dark:hover:text-gray-200 transition-colors text-sm font-medium"
                   >
                     Cancel
                   </button>
@@ -830,9 +942,9 @@ function NotificationsSection({ apiBase, token }: { apiBase: string; token: stri
       </div>
       {loading && <div className="text-center py-8"><div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto"></div></div>}
       {!loading && items.length === 0 && (
-        <div className="text-center py-12 bg-white/60 dark:bg-gray-800/60 backdrop-blur-xl rounded-3xl border border-white/20 shadow-2xl">
+        <div className="text-center py-12 bg-card backdrop-blur-xl rounded-3xl border border-white/20 shadow-2xl">
           <div className="text-4xl mb-4">📭</div>
-          <p className="text-gray-500 dark:text-gray-400">No notifications yet.</p>
+          <p className="text-muted-foreground">No notifications yet.</p>
         </div>
       )}
       {!loading && items.length > 0 && (
@@ -841,25 +953,25 @@ function NotificationsSection({ apiBase, token }: { apiBase: string; token: stri
             <div key={n._id} className={`rounded-3xl border px-6 py-5 hover:shadow-xl transition-all duration-300 transform hover:scale-102 ${
               n.status === 'unread' 
                 ? 'border-blue-300 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 dark:border-blue-600 shadow-lg' 
-                : 'bg-white/60 dark:bg-gray-700/50 border-white/20 dark:border-gray-600 shadow-lg backdrop-blur-xl'
+                : 'bg-card border-white/20 dark:border-gray-600 shadow-lg backdrop-blur-xl'
             }`}>
               <div className="flex items-start justify-between mb-3">
                 <div className="font-semibold text-lg">{n.title}</div>
-                <div className="text-xs text-gray-500 dark:text-gray-400 bg-white/50 dark:bg-gray-800/50 px-2 py-1 rounded-full">
+                <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">
                   {new Date(n.createdAt).toLocaleString()}
                 </div>
               </div>
-              <div className="text-gray-700 dark:text-gray-300 mb-4">{n.message}</div>
+              <div className="text-foreground mb-4">{n.message}</div>
               <div className="flex items-center gap-3">
                 {n.action?.url && (
-                  <Link href={n.action.url} className="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors">
+                  <Link href={n.action.url} className="inline-flex items-center gap-2 bg-primary hover:bg-primary text-primary-foreground px-4 py-2 rounded-xl text-sm font-medium transition-colors">
                     {n.action.label || 'Open'} →
                   </Link>
                 )}
                 {n.status !== 'read' && (
                   <button 
                     onClick={() => markRead(n._id)} 
-                    className="inline-flex items-center gap-2 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-xl text-sm font-medium transition-colors"
+                    className="inline-flex items-center gap-2 bg-border hover:bg-gray-300 bg-muted dark:hover:bg-gray-600 text-foreground px-4 py-2 rounded-xl text-sm font-medium transition-colors"
                   >
                     ✓ Mark as read
                   </button>
@@ -1063,7 +1175,7 @@ function SettingsSection({ user }: { user: User | null }) {
                   name || 'Student Name'
                 )}
               </h1>
-              <p className="text-gray-600 dark:text-gray-300 mt-1">{email}</p>
+              <p className="text-muted-foreground dark:text-gray-300 mt-1">{email}</p>
               <div className="mt-3">
                 <span className="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-md">
                   <span className="relative flex h-2 w-2 mr-2">
@@ -1088,7 +1200,7 @@ function SettingsSection({ user }: { user: User | null }) {
                       }, 1000);
                     }}
                     disabled={isSaving}
-                    className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50"
+                    className="flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50"
                   >
                     {isSaving ? 'Saving...' : 'Save Changes'}
                     {isSaving ? (
@@ -1104,7 +1216,7 @@ function SettingsSection({ user }: { user: User | null }) {
                   </button>
                   <button
                     onClick={() => setIsEditing(false)}
-                    className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                    className="px-4 py-2 border border-border rounded-lg text-foreground hover:bg-background dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                   >
                     Cancel
                   </button>
@@ -1141,11 +1253,11 @@ function SettingsSection({ user }: { user: User | null }) {
             <div className="p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Full Name</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">Full Name</label>
                   {isEditing ? (
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
                       </div>
@@ -1153,31 +1265,31 @@ function SettingsSection({ user }: { user: User | null }) {
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl bg-white/50 dark:bg-gray-700/30 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-200 shadow-sm"
+                        className="block w-full pl-10 pr-3 py-2.5 border border-border dark:border-gray-600 rounded-xl bg-card/50 bg-muted/30 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-200 shadow-sm"
                         placeholder="Your full name"
                       />
                     </div>
                   ) : (
-                    <p className="text-gray-800 dark:text-gray-100 font-medium text-lg">{name || 'Not provided'}</p>
+                    <p className="text-foreground dark:text-gray-100 font-medium text-lg">{name || 'Not provided'}</p>
                   )}
                 </div>
                 
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Email</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">Email</label>
                   <div className="flex items-center">
-                    <svg className="h-5 w-5 text-gray-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <svg className="h-5 w-5 text-muted-foreground mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
-                    <p className="text-gray-800 dark:text-gray-100 font-medium">{email || 'Not provided'}</p>
+                    <p className="text-foreground dark:text-gray-100 font-medium">{email || 'Not provided'}</p>
                   </div>
                 </div>
                 
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Phone Number</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">Phone Number</label>
                   {isEditing ? (
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                         </svg>
                       </div>
@@ -1185,40 +1297,40 @@ function SettingsSection({ user }: { user: User | null }) {
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl bg-white/50 dark:bg-gray-700/30 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-200 shadow-sm"
+                        className="block w-full pl-10 pr-3 py-2.5 border border-border dark:border-gray-600 rounded-xl bg-card/50 bg-muted/30 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-200 shadow-sm"
                         placeholder="+251 9__ ___ ___"
                       />
                     </div>
                   ) : (
                     <div className="flex items-center">
-                      <svg className="h-5 w-5 text-gray-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <svg className="h-5 w-5 text-muted-foreground mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                       </svg>
-                      <p className="text-gray-800 dark:text-gray-100 font-medium">{phone || 'Not provided'}</p>
+                      <p className="text-foreground dark:text-gray-100 font-medium">{phone || 'Not provided'}</p>
                     </div>
                   )}
                 </div>
                 
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Language</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">Language</label>
                   {isEditing ? (
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
                         </svg>
                       </div>
                       <select
                         value={lang}
                         onChange={(e) => setLang(e.target.value)}
-                        className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl bg-white/50 dark:bg-gray-700/30 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-200 shadow-sm appearance-none"
+                        className="block w-full pl-10 pr-3 py-2.5 border border-border dark:border-gray-600 rounded-xl bg-card/50 bg-muted/30 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-200 shadow-sm appearance-none"
                       >
                         <option value="en">English</option>
                         <option value="am">አማርኛ</option>
                         <option value="om">Afaan Oromoo</option>
                       </select>
                       <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                        <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                         </svg>
                       </div>
@@ -1228,7 +1340,7 @@ function SettingsSection({ user }: { user: User | null }) {
                       <span className="text-2xl mr-2">
                         {lang === 'en' ? '🇬🇧' : lang === 'am' ? '🇪🇹' : '🌍'}
                       </span>
-                      <p className="text-gray-800 dark:text-gray-100 font-medium">
+                      <p className="text-foreground dark:text-gray-100 font-medium">
                         {lang === 'en' ? 'English' : lang === 'am' ? 'አማርኛ' : 'Afaan Oromoo'}
                       </p>
                     </div>
@@ -1252,8 +1364,8 @@ function SettingsSection({ user }: { user: User | null }) {
               {!showPasswordForm ? (
                 <div className="flex justify-between items-center">
                   <div>
-                    <h4 className="text-sm font-medium text-gray-900 dark:text-white">Password</h4>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Last changed 2 months ago</p>
+                    <h4 className="text-sm font-medium text-foreground">Password</h4>
+                    <p className="text-sm text-muted-foreground">Last changed 2 months ago</p>
                   </div>
                   <button
                     onClick={() => setShowPasswordForm(true)}
@@ -1264,7 +1376,7 @@ function SettingsSection({ user }: { user: User | null }) {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <h4 className="text-sm font-medium text-gray-900 dark:text-white">Change Password</h4>
+                  <h4 className="text-sm font-medium text-foreground">Change Password</h4>
                   {passwordError && (
                     <div className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg text-sm">
                       {passwordError}
@@ -1277,10 +1389,10 @@ function SettingsSection({ user }: { user: User | null }) {
                   )}
                   <div className="space-y-5">
                     <div className="space-y-1">
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Current Password</label>
+                      <label className="block text-sm font-medium text-foreground mb-1">Current Password</label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                          <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                           </svg>
                         </div>
@@ -1288,17 +1400,17 @@ function SettingsSection({ user }: { user: User | null }) {
                           type="password"
                           value={currentPassword}
                           onChange={(e) => setCurrentPassword(e.target.value)}
-                          className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl bg-white/50 dark:bg-gray-700/30 focus:ring-2 focus:ring-red-500/50 focus:border-red-500 transition-all duration-200 shadow-sm"
+                          className="block w-full pl-10 pr-3 py-2.5 border border-border dark:border-gray-600 rounded-xl bg-card/50 bg-muted/30 focus:ring-2 focus:ring-red-500/50 focus:border-red-500 transition-all duration-200 shadow-sm"
                           placeholder="Enter current password"
                         />
                       </div>
                     </div>
                     
                     <div className="space-y-1">
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">New Password</label>
+                      <label className="block text-sm font-medium text-foreground mb-1">New Password</label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                          <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                           </svg>
                         </div>
@@ -1306,18 +1418,18 @@ function SettingsSection({ user }: { user: User | null }) {
                           type="password"
                           value={newPassword}
                           onChange={(e) => setNewPassword(e.target.value)}
-                          className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl bg-white/50 dark:bg-gray-700/30 focus:ring-2 focus:ring-red-500/50 focus:border-red-500 transition-all duration-200 shadow-sm"
+                          className="block w-full pl-10 pr-3 py-2.5 border border-border dark:border-gray-600 rounded-xl bg-card/50 bg-muted/30 focus:ring-2 focus:ring-red-500/50 focus:border-red-500 transition-all duration-200 shadow-sm"
                           placeholder="Create a strong password"
                         />
                       </div>
-                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Must be at least 8 characters long</p>
+                      <p className="mt-1 text-xs text-muted-foreground">Must be at least 8 characters long</p>
                     </div>
                     
                     <div className="space-y-1">
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Confirm New Password</label>
+                      <label className="block text-sm font-medium text-foreground mb-1">Confirm New Password</label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                          <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                         </div>
@@ -1325,18 +1437,18 @@ function SettingsSection({ user }: { user: User | null }) {
                           type="password"
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
-                          className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl bg-white/50 dark:bg-gray-700/30 focus:ring-2 focus:ring-red-500/50 focus:border-red-500 transition-all duration-200 shadow-sm"
+                          className="block w-full pl-10 pr-3 py-2.5 border border-border dark:border-gray-600 rounded-xl bg-card/50 bg-muted/30 focus:ring-2 focus:ring-red-500/50 focus:border-red-500 transition-all duration-200 shadow-sm"
                           placeholder="Confirm your new password"
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                  <div className="flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-4 pt-4 border-t border-border">
                     <button
                       type="button"
                       onClick={resetPasswordForm}
-                      className="px-5 py-2.5 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-50/80 dark:hover:bg-gray-700/80 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all duration-200 font-medium shadow-sm"
+                      className="px-5 py-2.5 border border-border rounded-xl text-foreground hover:bg-background/80 dark:hover:bg-gray-700/80 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all duration-200 font-medium shadow-sm"
                     >
                       Cancel
                     </button>
@@ -1378,8 +1490,8 @@ function SettingsSection({ user }: { user: User | null }) {
                   </svg>
                 </div>
                 <div className="ml-4">
-                  <h4 className="text-sm font-medium text-gray-900 dark:text-white">Email Verified</h4>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Your email address has been verified</p>
+                  <h4 className="text-sm font-medium text-foreground">Email Verified</h4>
+                  <p className="text-sm text-muted-foreground">Your email address has been verified</p>
                 </div>
               </div>
               <div className="flex items-start">
@@ -1389,8 +1501,8 @@ function SettingsSection({ user }: { user: User | null }) {
                   </svg>
                 </div>
                 <div className="ml-4">
-                  <h4 className="text-sm font-medium text-gray-900 dark:text-white">Two-Factor Authentication</h4>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Add an extra layer of security</p>
+                  <h4 className="text-sm font-medium text-foreground">Two-Factor Authentication</h4>
+                  <p className="text-sm text-muted-foreground">Add an extra layer of security</p>
                   <button className="mt-1 text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
                     Enable 2FA
                   </button>
@@ -1400,9 +1512,9 @@ function SettingsSection({ user }: { user: User | null }) {
           </div>
 
           {/* Help & Support Card */}
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-              <h3 className="text-lg font-medium text-gray-900 dark:text-white">Need Help?</h3>
+          <div className="bg-card bg-card rounded-2xl shadow-lg overflow-hidden">
+            <div className="px-6 py-4 border-b border-border">
+              <h3 className="text-lg font-medium text-foreground">Need Help?</h3>
             </div>
             <div className="p-6 space-y-6">
               <div className="group relative p-4 bg-gradient-to-r from-white to-gray-50 dark:from-gray-800/50 dark:to-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-700/50 hover:shadow-md transition-all duration-300 cursor-pointer">
@@ -1413,8 +1525,8 @@ function SettingsSection({ user }: { user: User | null }) {
                     </svg>
                   </div>
                   <div className="ml-4">
-                    <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-gray-900 dark:group-hover:text-white transition-colors duration-300">Help Center</h4>
-                    <p className="mt-1 text-sm text-gray-600 dark:text-gray-300 group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors duration-300">Find answers to frequently asked questions</p>
+                    <h4 className="text-sm font-semibold text-foreground dark:text-gray-200 group-hover:text-foreground dark:group-hover:text-white transition-colors duration-300">Help Center</h4>
+                    <p className="mt-1 text-sm text-muted-foreground dark:text-gray-300 group-hover:text-foreground dark:group-hover:text-gray-200 transition-colors duration-300">Find answers to frequently asked questions</p>
                     <div className="mt-2 inline-flex items-center text-sm font-medium text-purple-600 dark:text-purple-400 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors duration-300">
                       Visit Help Center
                       <svg className="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -1433,8 +1545,8 @@ function SettingsSection({ user }: { user: User | null }) {
                     </svg>
                   </div>
                   <div className="ml-4">
-                    <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-gray-900 dark:group-hover:text-white transition-colors duration-300">Contact Support</h4>
-                    <p className="mt-1 text-sm text-gray-600 dark:text-gray-300 group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors duration-300">Can't find what you're looking for? We're here to help!</p>
+                    <h4 className="text-sm font-semibold text-foreground dark:text-gray-200 group-hover:text-foreground dark:group-hover:text-white transition-colors duration-300">Contact Support</h4>
+                    <p className="mt-1 text-sm text-muted-foreground dark:text-gray-300 group-hover:text-foreground dark:group-hover:text-gray-200 transition-colors duration-300">Can't find what you're looking for? We're here to help!</p>
                     <div className="mt-2 inline-flex items-center text-sm font-medium text-orange-600 dark:text-orange-400 group-hover:text-orange-700 dark:group-hover:text-orange-300 transition-colors duration-300">
                       Email Support
                       <svg className="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -1453,8 +1565,8 @@ function SettingsSection({ user }: { user: User | null }) {
                     </svg>
                   </div>
                   <div className="ml-4">
-                    <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-gray-900 dark:group-hover:text-white transition-colors duration-300">Documentation</h4>
-                    <p className="mt-1 text-sm text-gray-600 dark:text-gray-300 group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors duration-300">Browse our guides and tutorials</p>
+                    <h4 className="text-sm font-semibold text-foreground dark:text-gray-200 group-hover:text-foreground dark:group-hover:text-white transition-colors duration-300">Documentation</h4>
+                    <p className="mt-1 text-sm text-muted-foreground dark:text-gray-300 group-hover:text-foreground dark:group-hover:text-gray-200 transition-colors duration-300">Browse our guides and tutorials</p>
                     <div className="mt-2 inline-flex items-center text-sm font-medium text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors duration-300">
                       View Documentation
                       <svg className="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -1469,17 +1581,17 @@ function SettingsSection({ user }: { user: User | null }) {
         </div>
       </div>
       
-      <div className="rounded-3xl border border-white/20 bg-white/60 dark:bg-gray-800/60 backdrop-blur-xl p-8 shadow-2xl">
+      <div className="rounded-3xl border border-white/20 bg-card backdrop-blur-xl p-8 shadow-2xl">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-lg shadow-md">🎨</div>
-          <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200">Preferences</h3>
+          <h3 className="text-xl font-bold text-foreground dark:text-gray-200">Preferences</h3>
         </div>
         <label className="block">
-          <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Language</div>
+          <div className="text-sm font-medium text-foreground mb-2">Language</div>
           <select 
             value={lang} 
             onChange={e=>setLang(e.target.value)} 
-            className="w-full rounded-2xl border border-gray-200 dark:border-gray-600 px-4 py-3 bg-white/70 dark:bg-gray-700/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
+            className="w-full rounded-2xl border border-border dark:border-gray-600 px-4 py-3 bg-card/70 bg-muted/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
           >
             <option value="en">English</option>
             <option value="am">Amharic</option>
@@ -1488,11 +1600,11 @@ function SettingsSection({ user }: { user: User | null }) {
         </label>
       </div>
       
-      <div className="rounded-3xl border border-white/20 bg-white/60 dark:bg-gray-800/60 backdrop-blur-xl p-8 shadow-2xl">
+      <div className="rounded-3xl border border-white/20 bg-card backdrop-blur-xl p-8 shadow-2xl">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-pink-500 flex items-center justify-center text-lg shadow-md">🔒</div>
-            <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200">Security</h3>
+            <h3 className="text-xl font-bold text-foreground dark:text-gray-200">Security</h3>
           </div>
           {!showPasswordForm && (
             <button 
@@ -1525,40 +1637,40 @@ function SettingsSection({ user }: { user: User | null }) {
           <div className="space-y-6">
             <div className="space-y-4">
               <label className="block">
-                <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Current Password</div>
+                <div className="text-sm font-medium text-foreground mb-2">Current Password</div>
                 <input 
                   type="password"
                   value={currentPassword} 
                   onChange={e => setCurrentPassword(e.target.value)}
-                  className="w-full rounded-2xl border border-gray-200 dark:border-gray-600 px-4 py-3 bg-white/70 dark:bg-gray-700/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
+                  className="w-full rounded-2xl border border-border dark:border-gray-600 px-4 py-3 bg-card/70 bg-muted/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
                   placeholder="Enter your current password"
                 />
               </label>
               
               <label className="block">
-                <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">New Password</div>
+                <div className="text-sm font-medium text-foreground mb-2">New Password</div>
                 <input 
                   type="password"
                   value={newPassword} 
                   onChange={e => setNewPassword(e.target.value)}
-                  className="w-full rounded-2xl border border-gray-200 dark:border-gray-600 px-4 py-3 bg-white/70 dark:bg-gray-700/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
+                  className="w-full rounded-2xl border border-border dark:border-gray-600 px-4 py-3 bg-card/70 bg-muted/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
                   placeholder="Enter new password (min 6 characters)"
                 />
               </label>
               
               <label className="block">
-                <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Confirm New Password</div>
+                <div className="text-sm font-medium text-foreground mb-2">Confirm New Password</div>
                 <input 
                   type="password"
                   value={confirmPassword} 
                   onChange={e => setConfirmPassword(e.target.value)}
-                  className="w-full rounded-2xl border border-gray-200 dark:border-gray-600 px-4 py-3 bg-white/70 dark:bg-gray-700/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
+                  className="w-full rounded-2xl border border-border dark:border-gray-600 px-4 py-3 bg-card/70 bg-muted/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
                   placeholder="Confirm your new password"
                 />
               </label>
             </div>
 
-            <div className="flex items-center gap-4 pt-4 border-t border-gray-200 dark:border-gray-600">
+            <div className="flex items-center gap-4 pt-4 border-t border-border dark:border-gray-600">
               <button 
                 onClick={handlePasswordChange}
                 disabled={passwordLoading || !currentPassword || !newPassword || !confirmPassword}
@@ -1579,7 +1691,7 @@ function SettingsSection({ user }: { user: User | null }) {
               <button 
                 onClick={resetPasswordForm}
                 disabled={passwordLoading}
-                className="rounded-2xl bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-6 py-3 font-semibold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 disabled:cursor-not-allowed disabled:transform-none"
+                className="rounded-2xl bg-border hover:bg-gray-300 bg-muted dark:hover:bg-gray-600 text-foreground px-6 py-3 font-semibold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 disabled:cursor-not-allowed disabled:transform-none"
               >
                 Cancel
               </button>
@@ -1588,7 +1700,7 @@ function SettingsSection({ user }: { user: User | null }) {
         )}
 
         {!showPasswordForm && (
-          <div className="text-sm text-gray-500 dark:text-gray-400">
+          <div className="text-sm text-muted-foreground">
             <p className="mb-2">🛡️ Keep your account secure by using a strong password</p>
             <ul className="list-disc list-inside space-y-1 text-xs">
               <li>Use at least 6 characters</li>
@@ -1602,18 +1714,18 @@ function SettingsSection({ user }: { user: User | null }) {
       {/* Diff View Modal */}
       {showDiff && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-lg w-full p-6">
+          <div className="bg-card bg-card rounded-2xl shadow-2xl max-w-lg w-full p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-lg shadow-md">
                 📝
               </div>
-              <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200">Review Changes</h3>
+              <h3 className="text-xl font-bold text-foreground dark:text-gray-200">Review Changes</h3>
             </div>
             
             <div className="space-y-3 mb-6">
               {getChanges().map((change, idx) => (
-                <div key={idx} className="rounded-xl border border-gray-200 dark:border-gray-700 p-4 bg-gray-50 dark:bg-gray-900/50">
-                  <div className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">{change.field}</div>
+                <div key={idx} className="rounded-xl border border-border p-4 bg-background dark:bg-gray-900/50">
+                  <div className="text-sm font-medium text-muted-foreground mb-2">{change.field}</div>
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-red-600 dark:text-red-400 font-medium line-through text-sm">{change.old}</span>
@@ -1625,7 +1737,7 @@ function SettingsSection({ user }: { user: User | null }) {
                 </div>
               ))}
               {getChanges().length === 0 && (
-                <div className="text-center text-gray-500 dark:text-gray-400 py-4">
+                <div className="text-center text-muted-foreground py-4">
                   No changes to review
                 </div>
               )}
@@ -1634,7 +1746,7 @@ function SettingsSection({ user }: { user: User | null }) {
             <div className="flex gap-3">
               <button
                 onClick={cancelSave}
-                className="flex-1 rounded-xl bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-3 font-semibold transition-all duration-200"
+                className="flex-1 rounded-xl bg-border hover:bg-gray-300 bg-muted dark:hover:bg-gray-600 text-foreground px-4 py-3 font-semibold transition-all duration-200"
               >
                 Cancel
               </button>
@@ -1666,14 +1778,14 @@ function RecentNotifications({ apps }: { apps: Application[] | null }) {
   // Only show notifications if user has applications
   if (!apps || apps.length === 0) {
     return (
-      <div className="rounded-3xl border border-white/20 bg-white/60 dark:bg-gray-800/60 backdrop-blur-xl p-8 shadow-2xl">
+      <div className="rounded-3xl border border-white/20 bg-card backdrop-blur-xl p-8 shadow-2xl">
         <div className="flex items-center gap-4 mb-6">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl shadow-lg">🔔</div>
           <h2 className="text-2xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 dark:from-gray-200 dark:to-gray-400 bg-clip-text text-transparent">Recent Updates</h2>
         </div>
-        <div className="rounded-2xl bg-gradient-to-r from-gray-50 to-slate-50 dark:from-gray-800/20 dark:to-slate-800/20 border border-gray-200 dark:border-gray-700 p-6 text-center">
+        <div className="rounded-2xl bg-gradient-to-r from-gray-50 to-slate-50 dark:from-gray-800/20 dark:to-slate-800/20 border border-border p-6 text-center">
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-2xl shadow-lg mx-auto mb-4">📝</div>
-          <p className="text-gray-600 dark:text-gray-400 font-medium">No updates yet. Submit your first application to see updates here!</p>
+          <p className="text-muted-foreground font-medium">No updates yet. Submit your first application to see updates here!</p>
         </div>
       </div>
     );
@@ -1730,7 +1842,7 @@ function RecentNotifications({ apps }: { apps: Application[] | null }) {
   );
 
   return (
-    <div className="rounded-3xl border border-white/20 bg-white/60 dark:bg-gray-800/60 backdrop-blur-xl p-8 shadow-2xl">
+    <div className="rounded-3xl border border-white/20 bg-card backdrop-blur-xl p-8 shadow-2xl">
       <div className="flex items-center gap-4 mb-6">
         <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl shadow-lg">🔔</div>
         <h2 className="text-2xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 dark:from-gray-200 dark:to-gray-400 bg-clip-text text-transparent">Recent Updates</h2>
@@ -1752,7 +1864,7 @@ function StatusPill({ label, active, dotColor }: { label: string; active?: boole
     <div className={`rounded-lg px-4 py-3 border text-sm font-medium flex items-center gap-2 ${
       active
         ? "bg-muted border-border text-foreground"
-        : "bg-white border-gray-200 text-gray-400"
+        : "bg-card border-border text-muted-foreground"
     }`}>
       <span className={`w-2 h-2 rounded-full flex-shrink-0 ${active ? dotColor : 'bg-gray-300'}`} aria-hidden="true" />
       {label}

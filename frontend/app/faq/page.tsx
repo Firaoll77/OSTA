@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/lib/language-context";
+import FaqAccordion from "@/components/FaqAccordion";
 
 type FAQ = { q: string; a: string; category: string; icon: string; popular?: boolean };
 
@@ -118,44 +119,29 @@ export default function FAQPage() {
           </span>
         </div>
 
-        <div className="space-y-2">
-          {filtered.map((item, idx) => (
-            <details
-              key={idx}
-              className="group rounded-xl border border-border bg-card [&_summary::-webkit-details-marker]:hidden hover:border-primary/40 transition-colors"
-            >
-              <summary className="cursor-pointer select-none flex items-center justify-between gap-4 px-5 py-4">
-                <div className="flex items-center gap-3 min-w-0">
-                  <i className={`fi ${item.icon} text-base text-muted-foreground group-open:text-primary flex-shrink-0 transition-colors`} />
-                  <span className="text-sm font-medium text-foreground">{item.q}</span>
-                </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  {item.popular && (
-                    <span className="hidden sm:inline text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">Popular</span>
-                  )}
-                  <i className="fi fi-rr-angle-down text-muted-foreground text-xs group-open:rotate-180 transition-transform" />
-                </div>
-              </summary>
-              <div className="px-5 pb-4 pt-0 border-t border-border">
-                <p className="text-sm text-muted-foreground leading-relaxed pt-3">{item.a}</p>
-              </div>
-            </details>
-          ))}
+        <FaqAccordion
+          surface="card"
+          items={filtered.map((item, idx) => ({
+            id: `page-${idx}-${item.category}`,
+            question: item.q,
+            answer: <p>{item.a}</p>,
+            badge: item.popular ? "Popular" : undefined,
+          }))}
+        />
 
-          {filtered.length === 0 && (
-            <div className="text-center py-16 border border-dashed border-border rounded-xl">
-              <i className="fi fi-rr-search text-3xl text-muted-foreground" />
-              <h3 className="text-base font-semibold text-foreground mt-4 mb-1">No results found</h3>
-              <p className="text-sm text-muted-foreground mb-4">Try different search terms or clear the category filter.</p>
-              <button
-                onClick={() => { setQuery(""); setSelectedCategory("All"); }}
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary-hover transition-colors"
-              >
-                Clear filters
-              </button>
-            </div>
-          )}
-        </div>
+        {filtered.length === 0 && (
+          <div className="text-center py-16 border border-dashed border-border rounded-[24px]">
+            <i className="fi fi-rr-search text-3xl text-muted-foreground" />
+            <h3 className="text-base font-semibold text-foreground mt-4 mb-1">No results found</h3>
+            <p className="text-sm text-muted-foreground mb-4">Try different search terms or clear the category filter.</p>
+            <button
+              onClick={() => { setQuery(""); setSelectedCategory("All"); }}
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary-hover transition-colors"
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Footer CTA */}

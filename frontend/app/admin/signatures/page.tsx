@@ -114,18 +114,18 @@ export default function AdminSignaturePage() {
 
       {/* Current Signature Display */}
       {signature && (
-        <div className="mb-8 p-6 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+        <div className="mb-8 p-6 rounded-xl border border-border bg-card">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
-              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: 'rgba(88,184,132,.18)', color: 'var(--adm-green)' }}>
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-green-800 dark:text-green-200">
+              <h3 className="text-lg font-semibold text-foreground">
                 Active Signature
               </h3>
-              <p className="text-green-600 dark:text-green-400 text-sm">
+              <p className="text-sm" style={{ color: 'var(--adm-green)' }}>
                 Ready to sign documents
               </p>
             </div>
@@ -154,15 +154,15 @@ export default function AdminSignaturePage() {
 
       {/* Upload Area */}
       <div className="mb-8">
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <h2 className="text-xl font-semibold text-foreground mb-4">
           {signature ? 'Replace Signature' : 'Upload Your Signature'}
         </h2>
 
         <div
           className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors ${
             dragActive
-              ? 'border-gray-900 bg-muted/40'
-              : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
+              ? 'border-primary bg-primary/10'
+              : 'border-border bg-card hover:border-primary/50'
           }`}
           onDragEnter={handleDrag}
           onDragLeave={handleDrag}
@@ -180,16 +180,16 @@ export default function AdminSignaturePage() {
           <div className="space-y-4">
             <div>
               {isUploading ? (
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-2 border-border border-t-primary mx-auto"></div>
               ) : (
-                <svg className="w-16 h-16 mx-auto text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-16 h-16 mx-auto text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                 </svg>
               )}
             </div>
 
             <div>
-              <p className="text-lg font-medium text-gray-900 dark:text-white">
+              <p className="text-lg font-medium text-foreground">
                 {isUploading ? 'Uploading...' : 'Drop your signature file here'}
               </p>
               <p className="text-sm text-muted-foreground">

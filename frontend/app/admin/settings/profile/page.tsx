@@ -12,7 +12,7 @@ const S = {
   textMuted: { color: 'var(--adm-text-muted)' } as React.CSSProperties,
   input: { backgroundColor: 'var(--adm-bg)', border: '1px solid var(--adm-border)', color: 'var(--adm-text)', borderRadius: 8, width: '100%', padding: '8px 12px', fontSize: 14, outline: 'none' } as React.CSSProperties,
   inputDisabled: { backgroundColor: 'rgba(255,255,255,.04)', border: '1px solid var(--adm-border)', color: 'var(--adm-text-muted)', borderRadius: 8, width: '100%', padding: '8px 12px', fontSize: 14, outline: 'none' } as React.CSSProperties,
-  btnPrimary: { backgroundColor: 'var(--adm-accent)', color: '#141a21', borderRadius: 8, padding: '8px 20px', fontSize: 14, fontWeight: 500, border: 'none', cursor: 'pointer' } as React.CSSProperties,
+  btnPrimary: { backgroundColor: 'var(--adm-accent)', color: '#202225', borderRadius: 8, padding: '8px 20px', fontSize: 14, fontWeight: 500, border: 'none', cursor: 'pointer' } as React.CSSProperties,
 };
 
 export default function AdminProfilePage() {
@@ -71,7 +71,7 @@ export default function AdminProfilePage() {
   return (
     <AdminLayout title="Profile Settings" description="Manage your admin account information and security settings.">
       {error && <div className="rounded-lg p-3 text-sm" style={{ backgroundColor: 'rgba(255,86,48,.12)', border: '1px solid rgba(255,86,48,.3)', color: '#ff5630' }}>{error}</div>}
-      {success && <div className="rounded-lg p-3 text-sm" style={{ backgroundColor: 'rgba(0,167,111,.12)', border: '1px solid rgba(0,167,111,.3)', color: 'var(--adm-green)' }}>{success}</div>}
+      {success && <div className="rounded-lg p-3 text-sm" style={{ backgroundColor: 'rgba(88,184,132,.12)', border: '1px solid rgba(88,184,132,.3)', color: 'var(--adm-green)' }}>{success}</div>}
 
       <div className="rounded-2xl p-5" style={S.card}>
         <h2 className="text-base font-semibold mb-4" style={S.textPrimary}>Profile Information</h2>

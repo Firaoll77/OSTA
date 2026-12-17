@@ -3,7 +3,9 @@ const mongoose = require('mongoose');
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
-  passwordHash: { type: String, required: true },
+  passwordHash: { type: String, required: false },
+  authProvider: { type: String, enum: ['local', 'google'], default: 'local' },
+  googleId: { type: String, sparse: true, unique: true },
   role: { type: String, enum: ['student','osta','admin'], default: 'student' },
   universityId: { type: mongoose.Schema.Types.ObjectId, ref: 'University' },
   universityCode: { type: String }, // Short readable code for easy reference

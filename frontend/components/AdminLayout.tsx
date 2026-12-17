@@ -148,10 +148,10 @@ export default function AdminLayout({ children, title, description }: AdminLayou
         className="cursor-pointer px-4 py-3 border-b transition-colors"
         style={{
           borderColor: 'var(--adm-border)',
-          backgroundColor: n.status === 'unread' ? 'rgba(0,184,217,.06)' : 'transparent',
+          backgroundColor: n.status === 'unread' ? 'rgba(253,123,65,.08)' : 'transparent',
         }}
-        onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'rgba(255,255,255,.04)')}
-        onMouseLeave={e => (e.currentTarget.style.backgroundColor = n.status === 'unread' ? 'rgba(0,184,217,.06)' : 'transparent')}
+        onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'rgba(221,220,219,.06)')}
+        onMouseLeave={e => (e.currentTarget.style.backgroundColor = n.status === 'unread' ? 'rgba(253,123,65,.08)' : 'transparent')}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
@@ -187,7 +187,7 @@ export default function AdminLayout({ children, title, description }: AdminLayou
               className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
               style={{ color: 'var(--adm-text)', borderRadius: 'var(--adm-radius)' }}
               onMouseEnter={e => {
-                e.currentTarget.style.backgroundColor = 'rgba(0,184,217,.1)';
+                e.currentTarget.style.backgroundColor = 'rgba(253,123,65,.12)';
                 e.currentTarget.style.color = 'var(--adm-accent)';
               }}
               onMouseLeave={e => {
@@ -266,7 +266,7 @@ export default function AdminLayout({ children, title, description }: AdminLayou
               {unreadCount > 0 && (
                 <span
                   className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center text-xs font-semibold rounded-full px-1"
-                  style={{ backgroundColor: 'var(--adm-accent)', color: '#141a21' }}
+                  style={{ backgroundColor: 'var(--adm-accent)', color: '#202225' }}
                 >
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
@@ -306,7 +306,7 @@ export default function AdminLayout({ children, title, description }: AdminLayou
           >
             <div
               className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0"
-              style={{ backgroundColor: 'var(--adm-accent)', color: '#141a21' }}
+              style={{ backgroundColor: 'var(--adm-accent)', color: '#202225' }}
             >
               {user?.name?.charAt(0).toUpperCase() ?? 'A'}
             </div>

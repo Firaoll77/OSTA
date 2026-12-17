@@ -27,7 +27,7 @@ export default function AdminSettingsPage() {
           System settings are currently managed through environment variables and database configuration.
         </p>
         <div className="mt-3">
-          <Link href="/admin" className="rounded-lg bg-gray-900 text-white px-4 py-2 text-sm font-medium hover:bg-gray-800 transition-colors">
+          <Link href="/admin" className="inline-block rounded-lg px-4 py-2 text-sm font-medium transition-colors" style={{ backgroundColor: "var(--adm-accent)", color: "#202225" }}>
             Back to Dashboard
           </Link>
         </div>

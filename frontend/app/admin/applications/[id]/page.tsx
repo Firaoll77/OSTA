@@ -262,9 +262,9 @@ export default function AdminApplicationDetailPage() {
 
   const StatusBadge = ({ status }: { status: string }) => {
     const map: Record<string, { bg: string; color: string }> = {
-      pending: { bg: "rgba(255,171,0,.15)", color: "#ffab00" },
-      submitted: { bg: "rgba(0,184,217,.15)", color: "#00b8d9" },
-      approved: { bg: "rgba(0,167,111,.15)", color: "#00a76f" },
+      pending: { bg: "rgba(237,191,155,.16)", color: "#EDBF9B" },
+      submitted: { bg: "rgba(253,123,65,.16)", color: "#FD7B41" },
+      approved: { bg: "rgba(88,184,132,.16)", color: "#58B884" },
       rejected: { bg: "rgba(255,86,48,.15)", color: "#ff5630" },
     };
     const cfg = map[status] || {
@@ -458,7 +458,7 @@ export default function AdminApplicationDetailPage() {
                             className="text-xs font-medium px-3 py-1.5 rounded-lg"
                             style={{
                               backgroundColor: "var(--adm-accent)",
-                              color: "#141a21",
+                              color: "#202225",
                               borderRadius: 6,
                               border: "none",
                               cursor: "pointer",
@@ -512,8 +512,8 @@ export default function AdminApplicationDetailPage() {
                   <div
                     className="p-3 rounded-lg text-sm"
                     style={{
-                      backgroundColor: "rgba(0,167,111,.12)",
-                      border: "1px solid rgba(0,167,111,.3)",
+                      backgroundColor: "rgba(88,184,132,.12)",
+                      border: "1px solid rgba(88,184,132,.3)",
                       color: "var(--adm-green)",
                     }}
                   >
@@ -554,9 +554,9 @@ export default function AdminApplicationDetailPage() {
                     onClick={handleApproveClick}
                     className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg"
                     style={{
-                      backgroundColor: "rgba(0,167,111,.2)",
+                      backgroundColor: "rgba(88,184,132,.2)",
                       color: "var(--adm-green)",
-                      border: "1px solid rgba(0,167,111,.3)",
+                      border: "1px solid rgba(88,184,132,.3)",
                       borderRadius: 8,
                       cursor: "pointer",
                     }}
@@ -568,9 +568,9 @@ export default function AdminApplicationDetailPage() {
                       onClick={signAndApprove}
                       className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg"
                       style={{
-                        backgroundColor: "rgba(0,184,217,.2)",
+                        backgroundColor: "rgba(253,123,65,.2)",
                         color: "var(--adm-accent)",
-                        border: "1px solid rgba(0,184,217,.3)",
+                        border: "1px solid rgba(253,123,65,.3)",
                         borderRadius: 8,
                         cursor: "pointer",
                       }}
@@ -628,7 +628,7 @@ export default function AdminApplicationDetailPage() {
                             >
                               <p
                                 className="font-medium text-sm"
-                                style={{ color: "#ffab00" }}
+                                style={{ color: "#EDBF9B" }}
                               >
                                 Email Template Sent
                               </p>
@@ -643,14 +643,14 @@ export default function AdminApplicationDetailPage() {
 
                             <div
                               className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors ${
-                                dragActive ? "border-[#00b8d9]" : ""
+                                dragActive ? "border-[#FD7B41]" : ""
                               }`}
                               style={{
                                 borderColor: dragActive
                                   ? "var(--adm-accent)"
                                   : "var(--adm-border)",
                                 backgroundColor: dragActive
-                                  ? "rgba(0,184,217,.05)"
+                                  ? "rgba(253,123,65,.06)"
                                   : "var(--adm-bg)",
                               }}
                               onDragEnter={handleDrag}
@@ -698,7 +698,7 @@ export default function AdminApplicationDetailPage() {
                                 className="text-sm font-medium px-4 py-2 rounded-lg disabled:opacity-50"
                                 style={{
                                   backgroundColor: "var(--adm-accent)",
-                                  color: "#141a21",
+                                  color: "#202225",
                                   borderRadius: 8,
                                   border: "none",
                                   cursor: "pointer",

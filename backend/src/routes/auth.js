@@ -2,64 +2,104 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/user');
+const University = require('../models/university');
 const auth = require('../middleware/auth');
+const { sendPasswordResetEmail } = require('../utils/email');
 
 const router = express.Router();
+const googleClient = process.env.GOOGLE_CLIENT_ID
+  ? new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
+  : null;
+
+function signAuthToken(user) {
+  return jwt.sign(
+    { sub: user._id, role: user.role },
+    process.env.JWT_SECRET || 'replace_this_with_a_strong_secret',
+    { expiresIn: '8h' }
+  );
+}
+
+function hashResetToken(token) {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+const ETHIOPIAN_PHONE_REGEX = /^(\+251|0)[79]\d{8}$/;
+
+async function resolveUniversity(universityName) {
+  const trimmed = typeof universityName === 'string' ? universityName.trim() : '';
+  if (!trimmed) {
+    return { universityId: null, universityCode: null, universityName: '' };
+  }
+
+  let university = await University.findOne({ name: trimmed });
+  if (!university) {
+    const baseCode =
+      trimmed
+        .split(/\s+/)
+        .map((word) => word.charAt(0).toUpperCase())
+        .join('')
+        .substring(0, 6) || 'UNI';
+
+    let code = baseCode;
+    let counter = 1;
+    while (await University.findOne({ code })) {
+      code = `${baseCode}${counter}`;
+      counter++;
+    }
+
+    university = new University({
+      name: trimmed,
+      code,
+      verified: false
+    });
+    await university.save();
+  }
+
+  return {
+    universityId: university._id,
+    universityCode: university.code,
+    universityName: university.name
+  };
+}
+
+async function buildUserPayload(user, resolvedUniversityName) {
+  let universityName = typeof resolvedUniversityName === 'string' ? resolvedUniversityName : '';
+  if (resolvedUniversityName === undefined && user.universityId) {
+    const uni = await University.findById(user.universityId).select('name');
+    universityName = uni ? uni.name : '';
+  }
+
+  return {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    phone: user.phone || '',
+    universityId: user.universityId || null,
+    universityCode: user.universityCode || null,
+    universityName: universityName || '',
+    studentId: user.studentId || '',
+    authProvider: user.authProvider || 'local',
+    hasPassword: Boolean(user.passwordHash)
+  };
+}
 
 router.post('/register', async (req, res) => {
   const { name, email, password, role, universityName, phone } = req.body;
   if (!name || !email || !password) return res.status(400).json({ error: 'Missing fields' });
-  
-  const existing = await User.findOne({ email });
+
+  const normalizedEmail = String(email).trim().toLowerCase();
+  const existing = await User.findOne({ email: normalizedEmail }) || await User.findOne({ email });
   if (existing) return res.status(400).json({ error: 'Email already in use' });
   
-  let universityId = null;
-  let universityCode = null;
-  
-  // If university name is provided, try to find or create university
-  if (universityName && universityName.trim()) {
-    const University = require('../models/university');
-    
-    // Generate a simple code from university name
-    const generateCode = (name) => {
-      return name
-        .split(' ')
-        .map(word => word.charAt(0).toUpperCase())
-        .join('')
-        .substring(0, 6); // Max 6 characters
-    };
-    
-    let university = await University.findOne({ name: universityName.trim() });
-    
-    if (!university) {
-      // Create new university with generated code
-      const baseCode = generateCode(universityName.trim());
-      let code = baseCode;
-      let counter = 1;
-      
-      // Ensure unique code
-      while (await University.findOne({ code })) {
-        code = `${baseCode}${counter}`;
-        counter++;
-      }
-      
-      university = new University({
-        name: universityName.trim(),
-        code: code,
-        verified: false
-      });
-      await university.save();
-    }
-    
-    universityId = university._id;
-    universityCode = university.code;
-  }
-  
+  const { universityId, universityCode, universityName: resolvedUniName } = await resolveUniversity(universityName);
+
   const passwordHash = await bcrypt.hash(password, 12);
   const user = new User({ 
     name, 
-    email, 
+    email: normalizedEmail, 
     passwordHash, 
     role: role || 'student', 
     universityId, 
@@ -68,97 +108,215 @@ router.post('/register', async (req, res) => {
   });
   await user.save();
   
-  const token = jwt.sign({ sub: user._id, role: user.role }, process.env.JWT_SECRET || 'replace_this_with_a_strong_secret', { expiresIn: '8h' });
-  res.json({ ok: true, user: { id: user._id, name: user.name, email: user.email, role: user.role, universityCode }, token });
+  const token = signAuthToken(user);
+  res.json({ ok: true, user: await buildUserPayload(user, resolvedUniName), token });
 });
 
 router.post('/login', async (req, res) => {
   const { email, password } = req.body;
-  const user = await User.findOne({ email });
+  const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  const user = await User.findOne({ email: normalizedEmail }) || await User.findOne({ email });
   if (!user) return res.status(401).json({ error: 'Invalid credentials' });
+  if (!user.passwordHash) {
+    return res.status(401).json({ error: 'This account uses Google Sign-In. Continue with Google or reset your password.' });
+  }
   const valid = await bcrypt.compare(password, user.passwordHash);
   if (!valid) return res.status(401).json({ error: 'Invalid credentials' });
-  const token = jwt.sign({ sub: user._id, role: user.role }, process.env.JWT_SECRET || 'replace_this_with_a_strong_secret', { expiresIn: '8h' });
-  res.json({ ok: true, user: { id: user._id, name: user.name, email: user.email, role: user.role }, token });
+  const token = signAuthToken(user);
+  res.json({ ok: true, user: await buildUserPayload(user), token });
+});
+
+router.post('/google', async (req, res) => {
+  try {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId || !googleClient) {
+      return res.status(503).json({ error: 'Google OAuth is not configured on the server' });
+    }
+
+    const { credential } = req.body;
+    if (!credential) {
+      return res.status(400).json({ error: 'Google credential is required' });
+    }
+
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: clientId
+    });
+    const payload = ticket.getPayload();
+
+    if (!payload || !payload.email || !payload.email_verified) {
+      return res.status(401).json({ error: 'Google account email is not verified' });
+    }
+
+    const email = payload.email.trim().toLowerCase();
+    let user = await User.findOne({ $or: [{ googleId: payload.sub }, { email }] });
+
+    if (!user) {
+      user = new User({
+        name: payload.name || email.split('@')[0],
+        email,
+        role: 'student',
+        authProvider: 'google',
+        googleId: payload.sub
+      });
+      await user.save();
+    } else if (!user.googleId) {
+      user.googleId = payload.sub;
+      await user.save();
+    }
+
+    const token = signAuthToken(user);
+    res.json({
+      ok: true,
+      user: await buildUserPayload(user),
+      token
+    });
+  } catch (e) {
+    console.error('Google OAuth error:', e);
+    res.status(401).json({ error: 'Invalid or expired Google sign-in token' });
+  }
+});
+
+// Get current user profile
+router.get('/me', auth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    res.json({ ok: true, user: await buildUserPayload(user) });
+  } catch (e) {
+    console.error('Get current user error:', e);
+    res.status(500).json({ error: 'Failed to load user profile' });
+  }
 });
 
 // Update profile
 router.put('/profile', auth, async (req, res) => {
   try {
-    const { name, email, phone } = req.body;
-    if (!name || !email) return res.status(400).json({ error: 'Name and email are required' });
-    
+    const { name, email, phone, universityName, studentId } = req.body;
+    const trimmedName = typeof name === 'string' ? name.trim() : '';
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    if (!trimmedName || !normalizedEmail) {
+      return res.status(400).json({ error: 'Name and email are required' });
+    }
+
+    if (phone !== undefined) {
+      const normalizedPhone = typeof phone === 'string' ? phone.trim() : '';
+      if (normalizedPhone && !ETHIOPIAN_PHONE_REGEX.test(normalizedPhone)) {
+        return res.status(400).json({ error: 'Invalid Ethiopian phone number format (+2519xxxxxxxx or 09xxxxxxxx)' });
+      }
+    }
+
     // Check if email is already taken by another user
-    const existing = await User.findOne({ email, _id: { $ne: req.user._id } });
+    const existing = await User.findOne({ email: normalizedEmail, _id: { $ne: req.user._id } });
     if (existing) return res.status(400).json({ error: 'Email already in use' });
-    
+
     const user = await User.findById(req.user._id);
     if (!user) return res.status(404).json({ error: 'User not found' });
-    
-    user.name = name;
-    user.email = email;
-    if (phone !== undefined) user.phone = phone;
+
+    user.name = trimmedName;
+    user.email = normalizedEmail;
+    if (phone !== undefined) {
+      user.phone = typeof phone === 'string' ? phone.trim() : '';
+    }
+    if (studentId !== undefined) {
+      user.studentId = typeof studentId === 'string' ? studentId.trim() : '';
+    }
+
+    let resolvedUniName;
+    if (universityName !== undefined) {
+      const trimmedUni = typeof universityName === 'string' ? universityName.trim() : '';
+      if (trimmedUni) {
+        const resolved = await resolveUniversity(trimmedUni);
+        user.universityId = resolved.universityId;
+        user.universityCode = resolved.universityCode;
+        resolvedUniName = resolved.universityName;
+      } else {
+        user.universityId = undefined;
+        user.universityCode = undefined;
+        resolvedUniName = '';
+      }
+    }
+
     await user.save();
-    
-    res.json({ ok: true, user: { id: user._id, name: user.name, email: user.email, role: user.role, phone: user.phone } });
+
+    res.json({ ok: true, user: await buildUserPayload(user, resolvedUniName) });
   } catch (e) {
     console.error('Profile update error:', e);
     res.status(500).json({ error: 'Failed to update profile' });
   }
 });
 
-// Change password
+// Change or set password
 router.put('/password', auth, async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
-    if (!currentPassword || !newPassword) return res.status(400).json({ error: 'Current and new passwords are required' });
-    
-    if (newPassword.length < 6) return res.status(400).json({ error: 'New password must be at least 6 characters' });
-    
+    if (!newPassword) {
+      return res.status(400).json({ error: 'New password is required' });
+    }
+    if (typeof newPassword !== 'string' || newPassword.length < 8) {
+      return res.status(400).json({ error: 'New password must be at least 8 characters' });
+    }
+
     const user = await User.findById(req.user._id);
     if (!user) return res.status(404).json({ error: 'User not found' });
-    
-    const valid = await bcrypt.compare(currentPassword, user.passwordHash);
-    if (!valid) return res.status(401).json({ error: 'Current password is incorrect' });
-    
+
+    const hadPassword = Boolean(user.passwordHash);
+    if (hadPassword) {
+      if (!currentPassword) {
+        return res.status(400).json({ error: 'Current password is required' });
+      }
+      const valid = await bcrypt.compare(currentPassword, user.passwordHash);
+      if (!valid) return res.status(401).json({ error: 'Current password is incorrect' });
+    }
+
     user.passwordHash = await bcrypt.hash(newPassword, 12);
     await user.save();
-    
-    res.json({ ok: true, message: 'Password changed successfully' });
+
+    res.json({
+      ok: true,
+      message: hadPassword ? 'Password changed successfully' : 'Password set successfully',
+      hasPassword: true
+    });
   } catch (e) {
     console.error('Password change error:', e);
     res.status(500).json({ error: 'Failed to change password' });
   }
 });
 
-// Forgot password - generate reset token
+// Forgot password - generate reset token and email reset link
 router.post('/forgot-password', async (req, res) => {
   try {
     const { email } = req.body;
     if (!email) return res.status(400).json({ error: 'Email is required' });
 
-    const user = await User.findOne({ email });
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail }) || await User.findOne({ email });
     if (!user) {
       // Don't reveal if email exists or not for security
       return res.json({ ok: true, message: 'If an account with that email exists, a password reset link has been sent.' });
     }
 
-    // Generate reset token
+    // Generate reset token (store SHA-256 hash, email raw token)
     const resetToken = crypto.randomBytes(32).toString('hex');
     const resetTokenExpiry = new Date(Date.now() + 3600000); // 1 hour from now
 
-    user.resetPasswordToken = resetToken;
+    user.resetPasswordToken = hashResetToken(resetToken);
     user.resetPasswordExpires = resetTokenExpiry;
     await user.save();
 
-    // In a real application, you would send an email here
-    // For now, we'll just return the token (remove this in production)
-    console.log(`Password reset token for ${email}: ${resetToken}`);
+    const frontendBase = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, '');
+    const resetUrl = `${frontendBase}/reset-password?token=${resetToken}`;
+
+    try {
+      await sendPasswordResetEmail(user, resetUrl);
+    } catch (mailError) {
+      console.error('Failed to send reset email:', mailError);
+    }
     
     res.json({ 
       ok: true, 
       message: 'If an account with that email exists, a password reset link has been sent.',
-      // Remove this in production - only for development
+      // Only expose in development when testing without SMTP
       resetToken: process.env.NODE_ENV === 'development' ? resetToken : undefined
     });
   } catch (e) {
@@ -175,8 +333,9 @@ router.post('/reset-password', async (req, res) => {
 
     if (newPassword.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
 
+    const hashed = hashResetToken(token);
     const user = await User.findOne({
-      resetPasswordToken: token,
+      resetPasswordToken: { $in: [hashed, token] },
       resetPasswordExpires: { $gt: new Date() }
     });
 

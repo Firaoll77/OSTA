@@ -26,10 +26,10 @@ const S = {
 };
 
 const STAT_CARDS = [
-  { key: 'totalStudents',           label: 'Total Students',    icon: 'fi-rr-users',     accent: '#00b8d9' },
-  { key: 'activeStudents',          label: 'Active Students',   icon: 'fi-rr-check',     accent: '#00a76f' },
+  { key: 'totalStudents',           label: 'Total Students',    icon: 'fi-rr-users',     accent: '#FD7B41' },
+  { key: 'activeStudents',          label: 'Active Students',   icon: 'fi-rr-check',     accent: '#58B884' },
   { key: 'studentsWithApplications',label: 'With Applications', icon: 'fi-rr-document',  accent: '#7635dc' },
-  { key: 'recentRegistrations',     label: 'Recent (30 days)',  icon: 'fi-rr-clock',     accent: '#ffab00' },
+  { key: 'recentRegistrations',     label: 'Recent (30 days)',  icon: 'fi-rr-clock',     accent: '#EDBF9B' },
 ];
 
 export default function AdminStudentsPage() {
@@ -97,7 +97,7 @@ export default function AdminStudentsPage() {
           <button
             onClick={handleExportCSV}
             className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg"
-            style={{ backgroundColor: 'var(--adm-accent)', color: '#141a21', borderRadius: 8 }}
+            style={{ backgroundColor: 'var(--adm-accent)', color: '#202225', borderRadius: 8 }}
           >
             <i className="fi fi-rr-file-export text-sm" /> Export CSV
           </button>
@@ -125,7 +125,7 @@ export default function AdminStudentsPage() {
                     </td>
                     <td className="px-6 py-4">
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
-                            style={s.active ? { backgroundColor: 'rgba(0,167,111,.15)', color: 'var(--adm-green)' } : { backgroundColor: 'rgba(99,115,129,.15)', color: 'var(--adm-text-muted)' }}>
+                            style={s.active ? { backgroundColor: 'rgba(88,184,132,.15)', color: 'var(--adm-green)' } : { backgroundColor: 'rgba(99,115,129,.15)', color: 'var(--adm-text-muted)' }}>
                         {s.active ? 'Active' : 'Inactive'}
                       </span>
                     </td>

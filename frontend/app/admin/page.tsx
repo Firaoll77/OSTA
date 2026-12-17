@@ -61,22 +61,22 @@ export default function AdminDashboardPage() {
           title="Total Applications"
           value={loading ? null : total}
           icon="fi-rr-document"
-          accent="#00b8d9"
-          shadow="rgba(0,184,217,.24) 0px 8px 16px 0px"
+          accent="#FD7B41"
+          shadow="rgba(253,123,65,.22) 0px 8px 16px 0px"
         />
         <StatCard
           title="Pending Review"
           value={loading ? null : (stats?.pending ?? 0)}
           icon="fi-rr-clock"
-          accent="#ffab00"
-          shadow="rgba(255,171,0,.24) 0px 8px 16px 0px"
+          accent="#EDBF9B"
+          shadow="rgba(237,191,155,.22) 0px 8px 16px 0px"
         />
         <StatCard
           title="Approved"
           value={loading ? null : (stats?.byStatus?.approved ?? 0)}
           icon="fi-rr-check-circle"
-          accent="#00a76f"
-          shadow="rgba(0,167,111,.24) 0px 8px 16px 0px"
+          accent="#58B884"
+          shadow="rgba(88,184,132,.22) 0px 8px 16px 0px"
         />
         <StatCard
           title="Rejected"
@@ -122,7 +122,7 @@ function StatCard({
     >
       <div>
         <p className="text-xs font-semibold uppercase tracking-widest mb-2"
-           style={{ color: 'var(--")', letterSpacing: '0.08em' }}>
+           style={{ color: 'var(--adm-text-muted)', letterSpacing: '0.08em' }}>
           {title}
         </p>
         <p className="text-3xl font-semibold" style={{ color: 'var(--adm-text)', fontWeight: 600 }}>
@@ -170,14 +170,14 @@ function QuickActions() {
             key={a.href}
             href={a.href}
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors"
-            style={{ color: 'var(--")', borderRadius: 'var(--adm-radius)' }}
+            style={{ color: 'var(--adm-text)', borderRadius: 'var(--adm-radius)' }}
             onMouseEnter={e => {
-              e.currentTarget.style.backgroundColor = 'rgba(0,184,217,.08)';
+              e.currentTarget.style.backgroundColor = 'rgba(253,123,65,.10)';
               e.currentTarget.style.color = 'var(--adm-accent)';
             }}
             onMouseLeave={e => {
               e.currentTarget.style.backgroundColor = 'transparent';
-              e.currentTarget.style.color = 'var(--")';
+              e.currentTarget.style.color = 'var(--adm-text)';
             }}
           >
             <i className={`fi ${a.icon} text-base flex-shrink-0`} style={{ width: 18, textAlign: 'center' }} />
@@ -192,10 +192,10 @@ function QuickActions() {
 
 // ─── RecentActivity ───────────────────────────────────────────────────────────
 const ACTIVITY_ICONS: Record<string, { icon: string; color: string }> = {
-  application_approved:  { icon: 'fi-rr-check-circle', color: '#00a76f' },
-  application_submitted: { icon: 'fi-rr-document',     color: '#00b8d9' },
+  application_approved:  { icon: 'fi-rr-check-circle', color: '#58B884' },
+  application_submitted: { icon: 'fi-rr-document',     color: '#FD7B41' },
   application_rejected:  { icon: 'fi-rr-ban',          color: '#ff5630' },
-  field_created:         { icon: 'fi-rr-briefcase',    color: '#7635dc' },
+  field_created:         { icon: 'fi-rr-briefcase',    color: '#EDBF9B' },
 };
 
 function formatTimeAgo(ts: string) {

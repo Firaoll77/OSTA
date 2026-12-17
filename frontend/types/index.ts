@@ -9,10 +9,14 @@ export interface User {
   name: string;
   email: string;
   role: 'student' | 'admin' | 'osta';
-  universityId?: string;
+  universityId?: string | null;
+  universityCode?: string | null;
   universityName?: string;
+  studentId?: string;
   department?: string;
   phone?: string;
+  authProvider?: 'local' | 'google';
+  hasPassword?: boolean;
   active?: boolean;
   createdAt?: string;
 }

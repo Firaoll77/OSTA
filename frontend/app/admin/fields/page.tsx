@@ -13,7 +13,7 @@ const S = {
   input: { backgroundColor: 'var(--adm-bg)', border: '1px solid var(--adm-border)', color: 'var(--adm-text)', borderRadius: 8, width: '100%', padding: '8px 12px', fontSize: 14, outline: 'none' } as React.CSSProperties,
   thRow: { backgroundColor: 'var(--adm-bg)', borderBottom: '1px solid var(--adm-border)' } as React.CSSProperties,
   tr: { borderBottom: '1px solid var(--adm-border)' } as React.CSSProperties,
-  btnPrimary: { backgroundColor: 'var(--adm-accent)', color: '#141a21', borderRadius: 8, padding: '8px 20px', fontSize: 14, fontWeight: 500, border: 'none', cursor: 'pointer' } as React.CSSProperties,
+  btnPrimary: { backgroundColor: 'var(--adm-accent)', color: '#202225', borderRadius: 8, padding: '8px 20px', fontSize: 14, fontWeight: 500, border: 'none', cursor: 'pointer' } as React.CSSProperties,
 };
 
 export default function AdminFieldsPage() {
@@ -136,7 +136,7 @@ export default function AdminFieldsPage() {
                     <td className="px-4 py-4" style={S.textMuted}>{f.assignedCount || 0}</td>
                     <td className="px-4 py-4">
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
-                            style={f.active ? { backgroundColor: 'rgba(0,167,111,.15)', color: 'var(--adm-green)' } : { backgroundColor: 'rgba(99,115,129,.15)', color: 'var(--adm-text-muted)' }}>
+                            style={f.active ? { backgroundColor: 'rgba(88,184,132,.15)', color: 'var(--adm-green)' } : { backgroundColor: 'rgba(99,115,129,.15)', color: 'var(--adm-text-muted)' }}>
                         {f.active ? 'Yes' : 'No'}
                       </span>
                     </td>
@@ -144,7 +144,7 @@ export default function AdminFieldsPage() {
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-2 flex-wrap">
                         <button onClick={() => viewFieldStudents(f)} className="text-xs font-medium px-2 py-1 rounded-lg" style={{ border: '1px solid var(--adm-border)', color: 'var(--adm-text-muted)', borderRadius: 6 }}>View Students</button>
-                        <button onClick={() => downloadFieldStudents(f)} className="text-xs font-medium px-2 py-1 rounded-lg inline-flex items-center gap-1" style={{ border: '1px solid rgba(0,167,111,.4)', color: 'var(--adm-green)', borderRadius: 6 }}>
+                        <button onClick={() => downloadFieldStudents(f)} className="text-xs font-medium px-2 py-1 rounded-lg inline-flex items-center gap-1" style={{ border: '1px solid rgba(88,184,132,.4)', color: 'var(--adm-green)', borderRadius: 6 }}>
                           <i className="fi fi-rr-download text-xs" /> CSV
                         </button>
                         <button onClick={() => updateField(f._id, { active: !f.active })} className="text-xs font-medium px-2 py-1 rounded-lg" style={{ border: '1px solid var(--adm-border)', color: 'var(--adm-text-muted)', borderRadius: 6 }}>{f.active ? 'Deactivate' : 'Activate'}</button>
@@ -166,7 +166,7 @@ export default function AdminFieldsPage() {
             <div className="px-6 py-4 flex items-center justify-between flex-shrink-0" style={{ borderBottom: '1px solid var(--adm-border)' }}>
               <h3 className="text-base font-semibold" style={S.textPrimary}>Students — {selectedField?.name}</h3>
               <div className="flex items-center gap-3">
-                <button onClick={() => selectedField && downloadFieldStudents(selectedField)} className="inline-flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-lg" style={{ backgroundColor: 'rgba(0,167,111,.2)', color: 'var(--adm-green)', border: '1px solid rgba(0,167,111,.3)', borderRadius: 8 }}>
+                <button onClick={() => selectedField && downloadFieldStudents(selectedField)} className="inline-flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-lg" style={{ backgroundColor: 'rgba(88,184,132,.2)', color: 'var(--adm-green)', border: '1px solid rgba(88,184,132,.3)', borderRadius: 8 }}>
                   <i className="fi fi-rr-download text-xs" /> Download CSV
                 </button>
                 <button onClick={() => setShowStudentsModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--adm-text-muted)' }}>

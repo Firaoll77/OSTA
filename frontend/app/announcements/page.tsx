@@ -46,30 +46,30 @@ export default function AnnouncementsPage() {
 
   const getTypeColors = (type: string) => {
     switch (type) {
-      case 'info':    return 'border-blue-200 bg-blue-50 dark:bg-blue-900/20';
-      case 'warning': return 'border-yellow-200 bg-yellow-50 dark:bg-yellow-900/20';
-      case 'success': return 'border-green-200 bg-green-50 dark:bg-green-900/20';
-      case 'error':   return 'border-red-200 bg-red-50 dark:bg-red-900/20';
-      default:        return 'border-gray-200 bg-gray-50 dark:bg-gray-900/20';
+      case 'info':    return 'border-primary/35 bg-card';
+      case 'warning': return 'border-[#EDBF9B]/40 bg-card';
+      case 'success': return 'border-[#58B884]/40 bg-card';
+      case 'error':   return 'border-[#ff5630]/40 bg-card';
+      default:        return 'border-border bg-card';
     }
   };
 
   const getTypeIconColor = (type: string) => {
     switch (type) {
-      case 'info':    return 'text-blue-600';
-      case 'warning': return 'text-yellow-600';
-      case 'success': return 'text-green-600';
-      case 'error':   return 'text-red-600';
-      default:        return 'text-gray-600';
+      case 'info':    return 'text-primary';
+      case 'warning': return 'text-[#EDBF9B]';
+      case 'success': return 'text-[#58B884]';
+      case 'error':   return 'text-[#ff5630]';
+      default:        return 'text-muted-foreground';
     }
   };
 
   const getPriorityBadge = (priority: string) => {
     switch (priority) {
-      case 'high':   return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300';
-      case 'medium': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300';
-      case 'low':    return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
-      default:       return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300';
+      case 'high':   return 'bg-[#ff5630]/15 text-[#ff5630]';
+      case 'medium': return 'bg-[#EDBF9B]/15 text-[#EDBF9B]';
+      case 'low':    return 'bg-[#58B884]/15 text-[#58B884]';
+      default:       return 'bg-muted text-muted-foreground';
     }
   };
 
@@ -95,15 +95,15 @@ export default function AnnouncementsPage() {
           <p className="mt-4 text-sm text-muted-foreground">Loading announcements…</p>
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-red-200 bg-red-50 dark:bg-red-900/20 p-6">
+        <div className="rounded-xl border border-[#ff5630]/35 bg-card p-6">
           <div className="flex items-center gap-3 mb-3">
-            <i className="fi fi-rr-triangle-warning text-xl text-red-600" />
-            <p className="font-medium text-red-700 dark:text-red-300">Failed to load announcements</p>
+            <i className="fi fi-rr-triangle-warning text-xl text-[#ff5630]" />
+            <p className="font-medium text-foreground">Failed to load announcements</p>
           </div>
-          <p className="text-sm text-red-600 dark:text-red-400 mb-4">{error}</p>
+          <p className="text-sm text-muted-foreground mb-4">{error}</p>
           <button
             onClick={fetchAnnouncements}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
+            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary-hover transition-colors"
           >
             Try again
           </button>

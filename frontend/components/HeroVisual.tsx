@@ -81,7 +81,7 @@ export default function HeroVisual() {
 
           const light = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 
-          // Skip very dark shadow pixels on #141a21 dark canvas
+          // Skip very dark shadow pixels on #1B1D20 deep charcoal canvas
           if (light < 0.12) continue;
 
           // Fade dots smoothly on the left text zone and bottom edge
@@ -98,11 +98,11 @@ export default function HeroVisual() {
           const radius = Math.min(cell * 0.44, light * cell * 0.46) * alpha;
           if (radius < 0.45) continue;
 
-          // Foliage / tree pixels take admin cyan; architectural stone takes crisp slate-white
+          // Foliage pixels take Calcite orange (#FD7B41); stone/timber takes Calcite warm stone (#DDDCDB)
           const isFoliage = g > r + 4 && g >= b;
           ctx.fillStyle = isFoliage
-            ? `rgba(0, 184, 217, ${(0.58 * alpha).toFixed(2)})`
-            : `rgba(223, 229, 235, ${(0.34 * alpha).toFixed(2)})`;
+            ? `rgba(253, 123, 65, ${(0.56 * alpha).toFixed(2)})`
+            : `rgba(221, 220, 219, ${(0.32 * alpha).toFixed(2)})`;
 
           ctx.beginPath();
           ctx.arc(x * cell + cell * 0.5, y * cell + cell * 0.5, radius, 0, Math.PI * 2);
@@ -133,7 +133,7 @@ export default function HeroVisual() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden select-none"
     >
-      {/* Duotone photographic underlayer (deep background parallax plane) */}
+      {/* Duotone photographic underlayer masked into #1B1D20 */}
       <div
         data-depth="-0.18"
         className="absolute -inset-[6%] will-change-transform"
@@ -143,7 +143,7 @@ export default function HeroVisual() {
           alt=""
           fetchPriority="high"
           decoding="async"
-          className="h-full w-full object-cover object-[72%_center] opacity-[0.32] grayscale contrast-[1.12]"
+          className="h-full w-full object-cover object-[72%_center] opacity-[0.28] grayscale contrast-[1.15]"
           style={{
             maskImage:
               'linear-gradient(to right, transparent 10%, rgba(0,0,0,0.6) 46%, #000 78%), linear-gradient(to top, transparent 3%, #000 26%)',
@@ -155,22 +155,22 @@ export default function HeroVisual() {
         />
       </div>
 
-      {/* Subtle cyan atmospheric keylight */}
+      {/* Subtle Calcite terracotta & peach atmospheric keylight */}
       <div
         data-depth="0.24"
-        className="absolute -inset-[6%] bg-[radial-gradient(ellipse_60%_65%_at_76%_46%,rgba(0,184,217,0.16),transparent_70%)] will-change-transform"
+        className="absolute -inset-[6%] bg-[radial-gradient(ellipse_60%_65%_at_76%_46%,rgba(253,123,65,0.14),rgba(237,191,155,0.06)_45%,transparent_72%)] will-change-transform"
       />
 
-      {/* Orbital arcs inspired by OSTA seal + Momentum depth rings */}
+      {/* Orbital arcs in Calcite orange & warm peach */}
       <div
         data-depth="0.42"
         data-rotate="22"
-        className="absolute right-[6%] top-[10%] hidden aspect-square w-[min(42vw,440px)] rounded-full border border-[#00b8d9]/25 will-change-transform md:block"
+        className="absolute right-[6%] top-[10%] hidden aspect-square w-[min(42vw,440px)] rounded-full border border-[#FD7B41]/30 will-change-transform md:block"
       />
       <div
         data-depth="0.68"
         data-rotate="-18"
-        className="absolute right-[14%] top-[18%] hidden aspect-square w-[min(28vw,300px)] rounded-full border border-[#dfe5eb]/12 will-change-transform md:block"
+        className="absolute right-[14%] top-[18%] hidden aspect-square w-[min(28vw,300px)] rounded-full border border-[#EDBF9B]/20 will-change-transform md:block"
       />
 
       {/* Halftone dot canvas on an intermediate depth plane */}
@@ -188,7 +188,7 @@ export default function HeroVisual() {
 
       {/* Text-zone legibility scrim so copy stays crisp on all viewports */}
       <div
-        className="absolute inset-0 bg-gradient-to-r from-[#141a21] via-[#141a21]/85 to-transparent sm:via-[#141a21]/65"
+        className="absolute inset-0 bg-gradient-to-r from-[#1B1D20] via-[#1B1D20]/88 to-transparent sm:via-[#1B1D20]/70"
       />
     </div>
   );

@@ -19,6 +19,7 @@
   
   --color-border: var(--border);
   --color-card: var(--card);
+  --color-peach: var(--peach);
   
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -26,22 +27,23 @@
 }
 
 :root {
-  /* ── OSTA Dark Palette (aligned with .admin-shell) ── */
-  --background:        #141a21;
-  --foreground:        #dfe5eb;
+  /* ── Calcite High-Contrast Charcoal Palette (#DDDCDB, #FD7B41, #EDBF9B, #3C4044) ── */
+  --background:        #1B1D20;
+  --foreground:        #F0EFEE;
 
-  --muted:             #212b36;
-  --muted-foreground:  #9aa7b4;
+  --muted:             #3C4044;
+  --muted-foreground:  #C4C2C0;
 
-  --border:            rgba(196, 205, 213, 0.10);
-  --border-color:      rgba(196, 205, 213, 0.10);
+  --border:            rgba(221, 220, 219, 0.14);
+  --border-color:      rgba(221, 220, 219, 0.14);
 
-  --card:              #1c252e;
+  --card:              #26292D;
 
-  /* Primary accent: cyan from admin dashboard */
-  --primary:           #00b8d9;
-  --primary-hover:     #00a3c2;
-  --primary-foreground:#141a21;
+  /* Primary accent: Calcite orange + warm peach */
+  --primary:           #FD7B41;
+  --primary-hover:     #E9682F;
+  --primary-foreground:#18191B;
+  --peach:             #EDBF9B;
 
   --radius: 0.5rem;
 }
@@ -71,7 +73,7 @@ nextjs-portal {
 
 /* Institutional header surface */
 .glass-nav {
-  background: rgba(20, 26, 33, 0.88);
+  background: rgba(27, 29, 32, 0.90);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
@@ -109,20 +111,21 @@ nextjs-portal {
   transform: scale(0.98);
 }
 
-/* ─── Dasher-inspired Admin Theme ─────────────────────────────────────────── */
+/* ─── Calcite Admin Theme ─────────────────────────────────────────────────── */
 .admin-shell {
-  --adm-bg:          #141a21;
-  --adm-surface:     #1c252e;
-  --adm-surface-2:   #212b36;
-  --adm-border:      #1c252e;
-  --adm-text:        #c4cdd5;
-  --adm-text-muted:  #637381;
-  --adm-text-dim:    #454f5b;
-  --adm-accent:      #00b8d9;
-  --adm-accent-hover:#00a3c2;
-  --adm-green:       #00a76f;
-  --adm-shadow-card: rgba(0,0,0,.2) 0px 0px 2px 0px, rgba(0,0,0,.12) 0px 12px 24px -4px;
-  --adm-shadow-pop:  rgba(0,0,0,.16) 0px 8px 16px 0px;
+  --adm-bg:          #1B1D20;
+  --adm-surface:     #26292D;
+  --adm-surface-2:   #3C4044;
+  --adm-border:      rgba(221, 220, 219, 0.14);
+  --adm-text:        #F0EFEE;
+  --adm-text-muted:  #C4C2C0;
+  --adm-text-dim:    #8D8B89;
+  --adm-accent:      #FD7B41;
+  --adm-accent-hover:#E9682F;
+  --adm-peach:       #EDBF9B;
+  --adm-green:       #58B884;
+  --adm-shadow-card: rgba(0,0,0,.28) 0px 0px 2px 0px, rgba(0,0,0,.18) 0px 12px 24px -4px;
+  --adm-shadow-pop:  rgba(0,0,0,.26) 0px 8px 16px 0px;
   --adm-radius:      8px;
   --adm-radius-card: 16px;
   --adm-font:        'Inter', ui-sans-serif, system-ui, sans-serif;

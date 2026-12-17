@@ -79,7 +79,7 @@ export default function DownloadSignedLetterPage() {
           <p className="text-gray-600 mb-4">{error}</p>
           <button
             onClick={() => router.push('/dashboard')}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary-hover transition-colors"
           >
             Back to Dashboard
           </button>
@@ -89,11 +89,11 @@ export default function DownloadSignedLetterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="text-center">
-        <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-green-100 flex items-center justify-center"><i className="fi fi-rr-check-circle text-2xl text-green-600" /></div>
-        <h1 className="text-xl font-semibold text-gray-900 mb-2">Download Complete</h1>
-        <p className="text-gray-600">Your signed letter should start downloading shortly.</p>
+        <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-[#58B884]/15 flex items-center justify-center"><i className="fi fi-rr-check-circle text-2xl text-[#58B884]" /></div>
+        <h1 className="text-xl font-semibold text-foreground mb-2">Download Complete</h1>
+        <p className="text-muted-foreground">Your signed letter should start downloading shortly.</p>
       </div>
     </div>
   );

@@ -14,10 +14,10 @@ type DocItem = { _id: string; filename: string; mimeType?: string };
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 const STATUS_MAP: Record<string, { label: string; dot: string; text: string }> = {
-  submitted:              { label: "Pending",      dot: "#ffab00", text: "#ffab00" },
-  under_review:           { label: "Under Review", dot: "#00b8d9", text: "#00b8d9" },
+  submitted:              { label: "Pending",      dot: "#EDBF9B", text: "#EDBF9B" },
+  under_review:           { label: "Under Review", dot: "#FD7B41", text: "#FD7B41" },
   pending_letter_upload:  { label: "Need Letter",  dot: "#ff7849", text: "#ff7849" },
-  approved:               { label: "Approved",     dot: "#00a76f", text: "#00a76f" },
+  approved:               { label: "Approved",     dot: "#58B884", text: "#58B884" },
   rejected:               { label: "Rejected",     dot: "#ff5630", text: "#ff5630" },
   requested_more_docs:    { label: "More Docs",    dot: "#7635dc", text: "#7635dc" },
 };
@@ -216,7 +216,7 @@ function AdminApplicationsContent() {
               style={{
                 borderRadius: "var(--adm-radius)",
                 backgroundColor: active ? "var(--adm-accent)" : "var(--adm-surface)",
-                color: active ? "#141a21" : "var(--adm-text-muted)",
+                color: active ? "#202225" : "var(--adm-text-muted)",
                 border: `1px solid ${active ? "var(--adm-accent)" : "var(--adm-border)"}`,
               }}
             >
@@ -230,9 +230,9 @@ function AdminApplicationsContent() {
       {actionMsg && (
         <div className="rounded-xl px-4 py-3 text-sm"
              style={{
-               backgroundColor: actionMsg.type === "ok" ? "rgba(0,167,111,.12)" : "rgba(255,86,48,.12)",
-               color: actionMsg.type === "ok" ? "#00a76f" : "#ff5630",
-               border: `1px solid ${actionMsg.type === "ok" ? "rgba(0,167,111,.3)" : "rgba(255,86,48,.3)"}`,
+               backgroundColor: actionMsg.type === "ok" ? "rgba(88,184,132,.12)" : "rgba(255,86,48,.12)",
+               color: actionMsg.type === "ok" ? "#58B884" : "#ff5630",
+               border: `1px solid ${actionMsg.type === "ok" ? "rgba(88,184,132,.3)" : "rgba(255,86,48,.3)"}`,
              }}>
           {actionMsg.text}
         </div>
@@ -327,7 +327,7 @@ function AdminApplicationsContent() {
                             borderRadius: "var(--adm-radius)",
                             border: "1px solid var(--adm-border)",
                             color: isExpanded ? "var(--adm-accent)" : "var(--adm-text-muted)",
-                            backgroundColor: isExpanded ? "rgba(0,184,217,.08)" : "transparent",
+                            backgroundColor: isExpanded ? "rgba(253,123,65,.08)" : "transparent",
                           }}
                         >
                           {isExpanded ? "Close" : "Review"}
@@ -389,7 +389,7 @@ function AdminApplicationsContent() {
                           style={{
                             border: "1px solid var(--adm-border)",
                             color: isExpanded ? "var(--adm-accent)" : "var(--adm-text-muted)",
-                            backgroundColor: isExpanded ? "rgba(0,184,217,.08)" : "transparent",
+                            backgroundColor: isExpanded ? "rgba(253,123,65,.08)" : "transparent",
                             borderRadius: "var(--adm-radius)",
                           }}
                         >
@@ -536,9 +536,9 @@ function ReviewPanel({
         <button
           onClick={() => onDecide("approve")}
           className="px-4 py-2 text-sm font-medium rounded-lg transition-colors"
-          style={{ backgroundColor: "rgba(0,167,111,.2)", color: "#00a76f", border: "1px solid rgba(0,167,111,.3)", borderRadius: "var(--adm-radius)" }}
-          onMouseEnter={e => (e.currentTarget.style.backgroundColor = "rgba(0,167,111,.3)")}
-          onMouseLeave={e => (e.currentTarget.style.backgroundColor = "rgba(0,167,111,.2)")}
+          style={{ backgroundColor: "rgba(88,184,132,.2)", color: "#58B884", border: "1px solid rgba(88,184,132,.3)", borderRadius: "var(--adm-radius)" }}
+          onMouseEnter={e => (e.currentTarget.style.backgroundColor = "rgba(88,184,132,.3)")}
+          onMouseLeave={e => (e.currentTarget.style.backgroundColor = "rgba(88,184,132,.2)")}
         >
           Approve
         </button>

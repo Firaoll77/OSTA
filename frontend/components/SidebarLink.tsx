@@ -80,10 +80,10 @@ const SidebarLink = memo(function SidebarLink({ href, label, active = false, dis
 
   if (disabled) {
     return (
-      <div className={`${baseClasses} text-gray-400 dark:text-gray-600 cursor-not-allowed bg-gray-50 dark:bg-gray-800/50`}>
+      <div className={`${baseClasses} text-muted-foreground/60 cursor-not-allowed bg-muted/40`}>
         {icon && icons[icon]}
         {label}
-        <span className="ml-2 text-xs bg-gray-200 dark:bg-gray-700 px-2 py-0.5 rounded-full">Soon</span>
+        <span className="ml-2 text-xs bg-muted px-2 py-0.5 rounded-full text-muted-foreground">Soon</span>
       </div>
     );
   }
@@ -92,7 +92,7 @@ const SidebarLink = memo(function SidebarLink({ href, label, active = false, dis
     return (
       <Link
         href={href}
-        className={`${baseClasses} bg-foreground text-background shadow-md hover:bg-foreground/90`}
+        className={`${baseClasses} bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover`}
       >
         {icon && icons[icon]}
         {label}
@@ -103,7 +103,7 @@ const SidebarLink = memo(function SidebarLink({ href, label, active = false, dis
   return (
     <Link
       href={href}
-      className={`${baseClasses} text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700`}
+      className={`${baseClasses} text-muted-foreground hover:bg-muted hover:text-foreground`}
     >
       {icon && icons[icon]}
       {label}

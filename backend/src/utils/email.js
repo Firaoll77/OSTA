@@ -3,10 +3,10 @@ const fs = require('fs');
 const path = require('path');
 
 // Email configuration - use environment variables in production
-const transporter = nodemailer.createTransporter({
+const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp.gmail.com',
-  port: process.env.SMTP_PORT || 587,
-  secure: false,
+  port: Number(process.env.SMTP_PORT || 587),
+  secure: process.env.SMTP_SECURE === 'true',
   auth: {
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS
@@ -187,6 +187,51 @@ const sendApprovalTemplateEmail = async (application, admin, comment) => {
   }
 };
 
+const sendPasswordResetEmail = async (user, resetUrl) => {
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    console.warn('SMTP_USER/SMTP_PASS not configured; skipping password reset email send.');
+    return { sent: false, reason: 'smtp_unconfigured' };
+  }
+
+  const recipientName = user.name || 'Student';
+  const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Reset Your OSTA Password</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #1B1D20; background: #f5f5f4; padding: 24px;">
+  <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 10px; padding: 28px; border: 1px solid #e5e5e5;">
+    <h2 style="margin: 0 0 12px; color: #1B1D20;">Password Reset Request</h2>
+    <p>Hello ${recipientName},</p>
+    <p>We received a request to reset the password for your OSTA Internship Portal account. Click the button below to choose a new password. This link expires in <strong>1 hour</strong>.</p>
+    <p style="margin: 24px 0;">
+      <a href="${resetUrl}" style="display: inline-block; background: #FD7B41; color: #18191B; text-decoration: none; font-weight: 600; padding: 12px 22px; border-radius: 9999px;">
+        Reset Password
+      </a>
+    </p>
+    <p style="font-size: 13px; color: #525252;">If the button does not work, copy and paste this URL into your browser:</p>
+    <p style="font-size: 12px; word-break: break-all; color: #525252;">${resetUrl}</p>
+    <hr style="border: none; border-top: 1px solid #e5e5e5; margin: 20px 0;" />
+    <p style="font-size: 12px; color: #737373;">If you did not request a password reset, you can safely ignore this email.</p>
+  </div>
+</body>
+</html>
+  `;
+
+  await transporter.sendMail({
+    from: process.env.SMTP_FROM || process.env.SMTP_USER || 'noreply@osta.gov.et',
+    to: user.email,
+    subject: 'OSTA Internship Portal — Reset Your Password',
+    text: `Hello ${recipientName},\n\nReset your OSTA Internship Portal password using this link (expires in 1 hour):\n${resetUrl}\n\nIf you did not request this, ignore this email.`,
+    html
+  });
+
+  return { sent: true };
+};
+
 module.exports = {
-  sendApprovalTemplateEmail
+  sendApprovalTemplateEmail,
+  sendPasswordResetEmail
 };

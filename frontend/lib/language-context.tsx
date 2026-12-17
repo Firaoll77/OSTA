@@ -2,6 +2,11 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { Language, getTranslation, Translations } from './translations';
+import {
+  clearOptionalPreferenceStorage,
+  hasPreferencesConsent,
+  persistLanguageCookie,
+} from './cookie-consent';
 
 interface LanguageContextType {
   language: Language;
@@ -34,22 +39,45 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>('en');
 
   useEffect(() => {
-    // Load saved language from localStorage or detect from browser
-    const savedLang = localStorage.getItem('language') as Language;
-    if (savedLang && ['en', 'am', 'om'].includes(savedLang)) {
-      setLanguage(savedLang);
-    } else {
-      // Auto-detect browser language
+    if (typeof window === 'undefined') return;
+    if (hasPreferencesConsent()) {
+      const savedLang = localStorage.getItem('language') as Language;
+      if (savedLang && ['en', 'am', 'om'].includes(savedLang)) {
+        setLanguage(savedLang);
+        document.documentElement.lang = savedLang;
+        return;
+      }
       const detectedLang = detectBrowserLanguage();
       setLanguage(detectedLang);
-      localStorage.setItem('language', detectedLang);
+      persistLanguageCookie(detectedLang);
+      document.documentElement.lang = detectedLang;
+    } else {
+      clearOptionalPreferenceStorage();
+      const detectedLang = detectBrowserLanguage();
+      setLanguage(detectedLang);
+      document.documentElement.lang = detectedLang;
     }
   }, []);
 
+  useEffect(() => {
+    const handleConsentChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ preferences?: boolean }>).detail;
+      if (detail?.preferences) {
+        persistLanguageCookie(language);
+      } else {
+        clearOptionalPreferenceStorage();
+      }
+    };
+    window.addEventListener('osta:cookie-consent-changed', handleConsentChange);
+    return () => window.removeEventListener('osta:cookie-consent-changed', handleConsentChange);
+  }, [language]);
+
   const handleSetLanguage = useCallback((lang: Language) => {
     setLanguage(lang);
-    localStorage.setItem('language', lang);
-    
+    if (hasPreferencesConsent()) {
+      persistLanguageCookie(lang);
+    }
+
     // Update document language attribute
     if (typeof document !== 'undefined') {
       document.documentElement.lang = lang;

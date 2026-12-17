@@ -138,6 +138,9 @@ export interface Translations {
   heroTitle: string;
   heroSubtitle: string;
   getStarted: string;
+  startApplication: string;
+  checkStatus: string;
+  submitInquiry: string;
   learnMore: string;
   howItWorksTitle: string;
   step1Title: string;
@@ -182,6 +185,76 @@ export interface Translations {
   allCategories: string;
   popularQuestions: string;
   viewAllFaqs: string;
+
+  // Header, Footer & Auth
+  portalName: string;
+  applicationsClosed: string;
+  quickLinks: string;
+  resources: string;
+  register: string;
+  termsAndConditions: string;
+  cookiePreferences: string;
+  connectWithUs: string;
+  institutionalLogin: string;
+  footerTagline: string;
+  footerLocation: string;
+  footerCopyrightUnified: string;
+  roleAdmin: string;
+  roleOstaAdmin: string;
+  roleStudent: string;
+
+  // Landing Sections
+  overviewHeading: string;
+  eligibilityTitle: string;
+  eligibilityDesc: string;
+  requiredDocsTitle: string;
+  requiredDocsDesc: string;
+  reviewPlacementTitle: string;
+  reviewPlacementDesc: string;
+  viewAll: string;
+  noActiveNoticesPrefix: string;
+  announcementsPageLink: string;
+  faqSidebarDesc: string;
+  acceptedFormatsLine: string;
+  universityReviewTime: string;
+  ostaReviewTime: string;
+  officeInquiriesHeading: string;
+  officeInquiriesDesc: string;
+  officeAddressLabel: string;
+  officeAddressShort: string;
+  sendInquiryTitle: string;
+  inquiryEmailLabel: string;
+  inquiryPlaceholderName: string;
+  inquiryPlaceholderEmail: string;
+  inquiryPlaceholderSubject: string;
+  inquiryPlaceholderMessage: string;
+  sendingText: string;
+  sendMessageBtn: string;
+  messageSentSuccess: string;
+  messageSentError: string;
+
+  // Cookie Consent & Map Embed
+  cookieSettingsTitle: string;
+  cookieBannerPrefix: string;
+  cookieBannerAnd: string;
+  customize: string;
+  essentialOnly: string;
+  acceptAll: string;
+  savePreferences: string;
+  cookieModalTitle: string;
+  cookieModalSubtitle: string;
+  strictlyNecessary: string;
+  strictlyNecessaryDesc: string;
+  activeStatus: string;
+  languagePreferences: string;
+  languagePreferencesDesc: string;
+  thirdPartyMaps: string;
+  thirdPartyMapsDesc: string;
+  mapAddressFull: string;
+  mapBlockedDesc: string;
+  loadInteractiveMap: string;
+  openInGoogleMaps: string;
+  cookieSettingsLink: string;
 }
 
 export const translations: Record<Language, Translations> = {
@@ -323,6 +396,9 @@ export const translations: Record<Language, Translations> = {
     heroTitle: 'OSTA Student Internships',
     heroSubtitle: 'Apply for university placements and track your approval online.',
     getStarted: 'Apply for Internship',
+    startApplication: 'Start Application',
+    checkStatus: 'Check Status',
+    submitInquiry: 'Submit Inquiry',
     learnMore: 'Learn More',
     howItWorksTitle: 'Placement Process',
     step1Title: 'Create Student Account',
@@ -367,6 +443,76 @@ export const translations: Record<Language, Translations> = {
     allCategories: 'All',
     popularQuestions: 'Popular Questions',
     viewAllFaqs: 'View All FAQs',
+
+    // Header, Footer & Auth
+    portalName: 'Internship Portal',
+    applicationsClosed: 'Applications Closed',
+    quickLinks: 'Quick Links',
+    resources: 'Resources',
+    register: 'Register',
+    termsAndConditions: 'Terms & Conditions',
+    cookiePreferences: 'Cookie Preferences',
+    connectWithUs: 'Connect With Us',
+    institutionalLogin: 'Institutional Login',
+    footerTagline: "Empowering Ethiopia's future through technology, innovation, and youth opportunity.",
+    footerLocation: 'Finfinne, Ethiopia',
+    footerCopyrightUnified: '© 2026 Oromia Science and Technology Authority (OSTA). All rights reserved.',
+    roleAdmin: 'Admin',
+    roleOstaAdmin: 'OSTA Admin',
+    roleStudent: 'Student',
+
+    // Landing Sections
+    overviewHeading: 'What to know before applying',
+    eligibilityTitle: 'Eligibility',
+    eligibilityDesc: 'Open to undergraduate and postgraduate students enrolled at recognized universities in Ethiopia.',
+    requiredDocsTitle: 'Required Documents',
+    requiredDocsDesc: 'Prepare your Student ID and official University Letter (PDF, JPG, or PNG, up to 10 MB). A CV is optional.',
+    reviewPlacementTitle: 'Review & Placement',
+    reviewPlacementDesc: 'Your university reviews first (3–7 days), followed by OSTA (5–10 days). Signed placement letters are issued in your dashboard.',
+    viewAll: 'View all',
+    noActiveNoticesPrefix: 'No active notices at this time. Official intake updates are posted here and on the',
+    announcementsPageLink: 'announcements page',
+    faqSidebarDesc: 'Eligibility, required documents, and expected review timelines.',
+    acceptedFormatsLine: 'Accepted formats: PDF, JPG, PNG (up to 10 MB each)',
+    universityReviewTime: 'University Review: 3–7 days',
+    ostaReviewTime: 'OSTA Review: 5–10 days',
+    officeInquiriesHeading: 'OSTA Office & Inquiries',
+    officeInquiriesDesc: 'Oromia Science & Technology Authority, Nifas Silk-Lafto, Addis Ababa.',
+    officeAddressLabel: 'Office Address',
+    officeAddressShort: 'Nifas Silk-Lafto, Addis Ababa',
+    sendInquiryTitle: 'Send an Inquiry',
+    inquiryEmailLabel: 'University or Personal Email',
+    inquiryPlaceholderName: 'Abebe Kebede',
+    inquiryPlaceholderEmail: 'student@university.edu.et',
+    inquiryPlaceholderSubject: 'Placement inquiry or document question',
+    inquiryPlaceholderMessage: 'Include your university name and application ID if applicable.',
+    sendingText: 'Sending…',
+    sendMessageBtn: 'Send Message',
+    messageSentSuccess: 'Message sent successfully.',
+    messageSentError: 'Failed to send message.',
+
+    // Cookie Consent & Map Embed
+    cookieSettingsTitle: 'Cookie & Storage Settings',
+    cookieBannerPrefix: 'Essential session storage keeps login and applications working. You can also allow language persistence and third-party Google Maps, as described in our',
+    cookieBannerAnd: 'and',
+    customize: 'Customize',
+    essentialOnly: 'Essential Only',
+    acceptAll: 'Accept All',
+    savePreferences: 'Save Preferences',
+    cookieModalTitle: 'Cookie & Storage Preferences',
+    cookieModalSubtitle: 'Control optional browser storage and third-party services used on this portal.',
+    strictlyNecessary: 'Strictly Necessary',
+    strictlyNecessaryDesc: 'Authentication session and your consent record. Required for login, application submission, and tracking.',
+    activeStatus: 'Active',
+    languagePreferences: 'Language & UI Preferences',
+    languagePreferencesDesc: 'Remembers your selected language (English, አማርኛ, Afaan Oromoo) across visits.',
+    thirdPartyMaps: 'Third-Party Google Maps',
+    thirdPartyMapsDesc: "Loads the embedded Google Map for OSTA's Addis Ababa office, which may set Google cookies.",
+    mapAddressFull: 'Oromia Science & Technology Authority, Nifas Silk-Lafto, Addis Ababa',
+    mapBlockedDesc: 'The interactive Google Map is paused until third-party map cookies are enabled.',
+    loadInteractiveMap: 'Load Interactive Map',
+    openInGoogleMaps: 'Open in Google Maps',
+    cookieSettingsLink: 'Cookie Settings',
   },
   
   am: {
@@ -504,9 +650,12 @@ export const translations: Record<Language, Translations> = {
     support: 'ድጋፍ',
     
     // Homepage Content
-    heroTitle: 'ከኦስታ ኢንተርንሺፕ ጋር ሙያዎን ይጀምሩ',
-    heroSubtitle: 'የኦሮሚያ ሳይንስ እና ቴክኖሎጂ ባለስልጣን ኢንተርንሺፕ ፕሮግራም ይቀላቀሉ እና በዘመናዊ ቴክኖሎጂ ዘርፎች ውስጥ ጠቃሚ ልምድ ያግኙ።',
-    getStarted: 'ጀምር',
+    heroTitle: 'የኦስታ የተማሪዎች ኢንተርንሺፕ',
+    heroSubtitle: 'ለዩኒቨርሲቲ ምደባ ያመልክቱ እና የማጽደቅ ሂደቱን በመስመር ላይ ይከታተሉ።',
+    getStarted: 'ለኢንተርንሺፕ ያመልክቱ',
+    startApplication: 'ማመልከቻ ይጀምሩ',
+    checkStatus: 'ሁኔታ ይፈትሹ',
+    submitInquiry: 'ጥያቄ ይላኩ',
     learnMore: 'ተጨማሪ ይወቁ',
     howItWorksTitle: 'እንዴት እንደሚሰራ',
     step1Title: '1. መለያ ይፍጠሩ',
@@ -551,6 +700,76 @@ export const translations: Record<Language, Translations> = {
     allCategories: 'ሁሉም',
     popularQuestions: 'ተወዳጅ ጥያቄዎች',
     viewAllFaqs: 'ሁሉንም ተደጋጋሚ ጥያቄዎች ይመልከቱ',
+
+    // Header, Footer & Auth
+    portalName: 'የኢንተርንሺፕ ፖርታል',
+    applicationsClosed: 'ማመልከቻ ተዘግቷል',
+    quickLinks: 'ፈጣን አገናኞች',
+    resources: 'መረጃዎች',
+    register: 'ተመዝገብ',
+    termsAndConditions: 'ውሎች እና ሁኔታዎች',
+    cookiePreferences: 'የኩኪ ምርጫዎች',
+    connectWithUs: 'ከእኛ ጋር ይገናኙ',
+    institutionalLogin: 'የተቋም መግቢያ',
+    footerTagline: 'በቴክኖሎጂ፣ በፈጠራ እና በወጣቶች ዕድል የኢትዮጵያን ወደፊት ማብቃት።',
+    footerLocation: 'ፊንፊኔ፣ ኢትዮጵያ',
+    footerCopyrightUnified: '© 2026 ኦሮሚያ ሳይንስ እና ቴክኖሎጂ ባለስልጣን (OSTA)። ሁሉም መብቶች የተጠበቁ ናቸው።',
+    roleAdmin: 'አስተዳዳሪ',
+    roleOstaAdmin: 'የኦስታ አስተዳዳሪ',
+    roleStudent: 'ተማሪ',
+
+    // Landing Sections
+    overviewHeading: 'ከማመልከትዎ በፊት ማወቅ ያለብዎት',
+    eligibilityTitle: 'ብቁነት',
+    eligibilityDesc: 'በኢትዮጵያ ውስጥ በታወቁ ዩኒቨርሲቲዎች የተመዘገቡ የመጀመሪያ ዲግሪ እና የድህረ ምረቃ ተማሪዎች ማመልከት ይችላሉ።',
+    requiredDocsTitle: 'የሚያስፈልጉ ሰነዶች',
+    requiredDocsDesc: 'የተማሪ መለያዎን እና የዩኒቨርሲቲ ኦፊሴላዊ ደብዳቤ (PDF፣ JPG ወይም PNG እስከ 10 MB) ያዘጋጁ። ሲቪ አማራጭ ነው።',
+    reviewPlacementTitle: 'ግምገማ እና ምደባ',
+    reviewPlacementDesc: 'በመጀመሪያ ዩኒቨርሲቲዎ (3–7 ቀናት)፣ ቀጥሎም ኦስታ (5–10 ቀናት) ይገመግማሉ። የተፈረመ የምደባ ደብዳቤ በዳሽቦርድዎ ይደርስዎታል።',
+    viewAll: 'ሁሉንም ይመልከቱ',
+    noActiveNoticesPrefix: 'በአሁኑ ጊዜ የወጡ ማስታወቂያዎች የሉም። ኦፊሴላዊ መረጃዎች እዚህ እና በ',
+    announcementsPageLink: 'ማስታወቂያዎች ገጽ',
+    faqSidebarDesc: 'ብቁነት፣ የሚያስፈልጉ ሰነዶች እና የግምገማ ጊዜያት።',
+    acceptedFormatsLine: 'ተቀባይነት ያላቸው ቅርጸቶች፦ PDF፣ JPG፣ PNG (እያንዳንዱ እስከ 10 MB)',
+    universityReviewTime: 'የዩኒቨርሲቲ ግምገማ፦ 3–7 ቀናት',
+    ostaReviewTime: 'የኦስታ ግምገማ፦ 5–10 ቀናት',
+    officeInquiriesHeading: 'የኦስታ ቢሮ እና ጥያቄዎች',
+    officeInquiriesDesc: 'ኦሮሚያ ሳይንስ እና ቴክኖሎጂ ባለስልጣን፣ ንፋስ ስልክ ላፍቶ፣ አዲስ አበባ።',
+    officeAddressLabel: 'የቢሮ አድራሻ',
+    officeAddressShort: 'ንፋስ ስልክ ላፍቶ፣ አዲስ አበባ',
+    sendInquiryTitle: 'ጥያቄ ይላኩ',
+    inquiryEmailLabel: 'የዩኒቨርሲቲ ወይም የግል ኢሜይል',
+    inquiryPlaceholderName: 'አበበ ከበደ',
+    inquiryPlaceholderEmail: 'student@university.edu.et',
+    inquiryPlaceholderSubject: 'የምደባ ወይም የሰነድ ጥያቄ',
+    inquiryPlaceholderMessage: 'የዩኒቨርሲቲዎን ስም እና ካለዎት የማመልከቻ መለያዎን ያካትቱ።',
+    sendingText: 'በመላክ ላይ…',
+    sendMessageBtn: 'መልእክት ላክ',
+    messageSentSuccess: 'መልእክቱ በተሳካ ሁኔታ ተልኳል።',
+    messageSentError: 'መልእክቱን መላክ አልተሳካም።',
+
+    // Cookie Consent & Map Embed
+    cookieSettingsTitle: 'የኩኪ እና ማከማቻ ቅንብሮች',
+    cookieBannerPrefix: 'መግቢያ እና ማመልከቻዎች እንዲሰሩ አስፈላጊ ክፍለ-ጊዜ ማከማቻ እንጠቀማለን። የቋንቋ ምርጫ እና የሶስተኛ ወገን Google Maps እንዲሁ መፍቀድ ይችላሉ፤ ዝርዝሩን በ',
+    cookieBannerAnd: 'እና በ',
+    customize: 'አስተካክል',
+    essentialOnly: 'አስፈላጊ ብቻ',
+    acceptAll: 'ሁሉንም ተቀበል',
+    savePreferences: 'ምርጫዎችን አስቀምጥ',
+    cookieModalTitle: 'የኩኪ እና ማከማቻ ምርጫዎች',
+    cookieModalSubtitle: 'በዚህ ፖርታል ላይ የሚሰሩ አማራጭ የአሳሽ ማከማቻዎችን እና የሶስተኛ ወገን አገልግሎቶችን ይቆጣጠሩ።',
+    strictlyNecessary: 'በጥብቅ አስፈላጊ',
+    strictlyNecessaryDesc: 'የማረጋገጫ ክፍለ-ጊዜ እና የፈቃድ መዝገብዎ። ለመግባት፣ ለማመልከት እና ለመከታተል ያስፈልጋል።',
+    activeStatus: 'ንቁ',
+    languagePreferences: 'የቋንቋ እና የገጽ ምርጫዎች',
+    languagePreferencesDesc: 'የመረጡትን ቋንቋ (English, አማርኛ, Afaan Oromoo) በቀጣይ ጉብኝቶች ያስታውሳል።',
+    thirdPartyMaps: 'የሶስተኛ ወገን Google Maps',
+    thirdPartyMapsDesc: 'የኦስታን አዲስ አበባ ቢሮ ካርታ ያሳያል፤ Google ኩኪዎችን ሊያስቀምጥ ይችላል።',
+    mapAddressFull: 'ኦሮሚያ ሳይንስ እና ቴክኖሎጂ ባለስልጣን፣ ንፋስ ስልክ ላፍቶ፣ አዲስ አበባ',
+    mapBlockedDesc: 'የሶስተኛ ወገን ካርታ ኩኪዎች እስኪፈቀዱ ድረስ ተንቀሳቃሽ ካርታው ታግዷል።',
+    loadInteractiveMap: 'ካርታውን ጫን',
+    openInGoogleMaps: 'በGoogle Maps ክፈት',
+    cookieSettingsLink: 'የኩኪ ቅንብሮች',
   },
   
   om: {
@@ -688,9 +907,12 @@ export const translations: Record<Language, Translations> = {
     support: 'Deeggarsa',
     
     // Homepage Content
-    heroTitle: 'Internship OSTA waliin Hojii Keessan Jalqabaa',
-    heroSubtitle: 'Sagantaa Internship Abbaa Aangoo Saayinsii fi Teknooloojii Oromiyaa keessa makamaa fi damee teknooloojii ammayyaa keessatti muuxannoo gatii qabu argadhaa.',
-    getStarted: 'Jalqabi',
+    heroTitle: 'Internship Barattootaa OSTA',
+    heroSubtitle: 'Ramaddii yuunivarsiitii iyyaadhaa fi adeemsa mirkaneessaa toora intarneetiin hordofaa.',
+    getStarted: 'Internshipiif Iyyaadhu',
+    startApplication: 'Iyyannoo Jalqabi',
+    checkStatus: 'Haala Sakattaʼi',
+    submitInquiry: 'Gaaffii Galchi',
     learnMore: 'Dabalataan Beeki',
     howItWorksTitle: 'Akkamitti Akka Hojjetu',
     step1Title: '1. Herrega Uumi',
@@ -734,7 +956,77 @@ export const translations: Record<Language, Translations> = {
     searchPlaceholder: 'Gaaffiwwan barbaadi...',
     allCategories: 'Hunda',
     popularQuestions: 'Gaaffiwwan Jaallataman',
-    viewAllFaqs: 'Gaaffiwwan Gaafataman Hunda Ilaali'
+    viewAllFaqs: 'Gaaffiwwan Gaafataman Hunda Ilaali',
+
+    // Header, Footer & Auth
+    portalName: 'Poortaalii Internship',
+    applicationsClosed: 'Iyyannoon Cufameera',
+    quickLinks: 'Geessituuwwan Ariifachiisaa',
+    resources: 'Qabeenyaalee',
+    register: 'Galmaaʼi',
+    termsAndConditions: 'Haalotaa fi Dambiiwwan',
+    cookiePreferences: 'Filannoowwan Kuukii',
+    connectWithUs: 'Nu Qunnamaa',
+    institutionalLogin: 'Seensa Dhaabbataa',
+    footerTagline: 'Teknooloojii, kalaqaa fi carraa dargaggootaan egeree Itoophiyaa cimsuu.',
+    footerLocation: 'Finfinnee, Itoophiyaa',
+    footerCopyrightUnified: '© 2026 Abbaa Aangoo Saayinsii fi Teknooloojii Oromiyaa (OSTA). Mirgi hundi eegame.',
+    roleAdmin: 'Bulchaa',
+    roleOstaAdmin: 'Bulchaa OSTA',
+    roleStudent: 'Barataa',
+
+    // Landing Sections
+    overviewHeading: 'Iyyachuu dura waan beekuu qabdu',
+    eligibilityTitle: 'Ulaagaa',
+    eligibilityDesc: 'Barattoota digrii jalqabaa fi lammaffaa yuunivarsiitiiwwan beekamoo Itoophiyaa keessatti galmaaʼaniif banaa dha.',
+    requiredDocsTitle: 'Ragaalee Barbaachisan',
+    requiredDocsDesc: 'Lakkoofsa Barataa fi Xalayaa Yuunivarsiitii (PDF, JPG, ykn PNG hanga 10 MB) qopheeffadhu. CVn filannoo dha.',
+    reviewPlacementTitle: 'Gamaaggamaa fi Ramaddii',
+    reviewPlacementDesc: 'Dursa yuunivarsiitiin kee (guyyoota 3–7), itti aansee OSTA (guyyoota 5–10) ni gamaaggama. Xalayaan ramaddii gabatee hojii kee keessatti siif kennama.',
+    viewAll: 'Hunda ilaali',
+    noActiveNoticesPrefix: 'Yeroo ammaa beeksisni haaraan hin jiru. Odeeffannoon waajjiraa asitti fi',
+    announcementsPageLink: 'fuula beeksisaawwan irratti',
+    faqSidebarDesc: 'Ulaagaa, ragaalee barbaachisan, fi yeroo gamaaggamaa eegamu.',
+    acceptedFormatsLine: 'Bifa fudhatamu: PDF, JPG, PNG (tokkoon tokkoon hanga 10 MB)',
+    universityReviewTime: 'Gamaaggama Yuunivarsiitii: guyyoota 3–7',
+    ostaReviewTime: 'Gamaaggama OSTA: guyyoota 5–10',
+    officeInquiriesHeading: 'Waajjira OSTA fi Gaaffilee',
+    officeInquiriesDesc: 'Abbaa Aangoo Saayinsii fi Teknooloojii Oromiyaa, Nifaas Silk-Laaftoo, Finfinnee.',
+    officeAddressLabel: 'Teessoo Waajjiraa',
+    officeAddressShort: 'Nifaas Silk-Laaftoo, Finfinnee',
+    sendInquiryTitle: 'Gaaffii Ergi',
+    inquiryEmailLabel: 'Imeelii Yuunivarsiitii ykn Dhuunfaa',
+    inquiryPlaceholderName: 'Abebe Kebede',
+    inquiryPlaceholderEmail: 'student@university.edu.et',
+    inquiryPlaceholderSubject: 'Gaaffii ramaddii ykn ragaa',
+    inquiryPlaceholderMessage: 'Maqaa yuunivarsiitii keetii fi yoo qabaatte lakkoofsa iyyannoo kee dabali.',
+    sendingText: 'Ergamaa jira…',
+    sendMessageBtn: 'Ergaa Ergi',
+    messageSentSuccess: 'Ergaan milkaaʼinaan ergameera.',
+    messageSentError: 'Ergaa erguun hin milkoofne.',
+
+    // Cookie Consent & Map Embed
+    cookieSettingsTitle: 'Qindaaʼina Kuukii fi Kuusaa',
+    cookieBannerPrefix: 'Seensaa fi iyyannoowwan hojjechiisuuf kuusaa barbaachisaa ni fayyadamna. Kuusaa filannoo afaanii fi Google Maps qaama sadaffaa akkaataa',
+    cookieBannerAnd: 'fi',
+    customize: 'Sirreessi',
+    essentialOnly: 'Barbaachisaa Qofa',
+    acceptAll: 'Hunda Fudhadhu',
+    savePreferences: 'Filannoowwan Olkaaʼi',
+    cookieModalTitle: 'Filannoowwan Kuukii fi Kuusaa',
+    cookieModalSubtitle: 'Kuusaa biraawuzarii filannoo fi tajaajiloota qaama sadaffaa poortaalii kana irratti toʼadhu.',
+    strictlyNecessary: 'Baayʼee Barbaachisaa',
+    strictlyNecessaryDesc: 'Seensa mirkaneessaa fi galmee hayyama keetii. Seenuu, iyyachuu fi hordofuuf dirqama.',
+    activeStatus: 'Hojjechaa jira',
+    languagePreferences: 'Filannoowwan Afaanii fi Mulʼataa',
+    languagePreferencesDesc: 'Afaan filatte (English, አማርኛ, Afaan Oromoo) daawwannaa itti aanuuf ni yaadata.',
+    thirdPartyMaps: 'Google Maps Qaama Sadaffaa',
+    thirdPartyMapsDesc: 'Kaartaa waajjira OSTA Finfinnee ni feʼa; kuukii Google kaaʼuu dandaʼa.',
+    mapAddressFull: 'Abbaa Aangoo Saayinsii fi Teknooloojii Oromiyaa, Nifaas Silk-Laaftoo, Finfinnee',
+    mapBlockedDesc: 'Hanga kuukiin kaartaa qaama sadaffaa hayyamamutti kaartaan sochoʼu dhaabbatee jira.',
+    loadInteractiveMap: 'Kaartaa Feʼi',
+    openInGoogleMaps: 'Google Maps Keessatti Bani',
+    cookieSettingsLink: 'Qindaaʼina Kuukii',
   },
 };
 

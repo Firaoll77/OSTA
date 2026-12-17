@@ -28,11 +28,11 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const baseStyles = 'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
     
     const variantStyles = {
-      primary: 'bg-gray-900 text-white hover:bg-gray-800 focus:ring-gray-500',
-      secondary: 'bg-gray-200 text-gray-900 hover:bg-gray-300 focus:ring-gray-400',
+      primary: 'bg-primary text-primary-foreground hover:bg-primary-hover focus:ring-primary/40',
+      secondary: 'bg-muted text-foreground hover:bg-muted/80 focus:ring-border',
       danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
-      success: 'bg-green-600 text-white hover:bg-green-700 focus:ring-green-500',
-      ghost: 'bg-transparent text-gray-700 hover:bg-gray-100 focus:ring-gray-400',
+      success: 'bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-500',
+      ghost: 'bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground focus:ring-border',
     };
     
     const sizeStyles = {

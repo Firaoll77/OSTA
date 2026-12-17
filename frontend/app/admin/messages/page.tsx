@@ -104,7 +104,7 @@ export default function MessagesPage() {
                   onClick={() => { setSelectedMessage(m); if (!m.isRead) markAsRead(m._id); }}
                   className="rounded-xl p-4 cursor-pointer transition-colors"
                   style={{
-                    backgroundColor: selectedMessage?._id === m._id ? 'rgba(0,184,217,.08)' : 'var(--adm-surface)',
+                    backgroundColor: selectedMessage?._id === m._id ? 'rgba(253,123,65,.08)' : 'var(--adm-surface)',
                     border: `1px solid ${selectedMessage?._id === m._id ? 'var(--adm-accent)' : 'var(--adm-border)'}`,
                   }}
                 >

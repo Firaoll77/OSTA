@@ -16,7 +16,7 @@ const S = {
   textPrimary: { color: 'var(--adm-text)' } as React.CSSProperties,
   textMuted: { color: 'var(--adm-text-muted)' } as React.CSSProperties,
   border: { borderColor: 'var(--adm-border)' } as React.CSSProperties,
-  btnPrimary: { backgroundColor: 'var(--adm-accent)', color: '#141a21', borderRadius: 8, padding: '8px 16px', fontSize: 14, fontWeight: 500, border: 'none', cursor: 'pointer' } as React.CSSProperties,
+  btnPrimary: { backgroundColor: 'var(--adm-accent)', color: '#202225', borderRadius: 8, padding: '8px 16px', fontSize: 14, fontWeight: 500, border: 'none', cursor: 'pointer' } as React.CSSProperties,
   btnOutline: { border: '1px solid var(--adm-border)', color: 'var(--adm-text-muted)', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 500, backgroundColor: 'transparent', cursor: 'pointer' } as React.CSSProperties,
   btnDanger: { border: '1px solid rgba(255,86,48,.4)', color: '#ff5630', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 500, backgroundColor: 'transparent', cursor: 'pointer' } as React.CSSProperties,
   thRow: { backgroundColor: 'var(--adm-bg)', borderBottom: '1px solid var(--adm-border)' } as React.CSSProperties,
@@ -124,7 +124,7 @@ export default function AdminUniversitiesPage() {
                     <td className="px-4 py-4" style={S.textMuted}>{u.contactEmail || '—'}</td>
                     <td className="px-4 py-4">
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
-                            style={u.verified ? { backgroundColor: 'rgba(0,167,111,.15)', color: 'var(--adm-green)' } : { backgroundColor: 'rgba(99,115,129,.15)', color: 'var(--adm-text-muted)' }}>
+                            style={u.verified ? { backgroundColor: 'rgba(88,184,132,.15)', color: 'var(--adm-green)' } : { backgroundColor: 'rgba(99,115,129,.15)', color: 'var(--adm-text-muted)' }}>
                         {u.verified ? 'Verified' : 'Unverified'}
                       </span>
                     </td>

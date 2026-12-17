@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { useSearchParams } from "next/navigation";
 import { toast, Toaster } from "react-hot-toast";
 import { motion, AnimatePresence } from "framer-motion";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 
 type Tab = "login" | "register";
 
@@ -36,7 +37,7 @@ export default function AuthTabs({ initialTab = "login" }: { initialTab?: Tab })
       <div className="mx-auto max-w-3xl">
         {/* Tab Navigation */}
         <div className="mb-8 flex items-center justify-center">
-          <div className="rounded border border-gray-200 bg-white p-1">
+          <div className="rounded-lg border border-border bg-card p-1">
             <div className="flex gap-1">
               <motion.button
                 whileTap={{ scale: 0.98 }}
@@ -191,6 +192,10 @@ function LoginCard() {
         </button>
       </form>
 
+      <div className="mt-5">
+        <GoogleSignInButton mode="signin" />
+      </div>
+
       {/* Forgot Password Modal */}
       {showForgotPassword && <ForgotPasswordModal onClose={() => setShowForgotPassword(false)} />}
     </motion.div>
@@ -244,15 +249,15 @@ function ForgotPasswordModal({ onClose }: { onClose: () => void }) {
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
-        className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-md shadow-xl"
+        className="bg-card border border-border rounded-2xl p-6 w-full max-w-md shadow-xl"
       >
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200">
+          <h3 className="text-xl font-bold text-foreground">
             {isSuccess ? 'Check Your Email' : 'Reset Password'}
           </h3>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 text-2xl"
+            className="text-muted-foreground hover:text-foreground text-2xl"
           >
             ×
           </button>
@@ -260,12 +265,12 @@ function ForgotPasswordModal({ onClose }: { onClose: () => void }) {
 
         {isSuccess ? (
           <div className="text-center">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-green-100 flex items-center justify-center">
-              <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#58B884]/15 flex items-center justify-center">
+              <svg className="w-8 h-8 text-[#58B884]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">
+            <p className="text-muted-foreground mb-4">
               If an account with that email exists, we've sent password reset instructions to your email address.
             </p>
             <button
@@ -277,7 +282,7 @@ function ForgotPasswordModal({ onClose }: { onClose: () => void }) {
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">
+            <p className="text-muted-foreground text-sm mb-4">
               Enter your email address and we'll send you instructions to reset your password.
             </p>
             
@@ -289,7 +294,7 @@ function ForgotPasswordModal({ onClose }: { onClose: () => void }) {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors placeholder:text-muted-foreground"
+                className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors placeholder:text-muted-foreground"
                 placeholder="Enter your email address"
                 required
               />
@@ -299,7 +304,7 @@ function ForgotPasswordModal({ onClose }: { onClose: () => void }) {
               <motion.button
                 type="button"
                 onClick={onClose}
-                className="flex-1 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 py-2 px-4 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                className="flex-1 border border-border text-foreground py-2 px-4 rounded-lg hover:bg-muted transition-colors"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
@@ -619,7 +624,7 @@ function RegisterCard() {
         >
           <input type="checkbox" className="h-4 w-4 mt-0.5 rounded border-border text-primary focus:ring-primary/30" {...register("agree", { required: true })} />
           <span className="text-muted-foreground">
-            I agree to the <Link href="#" className="text-primary hover:underline font-medium">Terms &amp; Conditions</Link> and <Link href="#" className="text-primary hover:underline font-medium">Privacy Policy</Link>
+            I agree to the <Link href="/terms" className="text-primary hover:underline font-medium">Terms &amp; Conditions</Link> and <Link href="/privacy" className="text-primary hover:underline font-medium">Privacy Policy</Link>
           </span>
         </motion.div>
 
@@ -637,6 +642,10 @@ function RegisterCard() {
           </button>
         </motion.div>
       </form>
+
+      <div className="mt-5">
+        <GoogleSignInButton mode="signup" />
+      </div>
     </motion.div>
   );
 }

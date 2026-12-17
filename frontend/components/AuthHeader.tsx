@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useLanguage } from '@/lib/language-context';
 
 interface User {
   id: string;
@@ -12,6 +13,7 @@ interface User {
 }
 
 export default function AuthHeader() {
+  const { t } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -73,11 +75,11 @@ export default function AuthHeader() {
   const getRoleDisplayName = (role: string) => {
     switch (role) {
       case 'admin':
-        return 'Admin';
+        return t('roleAdmin');
       case 'osta':
-        return 'OSTA Admin';
+        return t('roleOstaAdmin');
       case 'student':
-        return 'Student';
+        return t('roleStudent');
       default:
         return role;
     }
@@ -107,12 +109,12 @@ export default function AuthHeader() {
               <div className="text-xs text-muted-foreground">{getRoleDisplayName(user.role)}</div>
             </div>
             <div className="py-1">
-              <Link
+                <Link
                 href={getDashboardUrl()}
                 className="block px-3 py-2 text-sm hover:bg-muted transition-colors"
                 onClick={() => setShowDropdown(false)}
               >
-                Dashboard
+                {t('dashboard')}
               </Link>
               {(user.role === 'admin' || user.role === 'osta') && (
                 <Link
@@ -120,7 +122,7 @@ export default function AuthHeader() {
                   className="block px-3 py-2 text-sm hover:bg-muted transition-colors"
                   onClick={() => setShowDropdown(false)}
                 >
-                  Profile Settings
+                  {t('profileSettings')}
                 </Link>
               )}
               {user.role === 'student' && (
@@ -129,14 +131,14 @@ export default function AuthHeader() {
                   className="block px-3 py-2 text-sm hover:bg-muted transition-colors"
                   onClick={() => setShowDropdown(false)}
                 >
-                  Profile Settings
+                  {t('profileSettings')}
                 </Link>
               )}
               <button
                 onClick={logout}
                 className="block w-full text-left px-3 py-2 text-sm hover:bg-muted text-[#ff5630] font-medium transition-colors"
               >
-                Logout
+                {t('logout')}
               </button>
             </div>
           </div>
@@ -150,7 +152,7 @@ export default function AuthHeader() {
       href="/login"
       className="inline-flex min-h-[40px] items-center justify-center rounded-md border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted whitespace-nowrap"
     >
-      Login
+      {t('login')}
     </Link>
   );
 }

@@ -7,6 +7,9 @@ import { sendContactMessage } from "@/lib/api";
 import { useLanguage } from "../lib/language-context";
 import HeroVisual from "@/components/HeroVisual";
 import HeroMomentumStage from "@/components/HeroMomentumStage";
+import MapEmbed from "@/components/MapEmbed";
+import FaqAccordion from "@/components/FaqAccordion";
+import InteractiveCta from "@/components/InteractiveCta";
 
 export default function Home() {
   const { t } = useLanguage();
@@ -77,10 +80,10 @@ export default function Home() {
       setIsSubmitting(true);
       try {
         await sendContactMessage(contactForm);
-        toast.success("Message sent successfully.");
+        toast.success(t("messageSentSuccess"));
         setContactForm({ name: "", email: "", subject: "", message: "" });
       } catch (error: any) {
-        toast.error(error.message || "Failed to send message.");
+        toast.error(error.message || t("messageSentError"));
       } finally {
         setIsSubmitting(false);
       }
@@ -120,35 +123,30 @@ export default function Home() {
             >
               {!loading && !settings.applications_open ? (
                 <>
-                  <Link
+                  <InteractiveCta
                     href="/track"
-                    className="inline-flex min-h-[52px] w-fit items-center justify-center rounded-md bg-primary px-7 py-3.5 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
-                  >
-                    {t("trackApplication")}
-                  </Link>
-                  <button
-                    type="button"
-                    disabled
-                    aria-disabled="true"
-                    className="inline-flex min-h-[52px] w-fit cursor-not-allowed items-center justify-center rounded-md border border-border bg-muted/90 px-7 py-3.5 text-base font-medium text-muted-foreground opacity-75"
-                  >
-                    {t("getStarted")}
-                  </button>
+                    variant="primary"
+                    label={t("trackApplication")}
+                    hoverLabel={t("checkStatus")}
+                  />
+                  <InteractiveCta
+                    variant="disabled"
+                    label={t("getStarted")}
+                  />
                 </>
               ) : (
                 <>
-                  <Link
+                  <InteractiveCta
                     href="/apply"
-                    className="inline-flex min-h-[52px] w-fit items-center justify-center rounded-md bg-primary px-7 py-3.5 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
-                  >
-                    {t("getStarted")}
-                  </Link>
-                  <Link
+                    variant="primary"
+                    label={t("getStarted")}
+                    hoverLabel={t("startApplication")}
+                  />
+                  <InteractiveCta
                     href="/track"
-                    className="inline-flex min-h-[52px] w-fit items-center justify-center rounded-md border border-border bg-card/90 px-7 py-3.5 text-base font-medium text-foreground transition-colors hover:bg-muted"
-                  >
-                    {t("trackApplication")}
-                  </Link>
+                    variant="secondary"
+                    label={t("trackApplication")}
+                  />
                 </>
               )}
             </div>
@@ -163,28 +161,28 @@ export default function Home() {
             id="overview-heading"
             className="mb-10 text-xl font-medium tracking-[-0.01em] text-foreground sm:text-2xl"
           >
-            What to know before applying
+            {t("overviewHeading")}
           </h2>
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-12">
             <div>
-              <h3 className="text-sm font-medium text-foreground">Eligibility</h3>
+              <h3 className="text-sm font-medium text-foreground">{t("eligibilityTitle")}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground [text-wrap:pretty]">
-                Open to undergraduate and postgraduate students enrolled at recognized universities in Ethiopia.
+                {t("eligibilityDesc")}
               </p>
             </div>
 
             <div>
-              <h3 className="text-sm font-medium text-foreground">Required Documents</h3>
+              <h3 className="text-sm font-medium text-foreground">{t("requiredDocsTitle")}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground [text-wrap:pretty]">
-                Prepare your Student ID and official University Letter (PDF, JPG, or PNG, up to 10 MB). A CV is optional.
+                {t("requiredDocsDesc")}
               </p>
             </div>
 
             <div>
-              <h3 className="text-sm font-medium text-foreground">Review &amp; Placement</h3>
+              <h3 className="text-sm font-medium text-foreground">{t("reviewPlacementTitle")}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground [text-wrap:pretty]">
-                Your university reviews first (3–7 days), followed by OSTA (5–10 days). Signed placement letters are issued in your dashboard.
+                {t("reviewPlacementDesc")}
               </p>
             </div>
           </div>
@@ -208,7 +206,7 @@ export default function Home() {
               href="/announcements"
               className="text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
-              View all →
+              {t("viewAll")} →
             </Link>
           </div>
 
@@ -227,9 +225,9 @@ export default function Home() {
             </div>
           ) : announcements.length === 0 ? (
             <div className="border-t border-border py-8 text-sm text-muted-foreground">
-              No active notices at this time. Official intake updates are posted here and on the{" "}
+              {t("noActiveNoticesPrefix")}{" "}
               <Link href="/announcements" className="text-foreground underline underline-offset-4">
-                announcements page
+                {t("announcementsPageLink")}
               </Link>
               .
             </div>
@@ -273,7 +271,7 @@ export default function Home() {
                 {t("faqSectionTitle")}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground [text-wrap:pretty]">
-                Eligibility, required documents, and expected review timelines.
+                {t("faqSidebarDesc")}
               </p>
               <Link
                 href="/faq"
@@ -283,64 +281,43 @@ export default function Home() {
               </Link>
             </div>
 
-            <div className="divide-y divide-border border-y border-border lg:col-span-8">
-              <details className="group py-5 [&_summary::-webkit-details-marker]:hidden" open>
-                <summary className="flex cursor-pointer items-center justify-between gap-4">
-                  <h3 className="text-base font-medium text-foreground">
-                    {t("faqQuestion1")}
-                  </h3>
-                  <span className="font-mono text-lg text-muted-foreground group-open:hidden">
-                    +
-                  </span>
-                  <span className="hidden font-mono text-lg text-muted-foreground group-open:inline">
-                    −
-                  </span>
-                </summary>
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground [text-wrap:pretty]">
-                  {t("faqAnswer1")}
-                </p>
-              </details>
-
-              <details className="group py-5 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer items-center justify-between gap-4">
-                  <h3 className="text-base font-medium text-foreground">
-                    {t("faqQuestion2")}
-                  </h3>
-                  <span className="font-mono text-lg text-muted-foreground group-open:hidden">
-                    +
-                  </span>
-                  <span className="hidden font-mono text-lg text-muted-foreground group-open:inline">
-                    −
-                  </span>
-                </summary>
-                <div className="mt-3 max-w-2xl space-y-2 text-sm leading-relaxed text-muted-foreground">
-                  <p className="[text-wrap:pretty]">{t("faqAnswer2")}</p>
-                  <p className="font-mono text-xs text-foreground">
-                    Accepted formats: PDF, JPG, PNG (up to 10 MB each)
-                  </p>
-                </div>
-              </details>
-
-              <details className="group py-5 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer items-center justify-between gap-4">
-                  <h3 className="text-base font-medium text-foreground">
-                    {t("faqQuestion3")}
-                  </h3>
-                  <span className="font-mono text-lg text-muted-foreground group-open:hidden">
-                    +
-                  </span>
-                  <span className="hidden font-mono text-lg text-muted-foreground group-open:inline">
-                    −
-                  </span>
-                </summary>
-                <div className="mt-3 max-w-2xl space-y-3 text-sm leading-relaxed text-muted-foreground">
-                  <p className="[text-wrap:pretty]">{t("faqAnswer3")}</p>
-                  <div className="flex flex-wrap gap-6 font-mono text-xs text-foreground">
-                    <span>University Review: 3–7 days</span>
-                    <span>OSTA Review: 5–10 days</span>
-                  </div>
-                </div>
-              </details>
+            <div className="lg:col-span-8">
+              <FaqAccordion
+                defaultOpenId="eligibility"
+                surface="card"
+                items={[
+                  {
+                    id: "eligibility",
+                    question: t("faqQuestion1"),
+                    answer: <p>{t("faqAnswer1")}</p>,
+                  },
+                  {
+                    id: "documents",
+                    question: t("faqQuestion2"),
+                    answer: (
+                      <div className="space-y-2.5">
+                        <p>{t("faqAnswer2")}</p>
+                        <p className="font-mono text-xs text-foreground">
+                          {t("acceptedFormatsLine")}
+                        </p>
+                      </div>
+                    ),
+                  },
+                  {
+                    id: "timeline",
+                    question: t("faqQuestion3"),
+                    answer: (
+                      <div className="space-y-3">
+                        <p>{t("faqAnswer3")}</p>
+                        <div className="flex flex-wrap gap-6 font-mono text-xs text-foreground">
+                          <span>{t("universityReviewTime")}</span>
+                          <span>{t("ostaReviewTime")}</span>
+                        </div>
+                      </div>
+                    ),
+                  },
+                ]}
+              />
             </div>
           </div>
         </div>
@@ -360,58 +337,50 @@ export default function Home() {
                   id="contact-heading"
                   className="text-3xl font-semibold tracking-[-0.015em] text-foreground [text-wrap:balance] sm:text-4xl"
                 >
-                  OSTA Office &amp; Inquiries
+                  {t("officeInquiriesHeading")}
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  Oromia Science &amp; Technology Authority, Nifas Silk-Lafto, Addis Ababa.
+                  {t("officeInquiriesDesc")}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 border-y border-border py-5 sm:grid-cols-2">
                 <div>
                   <div className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
-                    Office Address
+                    {t("officeAddressLabel")}
                   </div>
                   <p className="mt-1 text-sm text-foreground">
-                    Nifas Silk-Lafto, Addis Ababa
+                    {t("officeAddressShort")}
                   </p>
                 </div>
                 <div>
                   <div className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
-                    Email
+                    {t("email")}
                   </div>
                   <p className="mt-1 text-sm text-foreground">contact@osta.gov.et</p>
                 </div>
               </div>
 
-              <div className="h-64 overflow-hidden rounded-lg border border-border bg-muted">
-                <iframe
-                  aria-label="Oromia Science and Technology Authority Location"
-                  src="https://www.google.com/maps?q=Oromia+Science+and+Technology+Authority,+Nifas+Silk-Lafto,+Addis+Ababa&output=embed"
-                  className="h-full w-full border-0 grayscale contrast-[1.08]"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </div>
+              <MapEmbed className="min-h-[16rem] w-full" />
             </div>
 
             {/* Inquiry Form */}
             <div className="rounded-lg border border-border bg-background p-6 sm:p-8 lg:col-span-6">
-              <h3 className="text-lg font-medium text-foreground">Send an Inquiry</h3>
+              <h3 className="text-lg font-medium text-foreground">{t("sendInquiryTitle")}</h3>
               <form onSubmit={handleContactSubmit} className="mt-6 space-y-4">
                 <div>
                   <label
                     htmlFor="name"
                     className="mb-1.5 block text-sm font-medium text-foreground"
                   >
-                    Full Name
+                    {t("fullName")}
                   </label>
                   <input
                     required
                     type="text"
                     id="name"
                     autoComplete="name"
-                    placeholder="Abebe Kebede"
+                    placeholder={t("inquiryPlaceholderName")}
                     value={contactForm.name}
                     onChange={handleContactChange}
                     className="min-h-[48px] w-full rounded-md border border-border bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
@@ -422,14 +391,14 @@ export default function Home() {
                     htmlFor="email"
                     className="mb-1.5 block text-sm font-medium text-foreground"
                   >
-                    University or Personal Email
+                    {t("inquiryEmailLabel")}
                   </label>
                   <input
                     required
                     type="email"
                     id="email"
                     autoComplete="email"
-                    placeholder="student@university.edu.et"
+                    placeholder={t("inquiryPlaceholderEmail")}
                     value={contactForm.email}
                     onChange={handleContactChange}
                     className="min-h-[48px] w-full rounded-md border border-border bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
@@ -440,13 +409,13 @@ export default function Home() {
                     htmlFor="subject"
                     className="mb-1.5 block text-sm font-medium text-foreground"
                   >
-                    Subject
+                    {t("subject")}
                   </label>
                   <input
                     required
                     type="text"
                     id="subject"
-                    placeholder="Placement inquiry or document question"
+                    placeholder={t("inquiryPlaceholderSubject")}
                     value={contactForm.subject}
                     onChange={handleContactChange}
                     className="min-h-[48px] w-full rounded-md border border-border bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
@@ -457,25 +426,25 @@ export default function Home() {
                     htmlFor="message"
                     className="mb-1.5 block text-sm font-medium text-foreground"
                   >
-                    Message
+                    {t("message")}
                   </label>
                   <textarea
                     required
                     id="message"
                     rows={4}
-                    placeholder="Include your university name and application ID if applicable."
+                    placeholder={t("inquiryPlaceholderMessage")}
                     value={contactForm.message}
                     onChange={handleContactChange}
                     className="w-full rounded-md border border-border bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
                   />
                 </div>
-                <button
+                <InteractiveCta
                   type="submit"
+                  variant="primary"
                   disabled={isSubmitting}
-                  className="min-h-[48px] w-fit rounded-md bg-primary px-7 py-3 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {isSubmitting ? "Sending…" : "Send Message"}
-                </button>
+                  label={isSubmitting ? t("sendingText") : t("sendMessageBtn")}
+                  hoverLabel={t("submitInquiry")}
+                />
               </form>
             </div>
           </div>
