@@ -245,7 +245,10 @@ export default function StudentDashboardPage() {
                     href="/apply"
                     className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
                   >
-                    <i className="fi fi-rr-file-add text-xs" />
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M14 2v6h6M12 18v-6M9 15h6" />
+                    </svg>
                     Start Application
                   </Link>
                 </div>
@@ -340,7 +343,7 @@ export default function StudentDashboardPage() {
         </aside>
 
           {/* Main content area */}
-          <section className="space-y-8">
+          <section className="space-y-8 min-w-0">
           {section === 'overview' && <OverviewSection latest={latest || undefined} loading={loading} error={error} isApproved={isApproved} onDownload={() => handleDownloadLetterCommon(latest?._id)} apps={apps} />}
           {section === 'application' && <MyApplicationSection latest={latest || undefined} apiBase={apiBase} token={token} />}
           {section === 'letters' && <LettersSection latest={latest || undefined} apiBase={apiBase} token={token} />}
@@ -452,7 +455,7 @@ function OverviewSection({ latest, loading, error, isApproved, onDownload, apps 
         </div>
         <div className="flex flex-wrap gap-4">
           <Link href="/apply" className="inline-flex items-center gap-2 rounded bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary-hover transition-colors">
-            <i className="fi fi-rr-file-add text-sm" /> Apply Now
+            <i className="fi fi-rr-add-document text-sm" /> Apply Now
           </Link>
           {isApproved && hasApprovalLetter && (
             <button onClick={onDownload} className="inline-flex items-center gap-2 rounded bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary-hover transition-colors">
@@ -538,23 +541,71 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
+  const renderStatusIcon = (status: Application['status'], cls = 'w-4 h-4') => {
+    switch (status) {
+      case 'approved':
+      case 'completed':
+        return (
+          <svg className={cls} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+        );
+      case 'rejected':
+        return (
+          <svg className={cls} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+        );
+      case 'requested_more_docs':
+        return (
+          <svg className={cls} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="m18.375 12.739-7.693 7.693a4.5 4.5 0 0 1-6.364-6.364l10.94-10.94A3 3 0 1 1 19.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 0 0 2.112 2.13" />
+          </svg>
+        );
+      case 'pending_letter_upload':
+        return (
+          <svg className={cls} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
+          </svg>
+        );
+      case 'under_review':
+        return (
+          <svg className={cls} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+        );
+      case 'draft':
+        return (
+          <svg className={cls} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z" />
+          </svg>
+        );
+      default:
+        return (
+          <svg className={cls} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+          </svg>
+        );
+    }
+  };
+
   const statusMeta = (status: Application['status']) => {
     switch (status) {
       case 'approved':
       case 'completed':
-        return { label: status === 'completed' ? 'Completed' : 'Approved', color: 'text-[#58B884]', bg: 'bg-[#58B884]/15 border-[#58B884]/35', dot: 'bg-[#58B884]', icon: 'fi-rr-check-circle' };
+        return { label: status === 'completed' ? 'Completed' : 'Approved', color: 'text-[#58B884]', bg: 'bg-[#58B884]/15 border-[#58B884]/35' };
       case 'rejected':
-        return { label: 'Rejected', color: 'text-[#ff5630]', bg: 'bg-[#ff5630]/15 border-[#ff5630]/35', dot: 'bg-[#ff5630]', icon: 'fi-rr-cross-circle' };
+        return { label: 'Rejected', color: 'text-[#ff5630]', bg: 'bg-[#ff5630]/15 border-[#ff5630]/35' };
       case 'requested_more_docs':
-        return { label: 'More Docs Requested', color: 'text-primary', bg: 'bg-primary/15 border-primary/35', dot: 'bg-primary', icon: 'fi-rr-paperclip' };
+        return { label: 'More Docs Requested', color: 'text-primary', bg: 'bg-primary/15 border-primary/35' };
       case 'pending_letter_upload':
-        return { label: 'Pending Letter Upload', color: 'text-peach', bg: 'bg-peach/15 border-peach/35', dot: 'bg-peach', icon: 'fi-rr-file-upload' };
+        return { label: 'Pending Letter Upload', color: 'text-peach', bg: 'bg-peach/15 border-peach/35' };
       case 'under_review':
-        return { label: 'Under Review', color: 'text-peach', bg: 'bg-peach/15 border-peach/35', dot: 'bg-peach', icon: 'fi-rr-hourglass-end' };
+        return { label: 'Under Review', color: 'text-peach', bg: 'bg-peach/15 border-peach/35' };
       case 'draft':
-        return { label: 'Draft', color: 'text-muted-foreground', bg: 'bg-muted border-border', dot: 'bg-muted-foreground', icon: 'fi-rr-edit' };
+        return { label: 'Draft', color: 'text-muted-foreground', bg: 'bg-muted border-border' };
       default:
-        return { label: 'Submitted', color: 'text-peach', bg: 'bg-peach/15 border-peach/35', dot: 'bg-peach', icon: 'fi-rr-paper-plane' };
+        return { label: 'Submitted', color: 'text-peach', bg: 'bg-peach/15 border-peach/35' };
     }
   };
 
@@ -565,42 +616,60 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
       label: 'Submitted',
       done: latest.status !== 'draft',
       active: latest.status === 'submitted',
-      icon: 'fi-rr-paper-plane',
+      icon: (
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+        </svg>
+      ),
     },
     {
       label: 'Under Review',
       done: ['approved', 'rejected', 'completed', 'pending_letter_upload'].includes(latest.status),
       active: latest.status === 'under_review' || latest.status === 'requested_more_docs',
-      icon: 'fi-rr-search-alt',
+      icon: (
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+        </svg>
+      ),
     },
     {
       label: latest.status === 'rejected' ? 'Rejected' : 'Approved',
       done: ['approved', 'completed'].includes(latest.status),
       active: ['approved', 'completed', 'rejected', 'pending_letter_upload'].includes(latest.status),
-      icon: latest.status === 'rejected' ? 'fi-rr-cross-circle' : 'fi-rr-badge-check',
+      icon: latest.status === 'rejected' ? (
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+        </svg>
+      ) : (
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+        </svg>
+      ),
       rejected: latest.status === 'rejected',
     },
   ] : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0">
       {/* Header Card */}
-      <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+      <div className="rounded-lg border border-border bg-card p-4 sm:p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center flex-shrink-0">
-              <i className="fi fi-rr-document text-lg text-primary" />
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center flex-shrink-0 text-primary">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+              </svg>
             </div>
-            <div>
-              <h2 className="text-xl font-semibold text-foreground">My Application</h2>
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-xl font-semibold text-foreground">My Application</h2>
               <p className="text-sm text-muted-foreground mt-0.5">
                 {latest ? 'Track your submission details, review progress, and documents' : 'Submit your internship application to get started'}
               </p>
             </div>
           </div>
-          {meta && (
-            <span className={`inline-flex items-center gap-2 self-start sm:self-center rounded-full border px-3.5 py-1.5 text-xs font-semibold ${meta.bg} ${meta.color}`}>
-              <span className={`w-2 h-2 rounded-full ${meta.dot}`} aria-hidden="true" />
+          {latest && meta && (
+            <span className={`inline-flex items-center gap-1.5 self-start sm:self-center rounded-full border px-3 py-1.5 text-xs font-semibold flex-shrink-0 ${meta.bg} ${meta.color}`}>
+              {renderStatusIcon(latest.status, 'w-3.5 h-3.5')}
               {meta.label}
             </span>
           )}
@@ -609,9 +678,11 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
 
       {/* Empty State */}
       {!latest && (
-        <div className="rounded-lg border border-border bg-card p-10 text-center shadow-sm">
-          <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-muted border border-border flex items-center justify-center">
-            <i className="fi fi-rr-file-add text-2xl text-primary" />
+        <div className="rounded-lg border border-border bg-card p-6 sm:p-10 text-center shadow-sm">
+          <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-muted border border-border flex items-center justify-center text-primary">
+            <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+            </svg>
           </div>
           <h3 className="text-lg font-semibold text-foreground mb-1">No application submitted yet</h3>
           <p className="text-sm text-muted-foreground max-w-md mx-auto mb-6">
@@ -619,9 +690,11 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
           </p>
           <Link
             href="/apply"
-            className="inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors"
+            className="inline-flex items-center justify-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors w-full sm:w-auto"
           >
-            <i className="fi fi-rr-rocket-lunch text-sm" />
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15.59 14.37a6 6 0 0 1-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 0 0 6.16-12.12A14.98 14.98 0 0 0 9.631 8.41m5.96 5.96a14.926 14.926 0 0 1-5.841 2.58m-.119-8.54a6 6 0 0 0-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 0 0-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 0 1-2.448-2.448 14.9 14.9 0 0 1 .06-.312m-2.24 2.39a4.493 4.493 0 0 0-1.757 4.306 4.493 4.493 0 0 0 4.306-1.758M16.5 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" />
+            </svg>
             Start Application
           </Link>
         </div>
@@ -630,12 +703,14 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
       {latest && (
         <>
           {/* Progress Stepper */}
-          <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-            <div className="flex items-center gap-2 mb-5">
-              <i className="fi fi-rr-route text-primary text-base" />
+          <div className="rounded-lg border border-border bg-card p-4 sm:p-6 shadow-sm">
+            <div className="flex items-center gap-2 mb-4 sm:mb-5">
+              <svg className="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+              </svg>
               <h3 className="text-sm font-semibold text-foreground uppercase tracking-wide">Application Progress</h3>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
               {steps.map((step, idx) => {
                 const isRejected = 'rejected' in step && step.rejected;
                 const stateClasses = isRejected
@@ -655,7 +730,7 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
                 return (
                   <div key={step.label} className={`flex items-center gap-3 rounded-lg border px-4 py-3 ${stateClasses}`}>
                     <div className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${iconBg}`}>
-                      <i className={`fi ${step.icon} text-sm`} />
+                      {step.icon}
                     </div>
                     <div className="min-w-0">
                       <div className="text-[11px] uppercase tracking-wider opacity-75">Step {idx + 1}</div>
@@ -668,45 +743,61 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
           </div>
 
           {/* Summary Card */}
-          <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-            <div className="flex items-center justify-between gap-3 mb-5">
+          <div className="rounded-lg border border-border bg-card p-4 sm:p-6 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
               <div className="flex items-center gap-2">
-                <i className="fi fi-rr-info text-primary text-base" />
+                <svg className="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                </svg>
                 <h3 className="text-sm font-semibold text-foreground uppercase tracking-wide">Application Summary</h3>
               </div>
               {latest.status === 'requested_more_docs' && (
                 <Link
                   href={`/applications/${latest._id}/upload-docs`}
-                  className="inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-3.5 py-1.5 text-xs font-medium hover:bg-primary-hover transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-primary text-primary-foreground px-3.5 py-1.5 text-xs font-medium hover:bg-primary-hover transition-colors"
                 >
-                  <i className="fi fi-rr-paperclip text-xs" />
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="m18.375 12.739-7.693 7.693a4.5 4.5 0 0 1-6.364-6.364l10.94-10.94A3 3 0 1 1 19.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 0 0 2.112 2.13" />
+                  </svg>
                   Upload More Docs
                 </Link>
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="rounded-lg border border-border bg-background p-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              <div className="rounded-lg border border-border bg-background p-4 min-w-0">
                 <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1.5">
-                  <i className="fi fi-rr-hastag text-xs" />
+                  <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5.25 8.25h15m-16.5 7.5h15m-1.8-13.5-3.9 19.5m-2.1-19.5-3.9 19.5" />
+                  </svg>
                   Application ID
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2 min-w-0">
                   <span className="text-sm font-mono text-foreground truncate">{latest._id}</span>
                   <button
                     onClick={copyId}
                     className="inline-flex items-center gap-1 rounded border border-border bg-card px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors flex-shrink-0"
                     title="Copy Application ID"
                   >
-                    <i className={`fi ${copiedId ? 'fi-rr-check text-[#58B884]' : 'fi-rr-copy'} text-[11px]`} />
+                    {copiedId ? (
+                      <svg className="w-3.5 h-3.5 text-[#58B884]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                      </svg>
+                    ) : (
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
+                      </svg>
+                    )}
                     {copiedId ? 'Copied' : 'Copy'}
                   </button>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-border bg-background p-4">
+              <div className="rounded-lg border border-border bg-background p-4 min-w-0">
                 <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1.5">
-                  <i className="fi fi-rr-flag text-xs" />
+                  <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 3v1.5M3 21v-6m0 0 2.77-.693a9 9 0 0 1 6.208.682l.108.054a9 9 0 0 0 6.086.71l3.114-.732a48.524 48.524 0 0 1-.005-10.499l-3.11.732a9 9 0 0 1-6.085-.711l-.108-.054a9 9 0 0 0-6.208-.682L3 4.5M3 15V4.5" />
+                  </svg>
                   Current Status
                 </div>
                 <div className={`text-sm font-semibold capitalize ${meta?.color || 'text-foreground'}`}>
@@ -714,9 +805,11 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
                 </div>
               </div>
 
-              <div className="rounded-lg border border-border bg-background p-4">
+              <div className="rounded-lg border border-border bg-background p-4 min-w-0">
                 <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1.5">
-                  <i className="fi fi-rr-calendar-check text-xs" />
+                  <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                  </svg>
                   Submitted Date
                 </div>
                 <div className="text-sm font-medium text-foreground">
@@ -724,9 +817,11 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
                 </div>
               </div>
 
-              <div className="rounded-lg border border-border bg-background p-4">
+              <div className="rounded-lg border border-border bg-background p-4 min-w-0">
                 <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1.5">
-                  <i className="fi fi-rr-clock text-xs" />
+                  <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                  </svg>
                   Reviewed Date
                 </div>
                 <div className="text-sm font-medium text-foreground">
@@ -738,18 +833,22 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
 
           {/* Reviewer Messages */}
           {latest.comments && latest.comments.length > 0 && (
-            <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+            <div className="rounded-lg border border-border bg-card p-4 sm:p-6 shadow-sm">
               <div className="flex items-center gap-2 mb-4">
-                <i className="fi fi-rr-comment-alt text-primary text-base" />
+                <svg className="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
+                </svg>
                 <h3 className="text-sm font-semibold text-foreground uppercase tracking-wide">Reviewer Messages</h3>
                 <span className="ml-auto text-xs text-muted-foreground">{latest.comments.length}</span>
               </div>
               <div className="space-y-3">
                 {latest.comments.map((comment: any, index: number) => (
                   <div key={index} className="rounded-lg border border-border bg-background p-4">
-                    <p className="text-sm text-foreground leading-relaxed">"{comment.text}"</p>
+                    <p className="text-sm text-foreground leading-relaxed break-words">"{comment.text}"</p>
                     <div className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
-                      <i className="fi fi-rr-time-past text-[11px]" />
+                      <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                      </svg>
                       {new Date(comment.at).toLocaleDateString()} at {new Date(comment.at).toLocaleTimeString()}
                     </div>
                   </div>
@@ -759,10 +858,12 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
           )}
 
           {/* Uploaded Documents */}
-          <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+          <div className="rounded-lg border border-border bg-card p-4 sm:p-6 shadow-sm">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div className="flex items-center gap-2">
-                <i className="fi fi-rr-folder-open text-primary text-base" />
+                <svg className="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
+                </svg>
                 <h3 className="text-sm font-semibold text-foreground uppercase tracking-wide">Uploaded Documents</h3>
                 {docs && (
                   <span className="rounded-full bg-muted border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
@@ -774,7 +875,9 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
 
             {docsError && (
               <div className="mb-4 rounded-lg border border-[#ff5630]/35 bg-[#ff5630]/10 px-4 py-3 text-sm text-[#ff5630] flex items-center gap-2">
-                <i className="fi fi-rr-exclamation text-sm flex-shrink-0" />
+                <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+                </svg>
                 <span>{docsError}</span>
               </div>
             )}
@@ -788,7 +891,9 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
 
             {!loading && !docsError && (!docs || docs.length === 0) && (
               <div className="rounded-lg border border-dashed border-border bg-background px-6 py-8 text-center">
-                <i className="fi fi-rr-file text-2xl text-muted-foreground mb-2 block" />
+                <svg className="w-8 h-8 text-muted-foreground mx-auto mb-2" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                </svg>
                 <div className="text-sm font-medium text-foreground">No documents uploaded yet</div>
                 <p className="text-xs text-muted-foreground mt-1">Documents attached to your application will appear here.</p>
               </div>
@@ -797,21 +902,22 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
             {!loading && docs && docs.length > 0 && (
               <ul className="space-y-2.5">
                 {docs.map((d) => {
-                  const isPdf = d.mimeType?.includes('pdf') || d.filename?.toLowerCase().endsWith('.pdf');
                   const sizeLabel = formatSize(d.size);
                   return (
                     <li
                       key={d._id}
-                      className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background hover:border-primary/40 px-4 py-3 transition-colors"
+                      className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-border bg-background hover:border-primary/40 px-4 py-3 transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center flex-shrink-0">
-                          <i className={`fi ${isPdf ? 'fi-rr-file-pdf' : 'fi-rr-file'} text-primary text-sm`} />
+                        <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center flex-shrink-0 text-primary">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                          </svg>
                         </div>
                         <div className="min-w-0">
                           <div className="font-medium text-sm text-foreground truncate">{d.filename}</div>
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mt-0.5">
-                            {d.mimeType && <span>{d.mimeType}</span>}
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground mt-0.5">
+                            {d.mimeType && <span className="truncate max-w-[200px]">{d.mimeType}</span>}
                             {sizeLabel && <span>• {sizeLabel}</span>}
                             {d.uploadedAt && <span>• {new Date(d.uploadedAt).toLocaleDateString()}</span>}
                           </div>
@@ -820,9 +926,15 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
                       <button
                         onClick={() => downloadDoc(d._id, d.filename)}
                         disabled={downloadingId === d._id}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground transition-colors flex-shrink-0 disabled:opacity-60"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 sm:py-1.5 text-xs font-medium text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground transition-colors flex-shrink-0 w-full sm:w-auto disabled:opacity-60"
                       >
-                        <i className={`fi ${downloadingId === d._id ? 'fi-rr-spinner animate-spin' : 'fi-rr-download'} text-xs`} />
+                        {downloadingId === d._id ? (
+                          <div className="animate-spin h-3.5 w-3.5 rounded-full border-2 border-current border-t-transparent" />
+                        ) : (
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                          </svg>
+                        )}
                         {downloadingId === d._id ? 'Downloading…' : 'Download'}
                       </button>
                     </li>
@@ -1485,15 +1597,9 @@ function SettingsSection({ user }: { user: User | null }) {
               )}
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5 truncate">{email}</p>
-            <div className="mt-2.5">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-[#58B884]/15 text-[#58B884] border border-[#58B884]/30">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#58B884]" aria-hidden="true" />
-                Active Student Account
-              </span>
-            </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:ml-auto">
+          <div className="flex flex-wrap items-center gap-2 sm:ml-auto w-full sm:w-auto">
             {isEditing ? (
               <>
                 <button
