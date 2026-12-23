@@ -47,12 +47,35 @@ router.get('/stats', async (req, res) => {
 
 // Create application (draft)
 router.post('/', auth, async (req, res) => {
-  const { universityId, department, title, startDateRequested, endDateRequested } = req.body;
-  if (!universityId) return res.status(400).json({ error: 'universityId required' });
-  const app = new Application({ studentId: req.user._id, universityId, department, title, startDateRequested, endDateRequested });
-  await app.save();
-  // No notifications for draft creation - only notify when actually submitted
-  res.json({ ok: true, application: app });
+  try {
+    const { universityId, department, title, startDateRequested, endDateRequested, selectedField } = req.body;
+    const resolvedUniversityId = universityId || req.user.universityId;
+    if (!resolvedUniversityId) return res.status(400).json({ error: 'universityId required' });
+
+    let validFieldId;
+    if (selectedField) {
+      const Field = require('../models/field');
+      const fieldDoc = await Field.findOne({ _id: selectedField, active: true }).select('_id');
+      if (!fieldDoc) return res.status(400).json({ error: 'Selected internship field is invalid or inactive' });
+      validFieldId = fieldDoc._id;
+    }
+
+    const app = new Application({
+      studentId: req.user._id,
+      universityId: resolvedUniversityId,
+      selectedField: validFieldId,
+      department: department || req.user.department || undefined,
+      title: title || 'Internship Application',
+      startDateRequested,
+      endDateRequested
+    });
+    await app.save();
+    // No notifications for draft creation - only notify when actually submitted
+    res.json({ ok: true, application: app });
+  } catch (e) {
+    console.error('Create application error:', e);
+    res.status(500).json({ error: 'failed_to_create_application' });
+  }
 });
 
 // Submit application

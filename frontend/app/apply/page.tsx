@@ -1,331 +1,207 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useLanguage } from "../../lib/language-context";
 import { useToken } from "@/lib/hooks";
-import { User } from "@/types";
+import { Field as InternshipField, User } from "@/types";
 
 type University = { _id: string; name: string };
-
 type Step = 1 | 2 | 3 | 4; // 4 = confirmation
-
-const UNIVERSITY_OPTIONS = [
-  "Adama University",
-  "Addis Ababa University",
-  "Addis Ababa Science and Technology University",
-  "Adigrat University",
-  "Aksum University",
-  "Ambo University College",
-  "Arba Minch University",
-  "Asosa University",
-  "Bahir Dar University",
-  "Bule Hora University",
-  "Debre Birhan University",
-  "Debre Markos University",
-  "Debre Tabor University",
-  "Dilla University",
-  "Dire Dawa University",
-  "Gonder University",
-  "Haramaya University",
-  "Hawassa (Debub) University",
-  "Jijiga University",
-  "Jimma University",
-  "Mada Walabu University",
-  "Metu University",
-  "Mizan Tepi University",
-  "Semera University",
-  "Wachamo University",
-  "Welkite University",
-  "Wolaita Sodo University",
-  "Woldiya University",
-  "Wollega University",
-  "Wollo University",
-  "other"
-] as const;
-
-function resolveUniversitySelection(universityName?: string): { selected: string; other: string } {
-  const trimmed = (universityName || "").trim();
-  if (!trimmed) return { selected: "", other: "" };
-  const matched = UNIVERSITY_OPTIONS.find(
-    (opt) => opt !== "other" && opt.toLowerCase() === trimmed.toLowerCase()
-  );
-  if (matched) return { selected: matched, other: "" };
-  return { selected: "other", other: trimmed };
-}
 
 export default function ApplyPage() {
   const [step, setStep] = useState<Step>(1);
   const [loading, setLoading] = useState(false);
+  const [fieldsLoading, setFieldsLoading] = useState(true);
+  const [fieldsError, setFieldsError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   const apiBase = useMemo(() => process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000", []);
   const { token, isLoaded: tokenLoaded } = useToken();
 
-  // Step 1: personal info (some are for UI only; backend stores only a subset)
-  const [fullName, setFullName] = useState("");
-  const [studentId, setStudentId] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+  // Logged-in student profile (already registered)
+  const [profile, setProfile] = useState<Partial<User>>({});
   const [universities, setUniversities] = useState<University[]>([]);
-  const [universityId, setUniversityId] = useState("");
-  const [selectedUniversity, setSelectedUniversity] = useState<string>("");
-  const [universityOther, setUniversityOther] = useState<string>("");
-  const [department, setDepartment] = useState("");
-  const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
-  const dirtyFieldsRef = useRef<Set<string>>(new Set());
+
+  // Optional fallback inputs ONLY if missing from profile
+  const [departmentInput, setDepartmentInput] = useState("");
+  const [universityInput, setUniversityInput] = useState("");
+
+  // Step 1: Choose internship field
+  const [fields, setFields] = useState<InternshipField[]>([]);
+  const [selectedFieldId, setSelectedFieldId] = useState<string>("");
 
   // Application record
   const [applicationId, setApplicationId] = useState<string | null>(null);
 
-  // Step 2: documents
+  // Step 2: Documents
   const [docStudentId, setDocStudentId] = useState<File | null>(null);
-    const [docUniversityLetter, setDocUniversityLetter] = useState<File | null>(null);
+  const [docUniversityLetter, setDocUniversityLetter] = useState<File | null>(null);
   const [docCV, setDocCV] = useState<File | null>(null);
-  
+
+  // Step 3: Confirmation
   const [confirm, setConfirm] = useState(false);
 
-  const applyUserPrefill = useCallback((u: Partial<User>, uniList?: University[]) => {
-    if (u.name && !dirtyFieldsRef.current.has("fullName")) {
-      setFullName(u.name);
-    }
-    if (u.email && !dirtyFieldsRef.current.has("email")) {
-      setEmail(u.email);
-    }
-    if (u.phone && !dirtyFieldsRef.current.has("phone")) {
-      setPhone(u.phone);
-    }
-    if (u.studentId && !dirtyFieldsRef.current.has("studentId")) {
-      setStudentId(u.studentId);
-    }
-    if (!dirtyFieldsRef.current.has("university")) {
-      if (u.universityId) {
-        setUniversityId(u.universityId);
-      }
-      const resolvedName =
-        (u.universityName || "").trim() ||
-        (u.universityId && uniList
-          ? uniList.find((uni) => uni._id === u.universityId)?.name || ""
-          : "");
-      if (resolvedName) {
-        const { selected, other } = resolveUniversitySelection(resolvedName);
-        setSelectedUniversity(selected);
-        setUniversityOther(other);
-      }
-    }
+  const hydrateFromUser = useCallback((u: Partial<User>) => {
+    setProfile(u);
+    if (u.department) setDepartmentInput(u.department);
+    if (u.universityId) setUniversityInput(u.universityId);
   }, []);
 
   useEffect(() => {
-    // Pre-fill from localStorage user immediately if present
     try {
-      const uStr = localStorage.getItem('user');
+      const uStr = localStorage.getItem("user");
       if (uStr) {
-        const u = JSON.parse(uStr);
-        if (u) applyUserPrefill(u);
+        const parsed = JSON.parse(uStr);
+        if (parsed) hydrateFromUser(parsed);
       }
     } catch {}
-  }, [applyUserPrefill]);
+  }, [hydrateFromUser]);
 
+  // Refresh profile from backend JWT session
   useEffect(() => {
     if (!tokenLoaded || !token) return;
     let cancelled = false;
-
-    const refreshUser = async () => {
-      try {
-        const res = await fetch(`${apiBase}/auth/me`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) return;
-        const json = await res.json();
-        if (!cancelled && json?.user) {
-          const freshUser: User = {
-            ...json.user,
-            _id: json.user._id || json.user.id || '',
-          };
-          try {
-            localStorage.setItem('user', JSON.stringify(freshUser));
-          } catch {}
-          applyUserPrefill(freshUser, universities);
-        }
-      } catch {}
-    };
-
-    refreshUser();
+    fetch(`${apiBase}/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (cancelled || !json?.user) return;
+        const freshUser: User = { ...json.user, _id: json.user._id || json.user.id || "" };
+        try {
+          localStorage.setItem("user", JSON.stringify(freshUser));
+        } catch {}
+        hydrateFromUser(freshUser);
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [apiBase, token, tokenLoaded, applyUserPrefill, universities]);
+  }, [apiBase, token, tokenLoaded, hydrateFromUser]);
 
+  // Load universities list (used to display name / resolve fallback)
   useEffect(() => {
-    // Fallback if cached user only had universityId without universityName
-    if (
-      universities.length > 0 &&
-      universityId &&
-      !selectedUniversity &&
-      !dirtyFieldsRef.current.has("university")
-    ) {
-      const matchedUni = universities.find((u) => u._id === universityId);
-      if (matchedUni?.name) {
-        const { selected, other } = resolveUniversitySelection(matchedUni.name);
-        setSelectedUniversity(selected);
-        setUniversityOther(other);
-      }
-    }
-  }, [universities, universityId, selectedUniversity]);
-
-  useEffect(() => {
-    // Load universities (dev-only endpoint is available when NODE_ENV !== 'production')
-    const loadUnis = async () => {
-      try {
-        const res = await fetch(`${apiBase}/universities/public`);
-        if (!res.ok) return;
-        const json = await res.json();
-        setUniversities(json.universities || []);
-      } catch {}
-    };
-    loadUnis();
+    fetch(`${apiBase}/universities/public`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json?.universities) setUniversities(json.universities);
+      })
+      .catch(() => {});
   }, [apiBase]);
 
-  const validateAndProceed = () => {
-    const errors: Record<string, string> = {};
-    if (!fullName.trim()) errors.fullName = 'Full name is required.';
-    if (!studentId.trim()) errors.studentId = 'Student ID is required.';
-    else if (!/^[a-zA-Z0-9/-]{3,20}$/.test(studentId)) errors.studentId = 'Student ID must be 3-20 alphanumeric characters, hyphens, or forward slashes.';
-    if (!email) errors.email = 'Email is required.';
-    else if (!/\S+@\S+\.\S+/.test(email)) errors.email = 'Email address is invalid.';
-    if (!phone.trim()) errors.phone = 'Phone number is required.';
-    else if (!/^(\+251|0)[79]\d{8}$/.test(phone)) errors.phone = 'Please enter a valid Ethiopian phone number';
-    const selName = selectedUniversity === 'other' ? universityOther.trim() : selectedUniversity;
-    if (!selName) errors.university = 'Please select or enter your university.';
-    if (!department.trim()) errors.department = 'Department is required.';
+  // Load active internship fields so student can choose first
+  useEffect(() => {
+    if (!tokenLoaded) return;
+    if (!token) {
+      setFieldsLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setFieldsLoading(true);
+    setFieldsError(null);
+    fetch(`${apiBase}/fields`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Failed to load internship fields");
+        return json;
+      })
+      .then((json) => {
+        if (!cancelled) setFields(json.fields || []);
+      })
+      .catch((e: any) => {
+        if (!cancelled) setFieldsError(e.message || "Could not load internship fields.");
+      })
+      .finally(() => {
+        if (!cancelled) setFieldsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [apiBase, token, tokenLoaded]);
 
-    setFormErrors(errors);
-    if (Object.keys(errors).length === 0) {
-      handleCreateDraft();
+  const selectedField = useMemo(
+    () => fields.find((f) => f._id === selectedFieldId) || null,
+    [fields, selectedFieldId]
+  );
+
+  const resolvedUniversityId = profile.universityId || universityInput;
+  const resolvedUniversityName = useMemo(() => {
+    if (profile.universityName) return profile.universityName;
+    if (resolvedUniversityId) {
+      return universities.find((u) => u._id === resolvedUniversityId)?.name || "";
+    }
+    return "";
+  }, [profile.universityName, resolvedUniversityId, universities]);
+
+  const resolvedDepartment = (profile.department || departmentInput).trim();
+
+  const handleProceedToDocs = async () => {
+    if (!token) {
+      setError("Please sign in to submit an internship application.");
+      return;
+    }
+    if (!selectedFieldId) {
+      setError("Please choose the internship field you want to enroll in before continuing.");
+      return;
+    }
+    if (!resolvedUniversityId) {
+      setError("Please select your university or update it in your profile.");
+      return;
+    }
+
+    // Reuse already-created draft if user went back from Step 2
+    if (applicationId) {
+      setError(null);
+      setStep(2);
+      return;
+    }
+
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await fetch(`${apiBase}/applications`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          selectedField: selectedFieldId,
+          universityId: resolvedUniversityId,
+          department: resolvedDepartment || undefined,
+          title: "Internship Application",
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Failed to create application");
+      setApplicationId(json.application?._id || null);
+      setStep(2);
+    } catch (e: any) {
+      setError(e.message || "Failed to create application");
+    } finally {
+      setLoading(false);
     }
   };
 
   const validateDocuments = () => {
     if (!docStudentId) {
-      setError("Student ID Card is required. Please upload your Student ID Card.");
+      setError("Student ID Card is required.");
       return;
     }
     if (!docUniversityLetter) {
-      setError("University Letter is required. Please upload your University Letter.");
+      setError("University Letter is required.");
       return;
     }
     setError(null);
     setStep(3);
   };
 
-  const handleCreateDraft = async () => {
-    if (!token) return setError("Not authenticated. Please login.");
-    const selName = selectedUniversity === 'other' ? universityOther.trim() : selectedUniversity;
-    
-    // Try to find existing university, or create new one if not found
-    let universityToUse = universities.find(u => u.name.toLowerCase() === selName.toLowerCase());
-    
-    if (!universityToUse) {
-      // Create new university like in registration
-      try {
-        const createRes = await fetch(`${apiBase}/internal/universities`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ name: selName })
-        });
-        
-        if (createRes.ok) {
-          const createJson = await createRes.json();
-          universityToUse = createJson.university;
-        } else {
-          // Get user's registered university name for better error message
-          const userStr = localStorage.getItem('user');
-          let registeredUniversityName = '';
-          if (userStr) {
-            try {
-              const user = JSON.parse(userStr);
-              const userUniversity = universities.find(u => u._id === user.universityId);
-              registeredUniversityName = userUniversity ? userUniversity.name : '';
-            } catch {}
-          }
-          
-          const errorMessage = registeredUniversityName 
-            ? `University does not match your registration form. You are registered with ${registeredUniversityName}. Please select the same university you registered with.`
-            : "University does not match your registration form. Please select the same university you registered with.";
-          
-          return setError(errorMessage);
-        }
-      } catch {
-        // Get user's registered university name for better error message
-        const userStr = localStorage.getItem('user');
-        let registeredUniversityName = '';
-        if (userStr) {
-          try {
-            const user = JSON.parse(userStr);
-            const userUniversity = universities.find(u => u._id === user.universityId);
-            registeredUniversityName = userUniversity ? userUniversity.name : '';
-          } catch {}
-        }
-        
-        const errorMessage = registeredUniversityName 
-          ? `University does not match your registration form. You are registered with ${registeredUniversityName}. Please select the same university you registered with.`
-          : "University does not match your registration form. Please select the same university you registered with.";
-        
-        return setError(errorMessage);
-      }
-    }
-
-    if (!universityToUse) {
-      // Get user's registered university name for better error message
-      const userStr = localStorage.getItem('user');
-      let registeredUniversityName = '';
-      if (userStr) {
-        try {
-          const user = JSON.parse(userStr);
-          const userUniversity = universities.find(u => u._id === user.universityId);
-          registeredUniversityName = userUniversity ? userUniversity.name : '';
-        } catch {}
-      }
-      
-      const errorMessage = registeredUniversityName 
-        ? `University does not match your registration form. You are registered with ${registeredUniversityName}. Please select the same university you registered with.`
-        : "University does not match your registration form. Please select the same university you registered with.";
-      
-      return setError(errorMessage);
-    }
-
-    setError(null);
-    setLoading(true);
-    try {
-      const body = {
-        universityId: universityToUse._id,
-        department,
-        title: "Internship Application",
-      };
-      const res = await fetch(`${apiBase}/applications`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(body),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to create application');
-      setApplicationId(json.application?._id);
-      setStep(2);
-    } catch (e: any) {
-      setError(e.message || 'Failed to create application');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   async function uploadOne(file: File, label: string) {
-    if (!applicationId) throw new Error('Missing application id');
+    if (!applicationId) throw new Error("Missing application id");
     const fd = new FormData();
-    fd.append('file', file);
+    fd.append("file", file);
     const res = await fetch(`${apiBase}/applications/${applicationId}/documents`, {
-      method: 'POST',
+      method: "POST",
       headers: { Authorization: `Bearer ${token}` },
       body: fd,
     });
@@ -336,49 +212,32 @@ export default function ApplyPage() {
   }
 
   const downloadSummary = () => {
-    const selName = selectedUniversity === 'other' ? universityOther.trim() : selectedUniversity;
-    const summaryData = {
-      applicationId: applicationId,
-      personalInfo: {
-        fullName,
-        studentId,
-        email,
-        phone,
-        university: selName,
-        department
-      },
-      documents: [
-        docStudentId && { name: docStudentId.name, type: 'Student ID' },
-        docUniversityLetter && { name: docUniversityLetter.name, type: 'University Letter' },
-        docCV && { name: docCV.name, type: 'CV' }
-      ].filter(Boolean),
-      submissionDate: new Date().toLocaleDateString(),
-      status: 'Submitted'
-    };
+    const docsList = [
+      docStudentId && `- ${docStudentId.name} (Student ID Card)`,
+      docUniversityLetter && `- ${docUniversityLetter.name} (University Letter)`,
+      docCV && `- ${docCV.name} (CV)`,
+    ].filter(Boolean);
 
     const summaryText = `
 INTERNSHIP APPLICATION SUMMARY
 ==============================
 
-Application ID: ${summaryData.applicationId || 'Pending'}
-Submission Date: ${summaryData.submissionDate}
-Status: ${summaryData.status}
+Application ID: ${applicationId || "Pending"}
+Submission Date: ${new Date().toLocaleDateString()}
+Status: Submitted
+Chosen Field: ${selectedField?.name || "—"}
 
-PERSONAL INFORMATION
---------------------
-Full Name: ${summaryData.personalInfo.fullName}
-Student ID: ${summaryData.personalInfo.studentId}
-Email: ${summaryData.personalInfo.email}
-Phone: ${summaryData.personalInfo.phone}
-University: ${summaryData.personalInfo.university}
-Department: ${summaryData.personalInfo.department}
+STUDENT PROFILE
+---------------
+Full Name: ${profile.name || "—"}
+Email: ${profile.email || "—"}
+Phone: ${profile.phone || "—"}
+University: ${resolvedUniversityName || "—"}
+Major / Department: ${resolvedDepartment || "—"}
 
 UPLOADED DOCUMENTS
 ------------------
-${summaryData.documents.length > 0 
-  ? summaryData.documents.map(doc => `- ${doc?.name} (${doc?.type})`).join('\n')
-  : 'No documents uploaded'
-}
+${docsList.length > 0 ? docsList.join("\n") : "No documents uploaded"}
 
 NEXT STEPS
 ----------
@@ -387,17 +246,14 @@ NEXT STEPS
 3. You will receive a notification upon approval
 4. Check your dashboard regularly for updates
 
-For questions, contact: oromiasciencetechnology@gmail.com
-Phone: +251-91836-5217
-
 Generated on: ${new Date().toLocaleString()}
     `.trim();
 
-    const blob = new Blob([summaryText], { type: 'text/plain' });
+    const blob = new Blob([summaryText], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
-    link.download = `internship-application-summary-${summaryData.applicationId || 'draft'}.txt`;
+    link.download = `internship-application-summary-${applicationId || "draft"}.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -411,233 +267,457 @@ Generated on: ${new Date().toLocaleString()}
     setError(null);
     setLoading(true);
     try {
-      // Upload documents selected (only those provided)
       const uploads: Promise<any>[] = [];
-      if (docStudentId) uploads.push(uploadOne(docStudentId, 'Student ID'));
-            if (docUniversityLetter) uploads.push(uploadOne(docUniversityLetter, 'University Letter'));
-      if (docCV) uploads.push(uploadOne(docCV, 'CV'));
-            await Promise.all(uploads);
+      if (docStudentId) uploads.push(uploadOne(docStudentId, "Student ID"));
+      if (docUniversityLetter) uploads.push(uploadOne(docUniversityLetter, "University Letter"));
+      if (docCV) uploads.push(uploadOne(docCV, "CV"));
+      await Promise.all(uploads);
 
-      // Submit the application
       const res = await fetch(`${apiBase}/applications/${applicationId}/submit`, {
-        method: 'POST',
+        method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
         const txt = await res.text();
-        throw new Error(txt || 'Failed to submit');
+        throw new Error(txt || "Failed to submit");
       }
-      setSuccess('Your application has been submitted successfully.');
+      setSuccess("Your application has been submitted successfully.");
       setStep(4);
     } catch (e: any) {
-      setError(e.message || 'Submission failed');
+      setError(e.message || "Submission failed");
     } finally {
       setLoading(false);
     }
   };
 
+  if (tokenLoaded && !token) {
+    return (
+      <main className="min-h-screen bg-background text-foreground px-4 py-12">
+        <div className="max-w-lg mx-auto rounded-2xl border border-border bg-card p-6 sm:p-8 text-center">
+          <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+            </svg>
+          </div>
+          <h1 className="text-xl font-bold text-foreground mb-2">Sign in to Apply</h1>
+          <p className="text-sm text-muted-foreground mb-6">
+            Use your student account so we can load your profile details automatically.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link href="/login" className="rounded-lg bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors">
+              Sign In
+            </Link>
+            <Link href="/register" className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
+              Create Account
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8">
       <div className="max-w-4xl mx-auto">
         {/* Top bar */}
-        <div className="bg-card rounded-2xl px-6 py-4 mb-8 flex items-center justify-between border border-border">
-          <h1 className="text-xl font-bold text-foreground">Apply for Internship</h1>
-          <div className="flex items-center gap-4">
-            <button className="relative rounded-lg border border-border h-9 w-9 flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors" aria-label="Notifications" onClick={() => {}}>
-              <i className="fi fi-rr-bell text-base" />
-              <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-primary"></span>
-            </button>
-            <button onClick={() => { localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href='/'; }} className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted transition-colors">Logout</button>
+        <div className="bg-card rounded-2xl px-4 sm:px-6 py-4 mb-6 flex items-center justify-between gap-3 border border-border">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-xl font-bold text-foreground truncate">Apply for Internship</h1>
+            <p className="text-xs text-muted-foreground mt-0.5 truncate">
+              Choose your field, upload required documents, and submit for approval
+            </p>
           </div>
+          <Link
+            href="/dashboard"
+            className="rounded-lg border border-border px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground hover:bg-muted transition-colors flex-shrink-0"
+          >
+            Dashboard
+          </Link>
         </div>
 
         {/* Progress tracker */}
-        <div className="bg-card rounded-2xl p-6 mb-8 border border-border">
+        <div className="bg-card rounded-2xl p-4 sm:p-6 mb-6 border border-border">
           <div className="flex items-center justify-between">
-            <StepItem label="Personal Info" stepNum={1} active={step===1} done={step>1} loading={loading && step === 1} />
-            <div className="flex-1 h-1 bg-muted rounded-full mx-4" />
-            <StepItem label="Documents" stepNum={2} active={step===2} done={step>2} />
-            <div className="flex-1 h-1 bg-muted rounded-full mx-4" />
-            <StepItem label="Review" stepNum={3} active={step===3} done={step>3} loading={loading && step === 3} />
+            <StepItem label="Choose Field" stepNum={1} active={step === 1} done={step > 1} loading={loading && step === 1} />
+            <div className={`flex-1 h-1 rounded-full mx-2 sm:mx-4 ${step > 1 ? "bg-[#58B884]" : "bg-muted"}`} />
+            <StepItem label="Documents" stepNum={2} active={step === 2} done={step > 2} />
+            <div className={`flex-1 h-1 rounded-full mx-2 sm:mx-4 ${step > 2 ? "bg-[#58B884]" : "bg-muted"}`} />
+            <StepItem label="Review" stepNum={3} active={step === 3} done={step > 3} loading={loading && step === 3} />
           </div>
         </div>
 
-      {error && <div className="mb-4 rounded border border-[#ff5630]/40 bg-[#ff5630]/10 text-[#ff5630] p-3 text-sm">{error}</div>}
-      {success && <div className="mb-4 rounded border border-[#58B884]/40 bg-[#58B884]/10 text-[#58B884] p-3 text-sm">{success}</div>}
+        {error && (
+          <div className="mb-4 rounded-lg border border-[#ff5630]/40 bg-[#ff5630]/10 text-[#ff5630] px-4 py-3 text-sm flex items-start gap-2">
+            <svg className="w-4 h-4 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+            </svg>
+            <span>{error}</span>
+          </div>
+        )}
+        {success && (
+          <div className="mb-4 rounded-lg border border-[#58B884]/40 bg-[#58B884]/10 text-[#58B884] px-4 py-3 text-sm flex items-start gap-2">
+            <svg className="w-4 h-4 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            </svg>
+            <span>{success}</span>
+          </div>
+        )}
 
-      {/* Steps */}
-      {step === 1 && (
-        <section className="bg-card rounded-2xl p-6 sm:p-8 border border-border">
-          <h2 className="text-2xl font-bold text-foreground mb-6">Step 1: Personal Information</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <Field label="Full Name" error={formErrors.fullName}>
-              <input value={fullName} onChange={e=>{ dirtyFieldsRef.current.add("fullName"); setFullName(e.target.value); }} className="w-full rounded-lg border border-border bg-background text-foreground px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition" />
-            </Field>
-            <Field label="Student ID" error={formErrors.studentId}>
-              <input value={studentId} onChange={e=>{ dirtyFieldsRef.current.add("studentId"); setStudentId(e.target.value); }} className="w-full rounded-lg border border-border bg-background text-foreground px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition" />
-            </Field>
-            <Field label="Email" error={formErrors.email}>
-              <input type="email" value={email} onChange={e=>{ dirtyFieldsRef.current.add("email"); setEmail(e.target.value); }} className="w-full rounded-lg border border-border bg-background text-foreground px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition" />
-            </Field>
-            <Field label="Phone Number" error={formErrors.phone}>
-              <input 
-                type="tel" 
-                value={phone} 
-                onChange={e=>{ dirtyFieldsRef.current.add("phone"); setPhone(e.target.value); }} 
-                placeholder="Enter your phone number (e.g., +251912345678 or +251712345678)"
-                className="w-full rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition" 
-              />
-              <p className="mt-1 text-xs text-muted-foreground">Format: +251912345678, 0912345678, +251712345678, or 0712345678</p>
-            </Field>
-            <Field label="University" error={formErrors.university}>
-              <select value={selectedUniversity} onChange={e=>{ dirtyFieldsRef.current.add("university"); setSelectedUniversity(e.target.value); if (e.target.value !== 'other') setUniversityOther(''); }} className="w-full rounded-lg border border-border bg-background text-foreground px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition">
-                <option value="">Select University</option>
-                {UNIVERSITY_OPTIONS.map(name => (
-                  <option key={name} value={name}>{name === 'other' ? 'Other (type below)' : name}</option>
-                ))}
-              </select>
-              {selectedUniversity === 'other' && (
-                <div className="mt-2">
-                  <input
-                    type="text"
-                    value={universityOther}
-                    onChange={e=>{ dirtyFieldsRef.current.add("university"); setUniversityOther(e.target.value); }}
-                    placeholder="Enter university name"
-                    className="w-full rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition"
-                  />
+        {/* Step 1: Choose Internship Field & Confirm Profile */}
+        {step === 1 && (
+          <section className="space-y-6">
+            {/* Field Selection */}
+            <div className="bg-card rounded-2xl p-4 sm:p-6 border border-border">
+              <div className="mb-5">
+                <h2 className="text-lg sm:text-xl font-bold text-foreground">1. Choose Your Internship Field</h2>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Select the field you want to be enrolled in. You will upload your documents next and wait for approval.
+                </p>
+              </div>
+
+              {fieldsLoading && (
+                <div className="flex items-center justify-center gap-2.5 py-10 text-sm text-muted-foreground">
+                  <div className="animate-spin h-5 w-5 rounded-full border-2 border-border border-t-primary" />
+                  Loading available fields…
                 </div>
               )}
-            </Field>
-            <Field label="Department / Major" error={formErrors.department}>
-              <input value={department} onChange={e=>setDepartment(e.target.value)} className="w-full rounded-lg border border-border bg-background text-foreground px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition" />
-            </Field>
-            <Field label="Profile Photo (optional)">
-              <input type="file" accept="image/*" onChange={e=> setProfilePhoto(e.target.files?.[0] || null)} className="w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/15 file:text-primary hover:file:bg-primary/25" />
-            </Field>
-          </div>
-          <div className="flex items-center justify-end gap-3 pt-6">
-            <button disabled={loading} onClick={validateAndProceed} className="rounded-full bg-primary text-primary-foreground px-6 py-2.5 text-sm font-semibold hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed">Next Step →</button>
-          </div>
-        </section>
-      )}
 
-      {step === 2 && (
-        <section className="bg-card rounded-2xl p-6 sm:p-8 border border-border">
-          <h2 className="text-2xl font-bold text-foreground mb-2">Step 2: Upload Documents</h2>
-          <p className="text-sm text-muted-foreground mb-6">Accepted: PDF, JPG, PNG. Max 10MB each. CV is optional.</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <UploadField label="Student ID Card" file={docStudentId} onFile={setDocStudentId} />
-            <UploadField label="University Letter" file={docUniversityLetter} onFile={setDocUniversityLetter} />
-            <UploadField label="CV (PDF, optional)" accept="application/pdf" file={docCV} onFile={setDocCV} />
-          </div>
-          <div className="flex items-center justify-between pt-6">
-            <button disabled={loading} onClick={()=>setStep(1)} className="rounded-full border border-border px-6 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors">← Back</button>
-            <button disabled={loading} onClick={validateDocuments} className="rounded-full bg-primary text-primary-foreground px-6 py-2.5 text-sm font-semibold hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed">Next Step →</button>
-          </div>
-        </section>
-      )}
+              {!fieldsLoading && fieldsError && (
+                <div className="rounded-lg border border-[#ff5630]/35 bg-[#ff5630]/10 p-4 text-sm text-[#ff5630]">
+                  {fieldsError}
+                </div>
+              )}
 
-      {step === 3 && (
-        <section className="bg-card rounded-2xl p-6 sm:p-8 border border-border">
-          <h2 className="text-2xl font-bold text-foreground mb-6">Step 3: Review & Submit</h2>
-          <div className="space-y-6">
-            <div className="rounded-lg border border-border p-4 bg-background">
-              <h3 className="font-semibold mb-3 text-foreground">Personal Information</h3>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex justify-between"><span>Full Name:</span> <span className="font-medium text-foreground">{fullName || '-'}</span></li>
-                <li className="flex justify-between"><span>Student ID:</span> <span className="font-medium text-foreground">{studentId || '-'}</span></li>
-                <li className="flex justify-between"><span>Email:</span> <span className="font-medium text-foreground">{email || '-'}</span></li>
-                <li className="flex justify-between"><span>Phone:</span> <span className="font-medium text-foreground">{phone || '-'}</span></li>
-                <li className="flex justify-between"><span>University:</span> <span className="font-medium text-foreground">{selectedUniversity === 'other' ? (universityOther || '-') : (selectedUniversity || '-')}</span></li>
-                <li className="flex justify-between"><span>Department:</span> <span className="font-medium text-foreground">{department || '-'}</span></li>
-              </ul>
+              {!fieldsLoading && !fieldsError && fields.length === 0 && (
+                <div className="rounded-lg border border-dashed border-border bg-background p-8 text-center">
+                  <p className="text-sm font-medium text-foreground">No active internship fields available right now.</p>
+                  <p className="text-xs text-muted-foreground mt-1">Please check back later or contact the administrator.</p>
+                </div>
+              )}
+
+              {!fieldsLoading && !fieldsError && fields.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  {fields.map((field) => {
+                    const isSelected = selectedFieldId === field._id;
+                    const remaining =
+                      typeof field.quota === "number" && field.quota > 0
+                        ? Math.max(0, field.quota - (field.assignedCount || 0))
+                        : null;
+                    return (
+                      <button
+                        key={field._id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedFieldId(field._id);
+                          setError(null);
+                        }}
+                        className={`text-left rounded-xl border p-4 transition-colors flex flex-col gap-2 ${
+                          isSelected
+                            ? "border-primary bg-primary/10 ring-1 ring-primary/40"
+                            : "border-border bg-background hover:border-primary/40"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-sm sm:text-base font-semibold text-foreground">{field.name}</h3>
+                          <span
+                            className={`w-5 h-5 rounded-full border flex items-center justify-center flex-shrink-0 mt-0.5 ${
+                              isSelected
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-border bg-card"
+                            }`}
+                          >
+                            {isSelected && (
+                              <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                              </svg>
+                            )}
+                          </span>
+                        </div>
+                        {field.description && (
+                          <p className="text-xs text-muted-foreground leading-relaxed">{field.description}</p>
+                        )}
+                        <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-muted-foreground">
+                          {remaining !== null && (
+                            <span className="rounded-full border border-border bg-card px-2.5 py-0.5">
+                              {remaining} / {field.quota} seats left
+                            </span>
+                          )}
+                          {field.startDate && (
+                            <span className="rounded-full border border-border bg-card px-2.5 py-0.5">
+                              Starts {new Date(field.startDate).toLocaleDateString()}
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-            <div className="rounded-lg border border-border p-4 bg-background">
-              <h3 className="font-semibold mb-3 text-foreground">Documents</h3>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex justify-between items-center"><span>Student ID Card:</span> <span className="font-mono text-xs bg-muted text-foreground rounded px-2 py-1">{docStudentId?.name || '—'}</span></li>
-                <li className="flex justify-between items-center"><span>University Letter:</span> <span className="font-mono text-xs bg-muted text-foreground rounded px-2 py-1">{docUniversityLetter?.name || '—'}</span></li>
-                <li className="flex justify-between items-center"><span>CV (optional):</span> <span className="font-mono text-xs bg-muted text-foreground rounded px-2 py-1">{docCV?.name || '—'}</span></li>
-              </ul>
-            </div>
-          </div>
-          <div className="mt-6 space-y-4">
-            <label className="flex items-center gap-3 text-sm cursor-pointer">
-              <input type="checkbox" checked={confirm} onChange={(e)=>setConfirm(e.target.checked)} className="h-5 w-5 rounded border-border accent-[#FD7B41]" />
-              <span className="text-foreground">I confirm that all information is correct.</span>
-            </label>
-            <p className="text-xs text-muted-foreground">Once submitted, you cannot edit your application unless it is rejected by an Administrator.</p>
-          </div>
-          <div className="flex items-center justify-between pt-6">
-            <button disabled={loading} onClick={()=>setStep(2)} className="rounded-full border border-border px-6 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors">← Back</button>
-            <button disabled={loading || !confirm} onClick={handleSubmit} className="rounded-full bg-primary text-primary-foreground px-6 py-2.5 text-sm font-semibold hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed">Submit Application</button>
-          </div>
-        </section>
-      )}
 
-      {step === 4 && (
-        <section className="bg-card rounded-xl border border-border p-6 sm:p-8 text-center">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#58B884]/15 flex items-center justify-center">
-            <i className="fi fi-rr-check-circle text-3xl text-[#58B884]" />
-          </div>
-          <h2 className="text-xl font-bold text-foreground mb-2">Application Submitted!</h2>
-          <p className="text-muted-foreground mb-6">An administrator will review your documents. You will receive a notification upon approval.</p>
-          <div className="flex items-center justify-center gap-3 pt-2">
-            <button onClick={()=>{ window.location.href = '/dashboard'; }} className="rounded-lg bg-primary text-primary-foreground px-6 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors">Go to Dashboard</button>
-            <button onClick={downloadSummary} className="rounded-lg border border-border px-6 py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">Download Summary</button>
-          </div>
-        </section>
-      )}
+            {/* Pre-filled Student Profile Summary */}
+            <div className="bg-card rounded-2xl p-4 sm:p-6 border border-border">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 className="text-sm sm:text-base font-semibold text-foreground">Your Account Details</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">Pulled automatically from your logged-in profile.</p>
+                </div>
+                <Link
+                  href="/dashboard/profile"
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  Edit Profile
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+                <ProfileItem label="Full Name" value={profile.name} />
+                <ProfileItem label="Email" value={profile.email} />
+                <ProfileItem label="Phone" value={profile.phone} />
+                <ProfileItem label="University" value={resolvedUniversityName} />
+                <ProfileItem label="Major / Department" value={resolvedDepartment} />
+              </div>
+
+              {/* Only show inputs for fields that are missing on the student's profile */}
+              {(!profile.universityId || !profile.department) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 pt-4 border-t border-border">
+                  {!profile.universityId && (
+                    <label className="block">
+                      <span className="block text-xs font-semibold text-foreground mb-1.5">University (required)</span>
+                      <select
+                        value={universityInput}
+                        onChange={(e) => setUniversityInput(e.target.value)}
+                        className="w-full rounded-lg border border-border bg-background text-foreground px-3.5 py-2.5 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
+                      >
+                        <option value="">Select your university</option>
+                        {universities.map((u) => (
+                          <option key={u._id} value={u._id}>
+                            {u.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {!profile.department && (
+                    <label className="block">
+                      <span className="block text-xs font-semibold text-foreground mb-1.5">Major / Department (optional)</span>
+                      <input
+                        type="text"
+                        value={departmentInput}
+                        onChange={(e) => setDepartmentInput(e.target.value)}
+                        placeholder="e.g. Computer Science"
+                        className="w-full rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground px-3.5 py-2.5 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
+                      />
+                    </label>
+                  )}
+                </div>
+              )}
+
+              <div className="flex justify-end pt-6">
+                <button
+                  disabled={loading || !selectedFieldId}
+                  onClick={handleProceedToDocs}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-6 py-2.5 text-sm font-semibold hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
+                >
+                  {loading ? "Saving…" : "Continue to Documents →"}
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Step 2: Upload Documents */}
+        {step === 2 && (
+          <section className="bg-card rounded-2xl p-4 sm:p-8 border border-border">
+            <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
+              <div>
+                <h2 className="text-lg sm:text-2xl font-bold text-foreground">2. Upload Required Documents</h2>
+                <p className="text-sm text-muted-foreground mt-1">Accepted: PDF, JPG, PNG. Max 10MB each. CV is optional.</p>
+              </div>
+              {selectedField && (
+                <span className="rounded-full border border-primary/35 bg-primary/10 text-primary px-3 py-1 text-xs font-semibold">
+                  {selectedField.name}
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+              <UploadField label="Student ID Card *" file={docStudentId} onFile={setDocStudentId} />
+              <UploadField label="University Letter *" file={docUniversityLetter} onFile={setDocUniversityLetter} />
+              <UploadField label="CV (PDF, optional)" accept="application/pdf" file={docCV} onFile={setDocCV} />
+            </div>
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-6">
+              <button
+                disabled={loading}
+                onClick={() => setStep(1)}
+                className="rounded-lg border border-border px-6 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors"
+              >
+                ← Back
+              </button>
+              <button
+                disabled={loading}
+                onClick={validateDocuments}
+                className="rounded-lg bg-primary text-primary-foreground px-6 py-2.5 text-sm font-semibold hover:bg-primary-hover transition-colors disabled:opacity-50"
+              >
+                Review Application →
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* Step 3: Review & Submit */}
+        {step === 3 && (
+          <section className="bg-card rounded-2xl p-4 sm:p-8 border border-border">
+            <h2 className="text-lg sm:text-2xl font-bold text-foreground mb-6">3. Review & Submit</h2>
+            <div className="space-y-4">
+              <div className="rounded-xl border border-primary/35 bg-primary/10 p-4">
+                <div className="text-xs font-medium text-primary uppercase tracking-wider">Selected Internship Field</div>
+                <div className="text-base sm:text-lg font-semibold text-foreground mt-1">{selectedField?.name || "—"}</div>
+                {selectedField?.description && (
+                  <p className="text-xs text-muted-foreground mt-1">{selectedField.description}</p>
+                )}
+              </div>
+
+              <div className="rounded-xl border border-border p-4 bg-background">
+                <h3 className="text-sm font-semibold mb-3 text-foreground">Student Profile</h3>
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                  <li className="flex justify-between gap-4"><span>Full Name:</span><span className="font-medium text-foreground text-right">{profile.name || "—"}</span></li>
+                  <li className="flex justify-between gap-4"><span>Email:</span><span className="font-medium text-foreground text-right break-all">{profile.email || "—"}</span></li>
+                  <li className="flex justify-between gap-4"><span>Phone:</span><span className="font-medium text-foreground text-right">{profile.phone || "—"}</span></li>
+                  <li className="flex justify-between gap-4"><span>University:</span><span className="font-medium text-foreground text-right">{resolvedUniversityName || "—"}</span></li>
+                  <li className="flex justify-between gap-4"><span>Major / Department:</span><span className="font-medium text-foreground text-right">{resolvedDepartment || "—"}</span></li>
+                </ul>
+              </div>
+
+              <div className="rounded-xl border border-border p-4 bg-background">
+                <h3 className="text-sm font-semibold mb-3 text-foreground">Uploaded Documents</h3>
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                  <li className="flex justify-between items-center gap-3"><span>Student ID Card:</span><span className="font-mono text-xs bg-muted text-foreground rounded px-2 py-1 truncate max-w-[60%]">{docStudentId?.name || "—"}</span></li>
+                  <li className="flex justify-between items-center gap-3"><span>University Letter:</span><span className="font-mono text-xs bg-muted text-foreground rounded px-2 py-1 truncate max-w-[60%]">{docUniversityLetter?.name || "—"}</span></li>
+                  <li className="flex justify-between items-center gap-3"><span>CV (optional):</span><span className="font-mono text-xs bg-muted text-foreground rounded px-2 py-1 truncate max-w-[60%]">{docCV?.name || "—"}</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="mt-6 space-y-3">
+              <label className="flex items-start gap-3 text-sm cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={confirm}
+                  onChange={(e) => setConfirm(e.target.checked)}
+                  className="h-4 w-4 mt-0.5 rounded border-border accent-[#FD7B41]"
+                />
+                <span className="text-foreground">I confirm my chosen internship field and uploaded documents are correct.</span>
+              </label>
+              <p className="text-xs text-muted-foreground">Once submitted, your application goes to an administrator for review and approval.</p>
+            </div>
+
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-6">
+              <button
+                disabled={loading}
+                onClick={() => setStep(2)}
+                className="rounded-lg border border-border px-6 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors"
+              >
+                ← Back
+              </button>
+              <button
+                disabled={loading || !confirm}
+                onClick={handleSubmit}
+                className="rounded-lg bg-primary text-primary-foreground px-6 py-2.5 text-sm font-semibold hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? "Submitting…" : "Submit Application"}
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* Step 4: Submitted */}
+        {step === 4 && (
+          <section className="bg-card rounded-2xl border border-border p-6 sm:p-8 text-center">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#58B884]/15 border border-[#58B884]/35 flex items-center justify-center text-[#58B884]">
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+              </svg>
+            </div>
+            <h2 className="text-xl font-bold text-foreground mb-2">Application Submitted!</h2>
+            <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
+              You applied for <span className="text-foreground font-medium">{selectedField?.name || "your chosen field"}</span>. An administrator will review your documents and notify you once approved.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link href="/dashboard" className="rounded-lg bg-primary text-primary-foreground px-6 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors w-full sm:w-auto">
+                Go to Dashboard
+              </Link>
+              <button onClick={downloadSummary} className="rounded-lg border border-border px-6 py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors w-full sm:w-auto">
+                Download Summary
+              </button>
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );
 }
 
-function StepItem({ label, stepNum, active, done, loading }: { label: string; stepNum: number; active?: boolean; done?: boolean; loading?: boolean }) {
+function ProfileItem({ label, value }: { label: string; value?: string }) {
   return (
-    <div className={`flex flex-col items-center gap-2 w-24 ${active ? 'font-semibold text-primary' : 'text-muted-foreground'}`}>
-      <div className={`h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm transition-colors ${done ? 'bg-[#58B884] border-[#58B884] text-[#202225]' : active ? 'border-primary text-primary' : 'border-border text-muted-foreground'}`}>
-        {loading ? (
-          <div className="animate-spin h-4 w-4 rounded-full border-2 border-border border-t-primary" />
-        ) : (done ? <i className="fi fi-rr-check text-xs" /> : stepNum)}
-      </div>
-      <span className="text-xs text-center">{label}</span>
+    <div className="rounded-lg border border-border bg-background px-3.5 py-2.5 min-w-0">
+      <div className="text-[11px] text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="text-sm font-medium text-foreground truncate mt-0.5">{value || "Not set"}</div>
     </div>
   );
 }
 
-function Field({ label, children, error }: { label: string; children: React.ReactNode; error?: string }) {
+function StepItem({ label, stepNum, active, done, loading }: { label: string; stepNum: number; active?: boolean; done?: boolean; loading?: boolean }) {
   return (
-    <label className="block">
-      <div className="mb-1.5 text-sm font-semibold text-foreground">{label}</div>
-      {children}
-      {error && <div className="mt-1 text-xs text-[#ff5630]">{error}</div>}
-    </label>
+    <div className={`flex flex-col items-center gap-1.5 w-20 sm:w-28 flex-shrink-0 ${active ? "font-semibold text-primary" : "text-muted-foreground"}`}>
+      <div
+        className={`h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm transition-colors ${
+          done
+            ? "bg-[#58B884] border-[#58B884] text-[#202225]"
+            : active
+              ? "border-primary text-primary"
+              : "border-border text-muted-foreground"
+        }`}
+      >
+        {loading ? (
+          <div className="animate-spin h-4 w-4 rounded-full border-2 border-border border-t-primary" />
+        ) : done ? (
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+          </svg>
+        ) : (
+          stepNum
+        )}
+      </div>
+      <span className="text-[11px] sm:text-xs text-center leading-tight">{label}</span>
+    </div>
   );
 }
 
 function UploadField({ label, accept, file, onFile }: { label: string; accept?: string; file: File | null; onFile: (f: File | null) => void }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1.5 min-w-0">
       <div className="text-sm font-semibold text-foreground">{label}</div>
       {!file ? (
-        <label className="w-full flex flex-col items-center px-4 py-6 bg-background text-primary rounded-lg border border-border cursor-pointer hover:bg-muted transition">
-          <svg className="w-8 h-8" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4 4-4-4h3V9h2v2z" /></svg>
+        <label className="w-full flex flex-col items-center px-4 py-6 bg-background text-primary rounded-xl border border-dashed border-border cursor-pointer hover:border-primary/50 hover:bg-muted/60 transition">
+          <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
+          </svg>
           <span className="mt-2 text-xs font-medium text-foreground">Click to upload a file</span>
           <input
             type="file"
-            accept={accept || 'application/pdf,image/*'}
+            accept={accept || "application/pdf,image/*"}
             className="hidden"
-            onChange={(e)=> onFile(e.target.files?.[0] || null)}
+            onChange={(e) => onFile(e.target.files?.[0] || null)}
           />
         </label>
       ) : (
-        <div className="flex items-center justify-between rounded-lg border border-[#58B884]/40 bg-[#58B884]/15 text-foreground px-3 py-2 text-sm">
-          <span className="truncate font-medium pr-2">{file.name}</span>
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#58B884]/40 bg-[#58B884]/15 text-foreground px-3.5 py-2.5 text-sm">
+          <span className="truncate font-medium min-w-0">{file.name}</span>
           <button
             type="button"
-            onClick={()=> onFile(null)}
-            className="text-xs rounded-full h-5 w-5 flex items-center justify-center bg-muted hover:bg-card text-foreground font-bold"
+            onClick={() => onFile(null)}
+            className="text-xs rounded-full h-6 w-6 flex items-center justify-center bg-muted hover:bg-card text-foreground font-bold flex-shrink-0"
+            aria-label={`Remove ${label}`}
           >
             ✕
           </button>
