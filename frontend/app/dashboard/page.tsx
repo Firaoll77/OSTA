@@ -475,18 +475,22 @@ function OverviewSection({ latest, loading, error, isApproved, onDownload, apps 
 function MyApplicationSection({ latest, apiBase, token }: { latest?: Application; apiBase: string; token: string | null; }) {
   const [docs, setDocs] = useState<DocumentItem[] | null>(null);
   const [loading, setLoading] = useState(false);
+  const [docsError, setDocsError] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState(false);
 
   useEffect(() => {
     const loadDocs = async () => {
       if (!latest?._id || !token) return;
       try {
         setLoading(true);
+        setDocsError(null);
         const res = await fetch(`${apiBase}/applications/${latest._id}/documents`, { headers: { Authorization: `Bearer ${token}` } });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || 'Failed to load documents');
         setDocs(json.documents || []);
       } catch (e: any) {
-        // ignore silently
+        setDocsError(e.message || 'Could not load uploaded documents.');
       } finally {
         setLoading(false);
       }
@@ -497,6 +501,7 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
   const downloadDoc = async (docId: string, filename: string) => {
     if (!token) return;
     try {
+      setDownloadingId(docId);
       const res = await fetch(`${apiBase}/applications/documents/${docId}/download`, { headers: { Authorization: `Bearer ${token}` } });
       if (!res.ok) throw new Error('Download failed');
       const blob = await res.blob();
@@ -509,41 +514,320 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
       a.remove();
       URL.revokeObjectURL(url);
     } catch (e: any) {
-      alert(e.message || 'Download failed');
+      setDocsError(e.message || 'Download failed');
+    } finally {
+      setDownloadingId(null);
     }
   };
 
+  const copyId = async () => {
+    if (!latest?._id) return;
+    try {
+      await navigator.clipboard.writeText(latest._id);
+      setCopiedId(true);
+      setTimeout(() => setCopiedId(false), 1800);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
+  const formatSize = (bytes?: number) => {
+    if (!bytes) return null;
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  const statusMeta = (status: Application['status']) => {
+    switch (status) {
+      case 'approved':
+      case 'completed':
+        return { label: status === 'completed' ? 'Completed' : 'Approved', color: 'text-[#58B884]', bg: 'bg-[#58B884]/15 border-[#58B884]/35', dot: 'bg-[#58B884]', icon: 'fi-rr-check-circle' };
+      case 'rejected':
+        return { label: 'Rejected', color: 'text-[#ff5630]', bg: 'bg-[#ff5630]/15 border-[#ff5630]/35', dot: 'bg-[#ff5630]', icon: 'fi-rr-cross-circle' };
+      case 'requested_more_docs':
+        return { label: 'More Docs Requested', color: 'text-primary', bg: 'bg-primary/15 border-primary/35', dot: 'bg-primary', icon: 'fi-rr-paperclip' };
+      case 'pending_letter_upload':
+        return { label: 'Pending Letter Upload', color: 'text-peach', bg: 'bg-peach/15 border-peach/35', dot: 'bg-peach', icon: 'fi-rr-file-upload' };
+      case 'under_review':
+        return { label: 'Under Review', color: 'text-peach', bg: 'bg-peach/15 border-peach/35', dot: 'bg-peach', icon: 'fi-rr-hourglass-end' };
+      case 'draft':
+        return { label: 'Draft', color: 'text-muted-foreground', bg: 'bg-muted border-border', dot: 'bg-muted-foreground', icon: 'fi-rr-edit' };
+      default:
+        return { label: 'Submitted', color: 'text-peach', bg: 'bg-peach/15 border-peach/35', dot: 'bg-peach', icon: 'fi-rr-paper-plane' };
+    }
+  };
+
+  const meta = latest ? statusMeta(latest.status) : null;
+
+  const steps = latest ? [
+    {
+      label: 'Submitted',
+      done: latest.status !== 'draft',
+      active: latest.status === 'submitted',
+      icon: 'fi-rr-paper-plane',
+    },
+    {
+      label: 'Under Review',
+      done: ['approved', 'rejected', 'completed', 'pending_letter_upload'].includes(latest.status),
+      active: latest.status === 'under_review' || latest.status === 'requested_more_docs',
+      icon: 'fi-rr-search-alt',
+    },
+    {
+      label: latest.status === 'rejected' ? 'Rejected' : 'Approved',
+      done: ['approved', 'completed'].includes(latest.status),
+      active: ['approved', 'completed', 'rejected', 'pending_letter_upload'].includes(latest.status),
+      icon: latest.status === 'rejected' ? 'fi-rr-cross-circle' : 'fi-rr-badge-check',
+      rejected: latest.status === 'rejected',
+    },
+  ] : [];
+
   return (
-    <div className="space-y-4">
-      <h2 className="text-lg font-semibold">My Application</h2>
-      {!latest && <div className="text-sm">No application found. <Link href="/apply" className="underline">Apply now</Link>.</div>}
+    <div className="space-y-6">
+      {/* Header Card */}
+      <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center flex-shrink-0">
+              <i className="fi fi-rr-document text-lg text-primary" />
+            </div>
+            <div>
+              <h2 className="text-xl font-semibold text-foreground">My Application</h2>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                {latest ? 'Track your submission details, review progress, and documents' : 'Submit your internship application to get started'}
+              </p>
+            </div>
+          </div>
+          {meta && (
+            <span className={`inline-flex items-center gap-2 self-start sm:self-center rounded-full border px-3.5 py-1.5 text-xs font-semibold ${meta.bg} ${meta.color}`}>
+              <span className={`w-2 h-2 rounded-full ${meta.dot}`} aria-hidden="true" />
+              {meta.label}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Empty State */}
+      {!latest && (
+        <div className="rounded-lg border border-border bg-card p-10 text-center shadow-sm">
+          <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-muted border border-border flex items-center justify-center">
+            <i className="fi fi-rr-file-add text-2xl text-primary" />
+          </div>
+          <h3 className="text-lg font-semibold text-foreground mb-1">No application submitted yet</h3>
+          <p className="text-sm text-muted-foreground max-w-md mx-auto mb-6">
+            Start your internship application by filling in your university details and uploading the required documents.
+          </p>
+          <Link
+            href="/apply"
+            className="inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors"
+          >
+            <i className="fi fi-rr-rocket-lunch text-sm" />
+            Start Application
+          </Link>
+        </div>
+      )}
+
       {latest && (
         <>
-          <div className="rounded-lg border border-border bg-card p-4 text-sm">
-            <div className="font-semibold text-foreground mb-2">Summary</div>
-            <ul className="space-y-1 text-muted-foreground">
-              <li>Application ID: <span className="text-foreground">{latest._id}</span></li>
-              <li>Status: <span className="text-foreground capitalize">{latest.status.replace(/_/g, ' ')}</span></li>
-              <li>Submitted: <span className="text-foreground">{latest.submittedAt ? new Date(latest.submittedAt).toLocaleString() : '—'}</span></li>
-              <li>Reviewed: <span className="text-foreground">{latest.reviewedAt ? new Date(latest.reviewedAt).toLocaleString() : '—'}</span></li>
-            </ul>
-          </div>
-          <div className="rounded-lg border border-border bg-card p-4 text-sm">
-            <div className="font-semibold text-foreground mb-2">Uploaded Documents</div>
-            {loading && <div>Loading documents…</div>}
-            {!loading && (!docs || docs.length === 0) && <div>No documents uploaded.</div>}
-            {!loading && docs && docs.length > 0 && (
-              <ul className="space-y-2">
-                {docs.map((d) => (
-                  <li key={d._id} className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-4 py-3">
-                    <div className="truncate flex items-center gap-2">
-                      <i className="fi fi-rr-file-pdf text-primary text-sm flex-shrink-0" />
-                      <span className="font-medium text-sm text-foreground truncate">{d.filename}</span>
-                      <span className="text-xs text-muted-foreground">{d.mimeType || ''}</span>
+          {/* Progress Stepper */}
+          <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+            <div className="flex items-center gap-2 mb-5">
+              <i className="fi fi-rr-route text-primary text-base" />
+              <h3 className="text-sm font-semibold text-foreground uppercase tracking-wide">Application Progress</h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {steps.map((step, idx) => {
+                const isRejected = 'rejected' in step && step.rejected;
+                const stateClasses = isRejected
+                  ? 'border-[#ff5630]/40 bg-[#ff5630]/10 text-[#ff5630]'
+                  : step.done
+                    ? 'border-[#58B884]/40 bg-[#58B884]/10 text-[#58B884]'
+                    : step.active
+                      ? 'border-primary/40 bg-primary/10 text-primary'
+                      : 'border-border bg-background text-muted-foreground';
+                const iconBg = isRejected
+                  ? 'bg-[#ff5630]/20 text-[#ff5630]'
+                  : step.done
+                    ? 'bg-[#58B884]/20 text-[#58B884]'
+                    : step.active
+                      ? 'bg-primary/20 text-primary'
+                      : 'bg-muted text-muted-foreground';
+                return (
+                  <div key={step.label} className={`flex items-center gap-3 rounded-lg border px-4 py-3 ${stateClasses}`}>
+                    <div className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${iconBg}`}>
+                      <i className={`fi ${step.icon} text-sm`} />
                     </div>
-                    <button onClick={() => downloadDoc(d._id, d.filename)} className="rounded border border-border px-2 py-1 text-xs hover:bg-muted transition-colors flex-shrink-0">Download</button>
-                  </li>
+                    <div className="min-w-0">
+                      <div className="text-[11px] uppercase tracking-wider opacity-75">Step {idx + 1}</div>
+                      <div className="text-sm font-semibold truncate">{step.label}</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Summary Card */}
+          <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+            <div className="flex items-center justify-between gap-3 mb-5">
+              <div className="flex items-center gap-2">
+                <i className="fi fi-rr-info text-primary text-base" />
+                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wide">Application Summary</h3>
+              </div>
+              {latest.status === 'requested_more_docs' && (
+                <Link
+                  href={`/applications/${latest._id}/upload-docs`}
+                  className="inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-3.5 py-1.5 text-xs font-medium hover:bg-primary-hover transition-colors"
+                >
+                  <i className="fi fi-rr-paperclip text-xs" />
+                  Upload More Docs
+                </Link>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="rounded-lg border border-border bg-background p-4">
+                <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1.5">
+                  <i className="fi fi-rr-hastag text-xs" />
+                  Application ID
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-mono text-foreground truncate">{latest._id}</span>
+                  <button
+                    onClick={copyId}
+                    className="inline-flex items-center gap-1 rounded border border-border bg-card px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors flex-shrink-0"
+                    title="Copy Application ID"
+                  >
+                    <i className={`fi ${copiedId ? 'fi-rr-check text-[#58B884]' : 'fi-rr-copy'} text-[11px]`} />
+                    {copiedId ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-border bg-background p-4">
+                <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1.5">
+                  <i className="fi fi-rr-flag text-xs" />
+                  Current Status
+                </div>
+                <div className={`text-sm font-semibold capitalize ${meta?.color || 'text-foreground'}`}>
+                  {latest.status.replace(/_/g, ' ')}
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-border bg-background p-4">
+                <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1.5">
+                  <i className="fi fi-rr-calendar-check text-xs" />
+                  Submitted Date
+                </div>
+                <div className="text-sm font-medium text-foreground">
+                  {latest.submittedAt ? new Date(latest.submittedAt).toLocaleString() : 'Not submitted yet'}
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-border bg-background p-4">
+                <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1.5">
+                  <i className="fi fi-rr-clock text-xs" />
+                  Reviewed Date
+                </div>
+                <div className="text-sm font-medium text-foreground">
+                  {latest.reviewedAt ? new Date(latest.reviewedAt).toLocaleString() : 'Pending review'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Reviewer Messages */}
+          {latest.comments && latest.comments.length > 0 && (
+            <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+              <div className="flex items-center gap-2 mb-4">
+                <i className="fi fi-rr-comment-alt text-primary text-base" />
+                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wide">Reviewer Messages</h3>
+                <span className="ml-auto text-xs text-muted-foreground">{latest.comments.length}</span>
+              </div>
+              <div className="space-y-3">
+                {latest.comments.map((comment: any, index: number) => (
+                  <div key={index} className="rounded-lg border border-border bg-background p-4">
+                    <p className="text-sm text-foreground leading-relaxed">"{comment.text}"</p>
+                    <div className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
+                      <i className="fi fi-rr-time-past text-[11px]" />
+                      {new Date(comment.at).toLocaleDateString()} at {new Date(comment.at).toLocaleTimeString()}
+                    </div>
+                  </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {/* Uploaded Documents */}
+          <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-2">
+                <i className="fi fi-rr-folder-open text-primary text-base" />
+                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wide">Uploaded Documents</h3>
+                {docs && (
+                  <span className="rounded-full bg-muted border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                    {docs.length}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {docsError && (
+              <div className="mb-4 rounded-lg border border-[#ff5630]/35 bg-[#ff5630]/10 px-4 py-3 text-sm text-[#ff5630] flex items-center gap-2">
+                <i className="fi fi-rr-exclamation text-sm flex-shrink-0" />
+                <span>{docsError}</span>
+              </div>
+            )}
+
+            {loading && (
+              <div className="flex items-center gap-2.5 py-6 justify-center text-sm text-muted-foreground">
+                <div className="animate-spin h-4 w-4 rounded-full border-2 border-border border-t-primary" />
+                Loading documents…
+              </div>
+            )}
+
+            {!loading && !docsError && (!docs || docs.length === 0) && (
+              <div className="rounded-lg border border-dashed border-border bg-background px-6 py-8 text-center">
+                <i className="fi fi-rr-file text-2xl text-muted-foreground mb-2 block" />
+                <div className="text-sm font-medium text-foreground">No documents uploaded yet</div>
+                <p className="text-xs text-muted-foreground mt-1">Documents attached to your application will appear here.</p>
+              </div>
+            )}
+
+            {!loading && docs && docs.length > 0 && (
+              <ul className="space-y-2.5">
+                {docs.map((d) => {
+                  const isPdf = d.mimeType?.includes('pdf') || d.filename?.toLowerCase().endsWith('.pdf');
+                  const sizeLabel = formatSize(d.size);
+                  return (
+                    <li
+                      key={d._id}
+                      className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background hover:border-primary/40 px-4 py-3 transition-colors"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center flex-shrink-0">
+                          <i className={`fi ${isPdf ? 'fi-rr-file-pdf' : 'fi-rr-file'} text-primary text-sm`} />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-medium text-sm text-foreground truncate">{d.filename}</div>
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mt-0.5">
+                            {d.mimeType && <span>{d.mimeType}</span>}
+                            {sizeLabel && <span>• {sizeLabel}</span>}
+                            {d.uploadedAt && <span>• {new Date(d.uploadedAt).toLocaleDateString()}</span>}
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => downloadDoc(d._id, d.filename)}
+                        disabled={downloadingId === d._id}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground transition-colors flex-shrink-0 disabled:opacity-60"
+                      >
+                        <i className={`fi ${downloadingId === d._id ? 'fi-rr-spinner animate-spin' : 'fi-rr-download'} text-xs`} />
+                        {downloadingId === d._id ? 'Downloading…' : 'Download'}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
