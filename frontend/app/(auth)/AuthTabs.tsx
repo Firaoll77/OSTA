@@ -423,6 +423,7 @@ function RegisterCard() {
         email: data.email,
         password: data.password,
         phone: data.phone,
+        department: (data.department || '').trim(),
         role: 'student',
         universityName: universityName, // Send university name instead of ID
       };

@@ -10,6 +10,7 @@ const userSchema = new mongoose.Schema({
   universityId: { type: mongoose.Schema.Types.ObjectId, ref: 'University' },
   universityCode: { type: String }, // Short readable code for easy reference
   phone: { type: String },
+  department: { type: String },
   studentId: { type: String },
   resetPasswordToken: { type: String },
   resetPasswordExpires: { type: Date },

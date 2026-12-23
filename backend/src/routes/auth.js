@@ -77,6 +77,7 @@ async function buildUserPayload(user, resolvedUniversityName) {
     email: user.email,
     role: user.role,
     phone: user.phone || '',
+    department: user.department || '',
     universityId: user.universityId || null,
     universityCode: user.universityCode || null,
     universityName: universityName || '',
@@ -87,7 +88,7 @@ async function buildUserPayload(user, resolvedUniversityName) {
 }
 
 router.post('/register', async (req, res) => {
-  const { name, email, password, role, universityName, phone } = req.body;
+  const { name, email, password, role, universityName, phone, department } = req.body;
   if (!name || !email || !password) return res.status(400).json({ error: 'Missing fields' });
 
   const normalizedEmail = String(email).trim().toLowerCase();
@@ -104,7 +105,8 @@ router.post('/register', async (req, res) => {
     role: role || 'student', 
     universityId, 
     universityCode,
-    phone 
+    phone,
+    department: typeof department === 'string' ? department.trim() : ''
   });
   await user.save();
   
@@ -192,7 +194,7 @@ router.get('/me', auth, async (req, res) => {
 // Update profile
 router.put('/profile', auth, async (req, res) => {
   try {
-    const { name, email, phone, universityName, studentId } = req.body;
+    const { name, email, phone, department, universityName, studentId } = req.body;
     const trimmedName = typeof name === 'string' ? name.trim() : '';
     const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
     if (!trimmedName || !normalizedEmail) {
@@ -217,6 +219,9 @@ router.put('/profile', auth, async (req, res) => {
     user.email = normalizedEmail;
     if (phone !== undefined) {
       user.phone = typeof phone === 'string' ? phone.trim() : '';
+    }
+    if (department !== undefined) {
+      user.department = typeof department === 'string' ? department.trim() : '';
     }
     if (studentId !== undefined) {
       user.studentId = typeof studentId === 'string' ? studentId.trim() : '';
