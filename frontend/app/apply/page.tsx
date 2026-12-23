@@ -179,8 +179,8 @@ export default function ApplyPage() {
     // Load universities (dev-only endpoint is available when NODE_ENV !== 'production')
     const loadUnis = async () => {
       try {
-        const res = await fetch(`${apiBase}/internal/universities`);
-        if (!res.ok) return; // non-fatal in prod
+        const res = await fetch(`${apiBase}/universities/public`);
+        if (!res.ok) return;
         const json = await res.json();
         setUniversities(json.universities || []);
       } catch {}

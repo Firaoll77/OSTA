@@ -4,6 +4,21 @@ const auth = require('../middleware/auth');
 
 const router = express.Router();
 
+// Public list of universities for dropdowns (no contact details)
+router.get('/public', async (req, res) => {
+  try {
+    const universities = await University.find({})
+      .select('name code verified')
+      .sort({ name: 1 })
+      .limit(200);
+
+    res.json({ universities });
+  } catch (error) {
+    console.error('Error fetching public universities:', error);
+    res.status(500).json({ error: 'Failed to fetch universities' });
+  }
+});
+
 // Get all universities
 router.get('/', auth, async (req, res) => {
   try {
