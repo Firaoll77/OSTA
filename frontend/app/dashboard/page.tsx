@@ -442,7 +442,7 @@ function OverviewSection({ latest, loading, error, isApproved, onDownload, apps 
           </div>
         )}
         {loading && <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground"><div className="animate-spin h-4 w-4 rounded-full border-2 border-border border-t-foreground" />Loading…</div>}
-        {error && <div className="mt-4 p-3 bg-red-50 rounded border border-red-200 text-sm text-red-600">{error}</div>}
+        {error && <div className="mt-4 p-3 bg-[#ff5630]/10 rounded border border-[#ff5630]/35 text-sm text-[#ff5630]">{error}</div>}
       </div>
 
       <div className="rounded border border-border bg-card p-6 shadow-sm">
@@ -519,17 +519,17 @@ function MyApplicationSection({ latest, apiBase, token }: { latest?: Application
       {!latest && <div className="text-sm">No application found. <Link href="/apply" className="underline">Apply now</Link>.</div>}
       {latest && (
         <>
-          <div className="rounded border p-3 text-sm">
-            <div className="font-semibold mb-2">Summary</div>
-            <ul className="space-y-1">
-              <li>Application ID: {latest._id}</li>
-              <li>Status: {latest.status}</li>
-              <li>Submitted: {latest.submittedAt ? new Date(latest.submittedAt).toLocaleString() : '—'}</li>
-              <li>Reviewed: {latest.reviewedAt ? new Date(latest.reviewedAt).toLocaleString() : '—'}</li>
+          <div className="rounded-lg border border-border bg-card p-4 text-sm">
+            <div className="font-semibold text-foreground mb-2">Summary</div>
+            <ul className="space-y-1 text-muted-foreground">
+              <li>Application ID: <span className="text-foreground">{latest._id}</span></li>
+              <li>Status: <span className="text-foreground capitalize">{latest.status.replace(/_/g, ' ')}</span></li>
+              <li>Submitted: <span className="text-foreground">{latest.submittedAt ? new Date(latest.submittedAt).toLocaleString() : '—'}</span></li>
+              <li>Reviewed: <span className="text-foreground">{latest.reviewedAt ? new Date(latest.reviewedAt).toLocaleString() : '—'}</span></li>
             </ul>
           </div>
-          <div className="rounded border p-3 text-sm">
-            <div className="font-semibold mb-2">Uploaded Documents</div>
+          <div className="rounded-lg border border-border bg-card p-4 text-sm">
+            <div className="font-semibold text-foreground mb-2">Uploaded Documents</div>
             {loading && <div>Loading documents…</div>}
             {!loading && (!docs || docs.length === 0) && <div>No documents uploaded.</div>}
             {!loading && docs && docs.length > 0 && (
@@ -586,16 +586,16 @@ function LettersSection({ latest, apiBase, token }: { latest?: Application; apiB
         <div className="text-sm">Pending approval. Letters will be available once approved.</div>
       )}
       {latest.status === 'approved' && (
-        <div className="rounded border p-3 text-sm space-y-3">
+        <div className="rounded-lg border border-border bg-card p-4 text-sm space-y-3">
           <div className="flex items-center justify-between">
-            <div>Latest approval letter</div>
+            <div className="text-foreground font-medium">Latest approval letter</div>
             <button onClick={handleDownloadLetter} disabled={downloading} className="inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-3 py-1.5 text-sm font-medium hover:bg-primary-hover transition-colors disabled:opacity-60">
               <i className="fi fi-rr-download text-sm" />
               {downloading ? 'Preparing…' : 'Download'}
             </button>
           </div>
-          <div className="text-xs text-black/60 dark:text-white/60">Previous letters (if any) are listed below:</div>
-          <ul className="list-disc ml-5 text-xs">
+          <div className="text-xs text-muted-foreground">Previous letters (if any) are listed below:</div>
+          <ul className="list-disc ml-5 text-xs text-muted-foreground">
             {(latest.pdfRecords || []).slice().reverse().map((r, idx) => (
               <li key={idx}>Issued: {r.issuedAt ? new Date(r.issuedAt).toLocaleString() : '—'} | Hash: {r.hash?.slice(0,8)}…</li>
             ))}
@@ -722,49 +722,49 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
 
       {/* Success/Error Messages */}
       {success && (
-        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 flex items-center gap-3">
-          <i className="fi fi-rr-check-circle text-green-600 text-lg flex-shrink-0" />
-          <p className="text-green-700 dark:text-green-300 text-sm font-medium">{success}</p>
+        <div className="bg-[#58B884]/10 border border-[#58B884]/35 rounded-lg p-4 flex items-center gap-3">
+          <i className="fi fi-rr-check-circle text-[#58B884] text-lg flex-shrink-0" />
+          <p className="text-[#58B884] text-sm font-medium">{success}</p>
         </div>
       )}
       
       {error && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 flex items-center gap-3">
-          <i className="fi fi-rr-ban text-red-500 text-lg flex-shrink-0" />
-          <p className="text-red-700 dark:text-red-300 text-sm font-medium">{error}</p>
+        <div className="bg-[#ff5630]/10 border border-[#ff5630]/35 rounded-lg p-4 flex items-center gap-3">
+          <i className="fi fi-rr-ban text-[#ff5630] text-lg flex-shrink-0" />
+          <p className="text-[#ff5630] text-sm font-medium">{error}</p>
         </div>
       )}
 
       {/* Current Selection Display */}
       {currentSelection && !isEditing && (
-        <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border-2 border-green-200 dark:border-green-800 rounded-2xl p-6">
+        <div className="bg-card border border-[#58B884]/40 rounded-xl p-6">
           <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center gap-3">
-              <div className="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
-                <i className="fi fi-rr-check text-white text-sm" />
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-[#58B884]/15 border border-[#58B884]/35 rounded-full flex items-center justify-center flex-shrink-0">
+                <i className="fi fi-rr-check text-[#58B884] text-sm" />
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-green-800 dark:text-green-200">Selected Field</h3>
-                <p className="text-sm text-green-600 dark:text-green-400">Your current internship field</p>
+                <h3 className="text-lg font-semibold text-foreground">Selected Field</h3>
+                <p className="text-sm text-[#58B884]">Your current internship field</p>
               </div>
             </div>
           </div>
           
           <div className="space-y-3">
-            <h4 className="text-xl font-bold text-foreground dark:text-gray-200">{currentSelection.name}</h4>
+            <h4 className="text-xl font-bold text-foreground">{currentSelection.name}</h4>
             {currentSelection.description && (
               <p className="text-muted-foreground">{currentSelection.description}</p>
             )}
             <div className="flex flex-wrap gap-4 text-sm">
               {currentSelection.startDate && (
-                <div className="flex items-center gap-2 text-green-700 dark:text-green-300">
-                  <i className="fi fi-rr-calendar text-sm" />
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <i className="fi fi-rr-calendar text-primary text-sm" />
                   <span>Start: {new Date(currentSelection.startDate).toLocaleDateString()}</span>
                 </div>
               )}
               {typeof currentSelection.quota === 'number' && (
-                <div className="flex items-center gap-2 text-green-700 dark:text-green-300">
-                  <i className="fi fi-rr-users text-sm" />
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <i className="fi fi-rr-users text-primary text-sm" />
                   <span>Capacity: {currentSelection.assignedCount || 0}/{currentSelection.quota}</span>
                 </div>
               )}
@@ -775,7 +775,7 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
 
       {/* Field Selection Interface */}
       {(!currentSelection || isEditing) && (
-        <div className="bg-card bg-card rounded-2xl border border-border p-6 shadow-lg">
+        <div className="bg-card rounded-xl border border-border p-6">
           <div className="space-y-6">
             {/* Field Grid */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -789,22 +789,22 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
                   <div
                     key={field._id}
                     onClick={() => !isFull && setFieldId(field._id)}
-                    className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
+                    className={`relative p-4 rounded-xl border cursor-pointer transition-colors duration-150 ${
                       isSelected 
-                        ? 'border-primary bg-primary/10 shadow-lg transform scale-105' 
+                        ? 'border-primary bg-primary/10' 
                         : isFull
-                        ? 'border-border bg-background bg-card opacity-50 cursor-not-allowed'
-                        : 'border-border hover:border-primary/50 hover:shadow-md hover:bg-background dark:hover:bg-gray-700'
+                        ? 'border-border bg-background opacity-50 cursor-not-allowed'
+                        : 'border-border bg-background hover:border-primary/50 hover:bg-muted/40'
                     }`}
                   >
                     {isFull && (
-                      <div className="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full font-medium">
+                      <div className="absolute top-3 right-3 bg-[#ff5630]/15 text-[#ff5630] border border-[#ff5630]/35 text-[11px] px-2 py-0.5 rounded-full font-medium">
                         FULL
                       </div>
                     )}
                     
                     <div className="space-y-3">
-                      <h3 className={`font-semibold ${isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-foreground dark:text-gray-200'}`}>
+                      <h3 className={`font-semibold ${isSelected ? 'text-primary' : 'text-foreground'}`}>
                         {field.name}
                       </h3>
                       
@@ -816,25 +816,27 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
                       
                       <div className="flex flex-wrap gap-2 text-xs">
                         {field.startDate && (
-                          <span className="bg-primary/15 text-primary px-2 py-1 rounded-full">
-                            📅 {new Date(field.startDate).toLocaleDateString()}
+                          <span className="inline-flex items-center gap-1 bg-muted text-foreground px-2.5 py-1 rounded-full">
+                            <i className="fi fi-rr-calendar text-primary text-[11px]" />
+                            {new Date(field.startDate).toLocaleDateString()}
                           </span>
                         )}
                         {remaining !== undefined && (
-                          <span className={`px-2 py-1 rounded-full ${
+                          <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${
                             remaining > 0 
-                              ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300' 
-                              : 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300'
+                              ? 'bg-[#58B884]/15 text-[#58B884]' 
+                              : 'bg-[#ff5630]/15 text-[#ff5630]'
                           }`}>
-                            👥 {remaining}/{field.quota} left
+                            <i className="fi fi-rr-users text-[11px]" />
+                            {remaining}/{field.quota} left
                           </span>
                         )}
                       </div>
                     </div>
                     
                     {isSelected && (
-                      <div className="absolute -top-2 -right-2 w-6 h-6 bg-primary rounded-full flex items-center justify-center">
-                        <span className="text-white text-sm">✓</span>
+                      <div className="absolute -top-2 -right-2 w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center">
+                        <i className="fi fi-rr-check text-xs" />
                       </div>
                     )}
                   </div>
@@ -844,17 +846,23 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
 
             {/* Selected Field Details */}
             {selectedFieldData && (
-              <div className="bg-primary/10 border border-primary/30 rounded-lg p-4">
-                <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-2">Selected: {selectedFieldData.name}</h4>
+              <div className="bg-primary/10 border border-primary/35 rounded-lg p-4">
+                <h4 className="font-semibold text-foreground mb-2">Selected: {selectedFieldData.name}</h4>
                 {selectedFieldData.description && (
-                  <p className="text-sm text-blue-700 dark:text-blue-300 mb-3">{selectedFieldData.description}</p>
+                  <p className="text-sm text-muted-foreground mb-3">{selectedFieldData.description}</p>
                 )}
-                <div className="flex flex-wrap gap-4 text-sm text-blue-600 dark:text-blue-400">
+                <div className="flex flex-wrap gap-4 text-sm text-[#EDBF9B]">
                   {selectedFieldData.startDate && (
-                    <span>📅 Start Date: {new Date(selectedFieldData.startDate).toLocaleDateString()}</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <i className="fi fi-rr-calendar text-primary text-xs" />
+                      Start Date: {new Date(selectedFieldData.startDate).toLocaleDateString()}
+                    </span>
                   )}
                   {typeof selectedFieldData.quota === 'number' && (
-                    <span>👥 Available Spots: {Math.max(0, selectedFieldData.quota - (selectedFieldData.assignedCount || 0))}</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <i className="fi fi-rr-users text-primary text-xs" />
+                      Available Spots: {Math.max(0, selectedFieldData.quota - (selectedFieldData.assignedCount || 0))}
+                    </span>
                   )}
                 </div>
               </div>
@@ -874,7 +882,7 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
                       setFieldId(currentSelection?._id || '');
                       setError(null);
                     }}
-                    className="px-4 py-2 text-muted-foreground hover:text-foreground dark:hover:text-gray-200 transition-colors text-sm font-medium"
+                    className="px-4 py-2 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-sm font-medium"
                   >
                     Cancel
                   </button>
@@ -883,16 +891,17 @@ function ChooseFieldSection({ isApproved, applicationId }: { isApproved: boolean
                 <button
                   onClick={submit}
                   disabled={loading || !fieldId}
-                  className="flex items-center gap-2 px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white rounded-lg transition-all duration-200 text-sm font-semibold shadow-md hover:shadow-lg disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 px-6 py-2 bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground rounded-lg transition-colors text-sm font-semibold disabled:cursor-not-allowed"
                 >
                   {loading ? (
                     <>
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin"></div>
                       Submitting...
                     </>
                   ) : (
                     <>
-                      {currentSelection ? '🔄 Update Selection' : '🎯 Submit Selection'}
+                      <i className={`fi ${currentSelection ? 'fi-rr-refresh' : 'fi-rr-check'} text-xs`} />
+                      {currentSelection ? 'Update Selection' : 'Submit Selection'}
                     </>
                   )}
                 </button>
@@ -936,44 +945,58 @@ function NotificationsSection({ apiBase, token }: { apiBase: string; token: stri
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl shadow-lg">🔔</div>
-        <h2 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Notifications</h2>
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-lg bg-primary/15 border border-primary/35 flex items-center justify-center flex-shrink-0">
+          <i className="fi fi-rr-bell text-primary text-lg" />
+        </div>
+        <div>
+          <h2 className="text-xl font-semibold text-foreground">Notifications</h2>
+          <p className="text-sm text-muted-foreground">Updates on your application and review status</p>
+        </div>
       </div>
-      {loading && <div className="text-center py-8"><div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto"></div></div>}
+      {loading && (
+        <div className="text-center py-8">
+          <div className="w-7 h-7 border-2 border-border border-t-primary rounded-full animate-spin mx-auto" />
+        </div>
+      )}
       {!loading && items.length === 0 && (
-        <div className="text-center py-12 bg-card backdrop-blur-xl rounded-3xl border border-white/20 shadow-2xl">
-          <div className="text-4xl mb-4">📭</div>
-          <p className="text-muted-foreground">No notifications yet.</p>
+        <div className="text-center py-12 bg-card rounded-xl border border-border">
+          <i className="fi fi-rr-inbox text-3xl text-muted-foreground block mb-3" />
+          <p className="text-muted-foreground text-sm">No notifications yet.</p>
         </div>
       )}
       {!loading && items.length > 0 && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {items.map(n => (
-            <div key={n._id} className={`rounded-3xl border px-6 py-5 hover:shadow-xl transition-all duration-300 transform hover:scale-102 ${
+            <div key={n._id} className={`rounded-xl border px-5 py-4 transition-colors ${
               n.status === 'unread' 
-                ? 'border-blue-300 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 dark:border-blue-600 shadow-lg' 
-                : 'bg-card border-white/20 dark:border-gray-600 shadow-lg backdrop-blur-xl'
+                ? 'border-primary/40 bg-primary/5' 
+                : 'bg-card border-border'
             }`}>
-              <div className="flex items-start justify-between mb-3">
-                <div className="font-semibold text-lg">{n.title}</div>
-                <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">
+              <div className="flex items-start justify-between gap-4 mb-2">
+                <div className="flex items-center gap-2">
+                  {n.status === 'unread' && (
+                    <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0" aria-hidden="true" />
+                  )}
+                  <div className="font-semibold text-base text-foreground">{n.title}</div>
+                </div>
+                <div className="text-xs text-muted-foreground bg-muted px-2.5 py-1 rounded-full flex-shrink-0">
                   {new Date(n.createdAt).toLocaleString()}
                 </div>
               </div>
-              <div className="text-foreground mb-4">{n.message}</div>
-              <div className="flex items-center gap-3">
+              <div className="text-sm text-muted-foreground mb-4">{n.message}</div>
+              <div className="flex flex-wrap items-center gap-2.5">
                 {n.action?.url && (
-                  <Link href={n.action.url} className="inline-flex items-center gap-2 bg-primary hover:bg-primary text-primary-foreground px-4 py-2 rounded-xl text-sm font-medium transition-colors">
+                  <Link href={n.action.url} className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium transition-colors">
                     {n.action.label || 'Open'} →
                   </Link>
                 )}
                 {n.status !== 'read' && (
                   <button 
                     onClick={() => markRead(n._id)} 
-                    className="inline-flex items-center gap-2 bg-border hover:bg-gray-300 bg-muted dark:hover:bg-gray-600 text-foreground px-4 py-2 rounded-xl text-sm font-medium transition-colors"
+                    className="inline-flex items-center gap-1.5 border border-border bg-background hover:bg-muted text-foreground px-3.5 py-2 rounded-lg text-sm font-medium transition-colors"
                   >
-                    ✓ Mark as read
+                    <i className="fi fi-rr-check text-xs" /> Mark as read
                   </button>
                 )}
               </div>
@@ -1123,116 +1146,102 @@ function SettingsSection({ user }: { user: User | null }) {
   };
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="space-y-6">
       {/* Profile Header */}
-      <div className="relative">
-        <div className="h-40 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-t-3xl shadow-lg"></div>
-        <div className="px-8 pb-8 bg-gradient-to-br from-white/90 to-blue-50 dark:from-gray-800 dark:to-gray-900/80 backdrop-blur-sm rounded-b-3xl shadow-xl -mt-4 mx-4 border border-white/20">
-          <div className="flex flex-col md:flex-row items-center md:items-end -mt-16 space-y-4 md:space-y-0 md:space-x-6">
-            <div className="relative group">
-              <div className="relative w-36 h-36 rounded-3xl border-4 border-white dark:border-gray-900 shadow-2xl overflow-hidden group-hover:shadow-xl transition-all duration-300">
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-400 to-purple-600 opacity-20 group-hover:opacity-30 transition-opacity duration-300"></div>
-                <img 
-                  src={profileImage} 
+      <div className="rounded-xl border border-border bg-card p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+          <div className="relative flex-shrink-0">
+            <div className="w-20 h-20 rounded-xl border border-border bg-background overflow-hidden flex items-center justify-center">
+              {profileImage && profileImage !== '/default-avatar.png' ? (
+                <img
+                  src={profileImage}
                   alt="Profile"
-                  className="w-full h-full object-cover relative z-10"
+                  className="w-full h-full object-cover"
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
-                    target.src = '/default-avatar.png';
+                    target.style.display = 'none';
                   }}
                 />
-              </div>
-              {isEditing && (
-                <label className="absolute -bottom-2 right-0 bg-gradient-to-r from-blue-500 to-indigo-600 text-white p-2.5 rounded-full shadow-xl cursor-pointer hover:from-blue-600 hover:to-indigo-700 transition-all duration-300 transform hover:scale-110 z-20">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
-                  </svg>
-                  <input type="file" className="hidden" accept="image/*" onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      const reader = new FileReader();
-                      reader.onload = (event) => {
-                        if (event.target?.result) {
-                          setProfileImage(event.target.result as string);
-                        }
-                      };
-                      reader.readAsDataURL(file);
-                    }
-                  }} />
-                </label>
-              )}
-            </div>
-            <div className="text-center md:text-left">
-              <h1 className="text-3xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-pink-500 dark:from-indigo-400 dark:to-pink-400">
-                {isEditing ? (
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="bg-transparent border-b-2 border-blue-500 focus:outline-none focus:border-blue-700 dark:text-white"
-                  />
-                ) : (
-                  name || 'Student Name'
-                )}
-              </h1>
-              <p className="text-muted-foreground dark:text-gray-300 mt-1">{email}</p>
-              <div className="mt-3">
-                <span className="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-md">
-                  <span className="relative flex h-2 w-2 mr-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-300 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-green-400"></span>
-                  </span>
-                  Active Student Account
-                </span>
-              </div>
-            </div>
-            <div className="md:ml-auto flex space-x-2">
-              {isEditing ? (
-                <>
-                  <button
-                    onClick={() => {
-                      setIsSaving(true);
-                      // Simulate save action
-                      setTimeout(() => {
-                        setIsEditing(false);
-                        setIsSaving(false);
-                        // Here you would typically call an API to save the changes
-                      }, 1000);
-                    }}
-                    disabled={isSaving}
-                    className="flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50"
-                  >
-                    {isSaving ? 'Saving...' : 'Save Changes'}
-                    {isSaving ? (
-                      <svg className="animate-spin -mr-1 ml-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                      </svg>
-                    ) : (
-                      <svg className="ml-2 -mr-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                    )}
-                  </button>
-                  <button
-                    onClick={() => setIsEditing(false)}
-                    className="px-4 py-2 border border-border rounded-lg text-foreground hover:bg-background dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                  >
-                    Cancel
-                  </button>
-                </>
               ) : (
-                <button
-                  onClick={() => setIsEditing(true)}
-                  className="flex items-center px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 text-white rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                  <svg className="w-4 h-4 mr-2 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
-                  Edit Profile
-                </button>
+                <span className="text-2xl font-semibold text-primary">
+                  {(name || email || 'S').charAt(0).toUpperCase()}
+                </span>
               )}
             </div>
+            {isEditing && (
+              <label className="absolute -bottom-1.5 -right-1.5 bg-primary hover:bg-primary-hover text-primary-foreground p-1.5 rounded-full cursor-pointer transition-colors">
+                <i className="fi fi-rr-pencil text-xs" />
+                <input type="file" className="hidden" accept="image/*" onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                      if (event.target?.result) {
+                        setProfileImage(event.target.result as string);
+                      }
+                    };
+                    reader.readAsDataURL(file);
+                  }
+                }} />
+              </label>
+            )}
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <h1 className="text-2xl font-semibold text-foreground truncate">
+              {isEditing ? (
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="bg-background border border-border rounded-lg px-3 py-1.5 text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
+                />
+              ) : (
+                name || 'Student Name'
+              )}
+            </h1>
+            <p className="text-sm text-muted-foreground mt-0.5 truncate">{email}</p>
+            <div className="mt-2.5">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-[#58B884]/15 text-[#58B884] border border-[#58B884]/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#58B884]" aria-hidden="true" />
+                Active Student Account
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 sm:ml-auto">
+            {isEditing ? (
+              <>
+                <button
+                  onClick={() => {
+                    setIsSaving(true);
+                    setTimeout(() => {
+                      setIsEditing(false);
+                      setIsSaving(false);
+                    }, 1000);
+                  }}
+                  disabled={isSaving}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary-hover text-sm font-medium transition-colors disabled:opacity-50"
+                >
+                  {isSaving ? 'Saving...' : 'Save Changes'}
+                  <i className="fi fi-rr-check text-xs" />
+                </button>
+                <button
+                  onClick={() => setIsEditing(false)}
+                  className="px-4 py-2 border border-border bg-background rounded-lg text-foreground hover:bg-muted text-sm font-medium transition-colors"
+                >
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => setIsEditing(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-hover text-primary-foreground rounded-lg text-sm font-medium transition-colors"
+              >
+                <i className="fi fi-rr-edit text-xs" />
+                Edit Profile
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -1241,106 +1250,70 @@ function SettingsSection({ user }: { user: User | null }) {
         {/* Left Column - Personal Information */}
         <div className="lg:col-span-2 space-y-6">
           {/* Personal Information Card */}
-          <div className="bg-gradient-to-br from-white/80 to-blue-50/80 dark:from-gray-800/90 dark:to-gray-900/90 rounded-2xl shadow-xl overflow-hidden border border-white/30 dark:border-gray-700/50 backdrop-blur-sm">
-            <div className="px-6 py-4 bg-gradient-to-r from-indigo-500 to-blue-600">
-              <h3 className="text-lg font-semibold text-white flex items-center">
-                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-                Personal Information
-              </h3>
+          <div className="bg-card rounded-xl border border-border overflow-hidden">
+            <div className="px-6 py-4 border-b border-border flex items-center gap-2.5">
+              <i className="fi fi-rr-user text-primary text-base" />
+              <h3 className="text-base font-semibold text-foreground">Personal Information</h3>
             </div>
             <div className="p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Full Name</label>
+                  <label className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">Full Name</label>
                   {isEditing ? (
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
-                      </div>
-                      <input
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        className="block w-full pl-10 pr-3 py-2.5 border border-border dark:border-gray-600 rounded-xl bg-card/50 bg-muted/30 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-200 shadow-sm"
-                        placeholder="Your full name"
-                      />
-                    </div>
+                    <input
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="block w-full px-3.5 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors text-sm"
+                      placeholder="Your full name"
+                    />
                   ) : (
-                    <p className="text-foreground dark:text-gray-100 font-medium text-lg">{name || 'Not provided'}</p>
+                    <p className="text-foreground font-medium text-base">{name || 'Not provided'}</p>
                   )}
                 </div>
                 
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Email</label>
-                  <div className="flex items-center">
-                    <svg className="h-5 w-5 text-muted-foreground mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                    <p className="text-foreground dark:text-gray-100 font-medium">{email || 'Not provided'}</p>
+                  <label className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">Email</label>
+                  <div className="flex items-center gap-2">
+                    <i className="fi fi-rr-envelope text-muted-foreground text-sm" />
+                    <p className="text-foreground font-medium text-sm truncate">{email || 'Not provided'}</p>
                   </div>
                 </div>
                 
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Phone Number</label>
+                  <label className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">Phone Number</label>
                   {isEditing ? (
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                        </svg>
-                      </div>
-                      <input
-                        type="tel"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        className="block w-full pl-10 pr-3 py-2.5 border border-border dark:border-gray-600 rounded-xl bg-card/50 bg-muted/30 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-200 shadow-sm"
-                        placeholder="+251 9__ ___ ___"
-                      />
-                    </div>
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="block w-full px-3.5 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors text-sm"
+                      placeholder="+251 9__ ___ ___"
+                    />
                   ) : (
-                    <div className="flex items-center">
-                      <svg className="h-5 w-5 text-muted-foreground mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                      </svg>
-                      <p className="text-foreground dark:text-gray-100 font-medium">{phone || 'Not provided'}</p>
+                    <div className="flex items-center gap-2">
+                      <i className="fi fi-rr-phone-call text-muted-foreground text-sm" />
+                      <p className="text-foreground font-medium text-sm">{phone || 'Not provided'}</p>
                     </div>
                   )}
                 </div>
                 
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Language</label>
+                  <label className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">Language</label>
                   {isEditing ? (
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
-                        </svg>
-                      </div>
-                      <select
-                        value={lang}
-                        onChange={(e) => setLang(e.target.value)}
-                        className="block w-full pl-10 pr-3 py-2.5 border border-border dark:border-gray-600 rounded-xl bg-card/50 bg-muted/30 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-200 shadow-sm appearance-none"
-                      >
-                        <option value="en">English</option>
-                        <option value="am">አማርኛ</option>
-                        <option value="om">Afaan Oromoo</option>
-                      </select>
-                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                        <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                        </svg>
-                      </div>
-                    </div>
+                    <select
+                      value={lang}
+                      onChange={(e) => setLang(e.target.value)}
+                      className="block w-full px-3.5 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors text-sm"
+                    >
+                      <option value="en">English</option>
+                      <option value="am">አማርኛ</option>
+                      <option value="om">Afaan Oromoo</option>
+                    </select>
                   ) : (
-                    <div className="flex items-center">
-                      <span className="text-2xl mr-2">
-                        {lang === 'en' ? '🇬🇧' : lang === 'am' ? '🇪🇹' : '🌍'}
-                      </span>
-                      <p className="text-foreground dark:text-gray-100 font-medium">
+                    <div className="flex items-center gap-2">
+                      <i className="fi fi-rr-globe text-muted-foreground text-sm" />
+                      <p className="text-foreground font-medium text-sm">
                         {lang === 'en' ? 'English' : lang === 'am' ? 'አማርኛ' : 'Afaan Oromoo'}
                       </p>
                     </div>
@@ -1350,160 +1323,161 @@ function SettingsSection({ user }: { user: User | null }) {
             </div>
           </div>
 
-          {/* Password Change Card */}
-          <div className="bg-gradient-to-br from-white/80 to-red-50/80 dark:from-gray-800/90 dark:to-red-900/20 rounded-2xl shadow-xl overflow-hidden border border-white/30 dark:border-red-900/30 backdrop-blur-sm">
-            <div className="px-6 py-4 bg-gradient-to-r from-red-500 to-orange-500">
-              <h3 className="text-lg font-semibold text-white flex items-center">
-                <svg className="w-5 h-5 mr-2 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-                Account Security
-              </h3>
+          {/* Account Security Card */}
+          <div className="bg-card rounded-xl border border-border overflow-hidden">
+            <div className="px-6 py-4 border-b border-border flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <i className="fi fi-rr-lock text-primary text-base" />
+                <h3 className="text-base font-semibold text-foreground">Account Security</h3>
+              </div>
+              {!showPasswordForm && (
+                <button
+                  onClick={() => setShowPasswordForm(true)}
+                  className="px-3.5 py-1.5 rounded-lg border border-border bg-background hover:bg-muted text-sm font-medium text-foreground transition-colors"
+                >
+                  Change Password
+                </button>
+              )}
             </div>
             <div className="p-6">
+              {passwordError && (
+                <div className="mb-4 p-3 bg-[#ff5630]/10 border border-[#ff5630]/35 text-[#ff5630] rounded-lg text-sm flex items-center gap-2">
+                  <i className="fi fi-rr-ban flex-shrink-0" />
+                  <span>{passwordError}</span>
+                </div>
+              )}
+              {passwordSuccess && (
+                <div className="mb-4 p-3 bg-[#58B884]/10 border border-[#58B884]/35 text-[#58B884] rounded-lg text-sm flex items-center gap-2">
+                  <i className="fi fi-rr-check-circle flex-shrink-0" />
+                  <span>{passwordSuccess}</span>
+                </div>
+              )}
+
               {!showPasswordForm ? (
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h4 className="text-sm font-medium text-foreground">Password</h4>
-                    <p className="text-sm text-muted-foreground">Last changed 2 months ago</p>
-                  </div>
-                  <button
-                    onClick={() => setShowPasswordForm(true)}
-                    className="px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 focus:outline-none"
-                  >
-                    Change Password
-                  </button>
+                <div className="text-sm text-muted-foreground space-y-2">
+                  <p className="text-foreground font-medium">Password</p>
+                  <p>Keep your account secure by using a strong password:</p>
+                  <ul className="list-disc list-inside space-y-1 text-xs">
+                    <li>Use at least 6 characters</li>
+                    <li>Include uppercase and lowercase letters</li>
+                    <li>Add numbers and special characters</li>
+                  </ul>
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <h4 className="text-sm font-medium text-foreground">Change Password</h4>
-                  {passwordError && (
-                    <div className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg text-sm">
-                      {passwordError}
-                    </div>
-                  )}
-                  {passwordSuccess && (
-                    <div className="p-3 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-lg text-sm">
-                      {passwordSuccess}
-                    </div>
-                  )}
-                  <div className="space-y-5">
-                    <div className="space-y-1">
-                      <label className="block text-sm font-medium text-foreground mb-1">Current Password</label>
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                          </svg>
-                        </div>
-                        <input
-                          type="password"
-                          value={currentPassword}
-                          onChange={(e) => setCurrentPassword(e.target.value)}
-                          className="block w-full pl-10 pr-3 py-2.5 border border-border dark:border-gray-600 rounded-xl bg-card/50 bg-muted/30 focus:ring-2 focus:ring-red-500/50 focus:border-red-500 transition-all duration-200 shadow-sm"
-                          placeholder="Enter current password"
-                        />
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-1">
-                      <label className="block text-sm font-medium text-foreground mb-1">New Password</label>
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                          </svg>
-                        </div>
-                        <input
-                          type="password"
-                          value={newPassword}
-                          onChange={(e) => setNewPassword(e.target.value)}
-                          className="block w-full pl-10 pr-3 py-2.5 border border-border dark:border-gray-600 rounded-xl bg-card/50 bg-muted/30 focus:ring-2 focus:ring-red-500/50 focus:border-red-500 transition-all duration-200 shadow-sm"
-                          placeholder="Create a strong password"
-                        />
-                      </div>
-                      <p className="mt-1 text-xs text-muted-foreground">Must be at least 8 characters long</p>
-                    </div>
-                    
-                    <div className="space-y-1">
-                      <label className="block text-sm font-medium text-foreground mb-1">Confirm New Password</label>
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                          </svg>
-                        </div>
-                        <input
-                          type="password"
-                          value={confirmPassword}
-                          onChange={(e) => setConfirmPassword(e.target.value)}
-                          className="block w-full pl-10 pr-3 py-2.5 border border-border dark:border-gray-600 rounded-xl bg-card/50 bg-muted/30 focus:ring-2 focus:ring-red-500/50 focus:border-red-500 transition-all duration-200 shadow-sm"
-                          placeholder="Confirm your new password"
-                        />
-                      </div>
-                    </div>
+                  <div className="space-y-1.5">
+                    <label className="block text-sm font-medium text-foreground">Current Password</label>
+                    <input
+                      type="password"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      className="block w-full px-3.5 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors text-sm"
+                      placeholder="Enter current password"
+                    />
+                  </div>
+                  
+                  <div className="space-y-1.5">
+                    <label className="block text-sm font-medium text-foreground">New Password</label>
+                    <input
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="block w-full px-3.5 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors text-sm"
+                      placeholder="Create a strong password (min 6 characters)"
+                    />
+                  </div>
+                  
+                  <div className="space-y-1.5">
+                    <label className="block text-sm font-medium text-foreground">Confirm New Password</label>
+                    <input
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="block w-full px-3.5 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors text-sm"
+                      placeholder="Confirm your new password"
+                    />
                   </div>
 
-                  <div className="flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-4 pt-4 border-t border-border">
+                  <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-border">
                     <button
                       type="button"
                       onClick={resetPasswordForm}
-                      className="px-5 py-2.5 border border-border rounded-xl text-foreground hover:bg-background/80 dark:hover:bg-gray-700/80 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all duration-200 font-medium shadow-sm"
+                      disabled={passwordLoading}
+                      className="px-4 py-2 border border-border rounded-lg text-foreground bg-background hover:bg-muted transition-colors text-sm font-medium disabled:opacity-50"
                     >
                       Cancel
                     </button>
                     <button
                       type="button"
                       onClick={handlePasswordChange}
-                      disabled={!currentPassword || !newPassword || !confirmPassword || newPassword !== confirmPassword}
-                      className="px-5 py-2.5 bg-gradient-to-r from-red-500 to-orange-500 text-white rounded-xl hover:from-red-600 hover:to-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed font-medium shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 flex items-center justify-center"
+                      disabled={passwordLoading || !currentPassword || !newPassword || !confirmPassword || newPassword !== confirmPassword}
+                      className="inline-flex items-center gap-2 px-5 py-2 bg-primary hover:bg-primary-hover text-primary-foreground rounded-lg transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <svg className="w-5 h-5 mr-2 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                      Update Password
+                      {passwordLoading ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
+                          Updating...
+                        </>
+                      ) : (
+                        <>
+                          <i className="fi fi-rr-check text-xs" />
+                          Update Password
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>
               )}
             </div>
           </div>
+
+          {/* Preferences Card */}
+          <div className="bg-card rounded-xl border border-border p-6">
+            <div className="flex items-center gap-2.5 mb-4">
+              <i className="fi fi-rr-settings-sliders text-primary text-base" />
+              <h3 className="text-base font-semibold text-foreground">Preferences</h3>
+            </div>
+            <label className="block">
+              <div className="text-sm font-medium text-foreground mb-2">Language</div>
+              <select 
+                value={lang} 
+                onChange={e=>setLang(e.target.value)} 
+                className="w-full rounded-lg border border-border px-3.5 py-2.5 bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors"
+              >
+                <option value="en">English</option>
+                <option value="am">Amharic</option>
+                <option value="om">Afaan Oromo</option>
+              </select>
+            </label>
+          </div>
         </div>
 
         {/* Right Column - Account Status & Help */}
         <div className="space-y-6">
           {/* Account Status Card */}
-          <div className="bg-gradient-to-br from-white/80 to-emerald-50/80 dark:from-gray-800/90 dark:to-emerald-900/20 rounded-2xl shadow-xl overflow-hidden border border-white/30 dark:border-emerald-900/30 backdrop-blur-sm">
-            <div className="px-6 py-4 bg-gradient-to-r from-emerald-500 to-teal-500">
-              <h3 className="text-lg font-semibold text-white flex items-center">
-                <svg className="w-5 h-5 mr-2 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Account Status
-              </h3>
+          <div className="bg-card rounded-xl border border-border overflow-hidden">
+            <div className="px-6 py-4 border-b border-border flex items-center gap-2.5">
+              <i className="fi fi-rr-shield-check text-[#58B884] text-base" />
+              <h3 className="text-base font-semibold text-foreground">Account Status</h3>
             </div>
-            <div className="p-6 space-y-4">
-              <div className="flex items-start">
-                <div className="flex-shrink-0 h-10 w-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                  <svg className="h-6 w-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
+            <div className="p-6 space-y-5">
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 h-9 w-9 rounded-full bg-[#58B884]/15 border border-[#58B884]/30 flex items-center justify-center">
+                  <i className="fi fi-rr-check-circle text-[#58B884] text-sm" />
                 </div>
-                <div className="ml-4">
+                <div>
                   <h4 className="text-sm font-medium text-foreground">Email Verified</h4>
-                  <p className="text-sm text-muted-foreground">Your email address has been verified</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Your email address has been verified</p>
                 </div>
               </div>
-              <div className="flex items-start">
-                <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                  <svg className="h-6 w-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 h-9 w-9 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center">
+                  <i className="fi fi-rr-lock text-primary text-sm" />
                 </div>
-                <div className="ml-4">
+                <div>
                   <h4 className="text-sm font-medium text-foreground">Two-Factor Authentication</h4>
-                  <p className="text-sm text-muted-foreground">Add an extra layer of security</p>
-                  <button className="mt-1 text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
+                  <p className="text-xs text-muted-foreground mt-0.5">Add an extra layer of security</p>
+                  <button className="mt-1.5 text-xs font-medium text-primary hover:underline">
                     Enable 2FA
                   </button>
                 </div>
@@ -1512,232 +1486,83 @@ function SettingsSection({ user }: { user: User | null }) {
           </div>
 
           {/* Help & Support Card */}
-          <div className="bg-card bg-card rounded-2xl shadow-lg overflow-hidden">
+          <div className="bg-card rounded-xl border border-border overflow-hidden">
             <div className="px-6 py-4 border-b border-border">
-              <h3 className="text-lg font-medium text-foreground">Need Help?</h3>
+              <h3 className="text-base font-semibold text-foreground">Need Help?</h3>
             </div>
-            <div className="p-6 space-y-6">
-              <div className="group relative p-4 bg-gradient-to-r from-white to-gray-50 dark:from-gray-800/50 dark:to-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-700/50 hover:shadow-md transition-all duration-300 cursor-pointer">
-                <div className="flex items-start">
-                  <div className="flex-shrink-0 h-12 w-12 rounded-xl bg-gradient-to-br from-purple-100 to-indigo-100 dark:from-purple-900/30 dark:to-indigo-900/30 flex items-center justify-center group-hover:from-purple-200 group-hover:to-indigo-200 dark:group-hover:from-purple-800/40 dark:group-hover:to-indigo-800/40 transition-all duration-300">
-                    <svg className="h-6 w-6 text-purple-600 dark:text-purple-400 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+            <div className="p-4 space-y-3">
+              <Link href="/faq" className="block p-3.5 bg-background rounded-lg border border-border hover:border-primary/40 transition-colors">
+                <div className="flex items-start gap-3">
+                  <div className="flex-shrink-0 h-9 w-9 rounded-lg bg-muted flex items-center justify-center">
+                    <i className="fi fi-rr-interrogation text-primary text-sm" />
                   </div>
-                  <div className="ml-4">
-                    <h4 className="text-sm font-semibold text-foreground dark:text-gray-200 group-hover:text-foreground dark:group-hover:text-white transition-colors duration-300">Help Center</h4>
-                    <p className="mt-1 text-sm text-muted-foreground dark:text-gray-300 group-hover:text-foreground dark:group-hover:text-gray-200 transition-colors duration-300">Find answers to frequently asked questions</p>
-                    <div className="mt-2 inline-flex items-center text-sm font-medium text-purple-600 dark:text-purple-400 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors duration-300">
-                      Visit Help Center
-                      <svg className="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div>
+                  <div>
+                    <h4 className="text-sm font-semibold text-foreground">Help Center</h4>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Find answers to frequently asked questions</p>
+                    <span className="mt-1.5 inline-flex items-center text-xs font-medium text-primary">
+                      Visit Help Center →
+                    </span>
                   </div>
                 </div>
-              </div>
+              </Link>
               
-              <div className="group relative p-4 bg-gradient-to-r from-white to-gray-50 dark:from-gray-800/50 dark:to-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-700/50 hover:shadow-md transition-all duration-300 cursor-pointer">
-                <div className="flex items-start">
-                  <div className="flex-shrink-0 h-12 w-12 rounded-xl bg-gradient-to-br from-orange-100 to-pink-100 dark:from-orange-900/30 dark:to-pink-900/30 flex items-center justify-center group-hover:from-orange-200 group-hover:to-pink-200 dark:group-hover:from-orange-800/40 dark:group-hover:to-pink-800/40 transition-all duration-300">
-                    <svg className="h-6 w-6 text-orange-600 dark:text-orange-400 group-hover:text-orange-700 dark:group-hover:text-orange-300 transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
+              <Link href="/contact" className="block p-3.5 bg-background rounded-lg border border-border hover:border-primary/40 transition-colors">
+                <div className="flex items-start gap-3">
+                  <div className="flex-shrink-0 h-9 w-9 rounded-lg bg-muted flex items-center justify-center">
+                    <i className="fi fi-rr-envelope text-primary text-sm" />
                   </div>
-                  <div className="ml-4">
-                    <h4 className="text-sm font-semibold text-foreground dark:text-gray-200 group-hover:text-foreground dark:group-hover:text-white transition-colors duration-300">Contact Support</h4>
-                    <p className="mt-1 text-sm text-muted-foreground dark:text-gray-300 group-hover:text-foreground dark:group-hover:text-gray-200 transition-colors duration-300">Can't find what you're looking for? We're here to help!</p>
-                    <div className="mt-2 inline-flex items-center text-sm font-medium text-orange-600 dark:text-orange-400 group-hover:text-orange-700 dark:group-hover:text-orange-300 transition-colors duration-300">
-                      Email Support
-                      <svg className="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div>
+                  <div>
+                    <h4 className="text-sm font-semibold text-foreground">Contact Support</h4>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Can't find what you're looking for? We're here to help.</p>
+                    <span className="mt-1.5 inline-flex items-center text-xs font-medium text-primary">
+                      Email Support →
+                    </span>
                   </div>
                 </div>
-              </div>
+              </Link>
               
-              <div className="group relative p-4 bg-gradient-to-r from-white to-gray-50 dark:from-gray-800/50 dark:to-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-700/50 hover:shadow-md transition-all duration-300 cursor-pointer">
-                <div className="flex items-start">
-                  <div className="flex-shrink-0 h-12 w-12 rounded-xl bg-gradient-to-br from-blue-100 to-cyan-100 dark:from-blue-900/30 dark:to-cyan-900/30 flex items-center justify-center group-hover:from-blue-200 group-hover:to-cyan-200 dark:group-hover:from-blue-800/40 dark:group-hover:to-cyan-800/40 transition-all duration-300">
-                    <svg className="h-6 w-6 text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-                    </svg>
+              <Link href="/announcements" className="block p-3.5 bg-background rounded-lg border border-border hover:border-primary/40 transition-colors">
+                <div className="flex items-start gap-3">
+                  <div className="flex-shrink-0 h-9 w-9 rounded-lg bg-muted flex items-center justify-center">
+                    <i className="fi fi-rr-megaphone text-primary text-sm" />
                   </div>
-                  <div className="ml-4">
-                    <h4 className="text-sm font-semibold text-foreground dark:text-gray-200 group-hover:text-foreground dark:group-hover:text-white transition-colors duration-300">Documentation</h4>
-                    <p className="mt-1 text-sm text-muted-foreground dark:text-gray-300 group-hover:text-foreground dark:group-hover:text-gray-200 transition-colors duration-300">Browse our guides and tutorials</p>
-                    <div className="mt-2 inline-flex items-center text-sm font-medium text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors duration-300">
-                      View Documentation
-                      <svg className="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div>
+                  <div>
+                    <h4 className="text-sm font-semibold text-foreground">Announcements</h4>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Latest intake updates and guides</p>
+                    <span className="mt-1.5 inline-flex items-center text-xs font-medium text-primary">
+                      View Announcements →
+                    </span>
                   </div>
                 </div>
-              </div>
+              </Link>
             </div>
           </div>
         </div>
-      </div>
-      
-      <div className="rounded-3xl border border-white/20 bg-card backdrop-blur-xl p-8 shadow-2xl">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-lg shadow-md">🎨</div>
-          <h3 className="text-xl font-bold text-foreground dark:text-gray-200">Preferences</h3>
-        </div>
-        <label className="block">
-          <div className="text-sm font-medium text-foreground mb-2">Language</div>
-          <select 
-            value={lang} 
-            onChange={e=>setLang(e.target.value)} 
-            className="w-full rounded-2xl border border-border dark:border-gray-600 px-4 py-3 bg-card/70 bg-muted/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
-          >
-            <option value="en">English</option>
-            <option value="am">Amharic</option>
-            <option value="om">Afaan Oromo</option>
-          </select>
-        </label>
-      </div>
-      
-      <div className="rounded-3xl border border-white/20 bg-card backdrop-blur-xl p-8 shadow-2xl">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-pink-500 flex items-center justify-center text-lg shadow-md">🔒</div>
-            <h3 className="text-xl font-bold text-foreground dark:text-gray-200">Security</h3>
-          </div>
-          {!showPasswordForm && (
-            <button 
-              onClick={() => setShowPasswordForm(true)} 
-              className="rounded-2xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white px-6 py-3 font-semibold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
-            >
-              🔑 Change Password
-            </button>
-          )}
-        </div>
-
-        {/* Success Message */}
-        {passwordSuccess && (
-          <div className="mb-6 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-2xl p-4 flex items-center gap-3">
-            <div className="text-green-500 text-xl">✅</div>
-            <p className="text-green-700 dark:text-green-300 font-medium">{passwordSuccess}</p>
-          </div>
-        )}
-
-        {/* Error Message */}
-        {passwordError && (
-          <div className="mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-4 flex items-center gap-3">
-            <div className="text-red-500 text-xl">❌</div>
-            <p className="text-red-700 dark:text-red-300 font-medium">{passwordError}</p>
-          </div>
-        )}
-
-        {/* Password Change Form */}
-        {showPasswordForm && (
-          <div className="space-y-6">
-            <div className="space-y-4">
-              <label className="block">
-                <div className="text-sm font-medium text-foreground mb-2">Current Password</div>
-                <input 
-                  type="password"
-                  value={currentPassword} 
-                  onChange={e => setCurrentPassword(e.target.value)}
-                  className="w-full rounded-2xl border border-border dark:border-gray-600 px-4 py-3 bg-card/70 bg-muted/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
-                  placeholder="Enter your current password"
-                />
-              </label>
-              
-              <label className="block">
-                <div className="text-sm font-medium text-foreground mb-2">New Password</div>
-                <input 
-                  type="password"
-                  value={newPassword} 
-                  onChange={e => setNewPassword(e.target.value)}
-                  className="w-full rounded-2xl border border-border dark:border-gray-600 px-4 py-3 bg-card/70 bg-muted/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
-                  placeholder="Enter new password (min 6 characters)"
-                />
-              </label>
-              
-              <label className="block">
-                <div className="text-sm font-medium text-foreground mb-2">Confirm New Password</div>
-                <input 
-                  type="password"
-                  value={confirmPassword} 
-                  onChange={e => setConfirmPassword(e.target.value)}
-                  className="w-full rounded-2xl border border-border dark:border-gray-600 px-4 py-3 bg-card/70 bg-muted/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
-                  placeholder="Confirm your new password"
-                />
-              </label>
-            </div>
-
-            <div className="flex items-center gap-4 pt-4 border-t border-border dark:border-gray-600">
-              <button 
-                onClick={handlePasswordChange}
-                disabled={passwordLoading || !currentPassword || !newPassword || !confirmPassword}
-                className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 disabled:from-gray-400 disabled:to-gray-500 text-white px-6 py-3 font-semibold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 disabled:cursor-not-allowed disabled:transform-none"
-              >
-                {passwordLoading ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                    Changing...
-                  </>
-                ) : (
-                  <>
-                    🔄 Change Password
-                  </>
-                )}
-              </button>
-              
-              <button 
-                onClick={resetPasswordForm}
-                disabled={passwordLoading}
-                className="rounded-2xl bg-border hover:bg-gray-300 bg-muted dark:hover:bg-gray-600 text-foreground px-6 py-3 font-semibold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 disabled:cursor-not-allowed disabled:transform-none"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
-
-        {!showPasswordForm && (
-          <div className="text-sm text-muted-foreground">
-            <p className="mb-2">🛡️ Keep your account secure by using a strong password</p>
-            <ul className="list-disc list-inside space-y-1 text-xs">
-              <li>Use at least 6 characters</li>
-              <li>Include uppercase and lowercase letters</li>
-              <li>Add numbers and special characters</li>
-            </ul>
-          </div>
-        )}
       </div>
       
       {/* Diff View Modal */}
       {showDiff && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-card bg-card rounded-2xl shadow-2xl max-w-lg w-full p-6">
+        <div className="fixed inset-0 bg-[#1B1D20]/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-card border border-border rounded-xl max-w-lg w-full p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-lg shadow-md">
-                📝
+              <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center">
+                <i className="fi fi-rr-edit text-primary text-sm" />
               </div>
-              <h3 className="text-xl font-bold text-foreground dark:text-gray-200">Review Changes</h3>
+              <h3 className="text-lg font-semibold text-foreground">Review Changes</h3>
             </div>
             
             <div className="space-y-3 mb-6">
               {getChanges().map((change, idx) => (
-                <div key={idx} className="rounded-xl border border-border p-4 bg-background dark:bg-gray-900/50">
-                  <div className="text-sm font-medium text-muted-foreground mb-2">{change.field}</div>
+                <div key={idx} className="rounded-lg border border-border p-3.5 bg-background">
+                  <div className="text-xs font-medium text-muted-foreground mb-1.5">{change.field}</div>
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-red-600 dark:text-red-400 font-medium line-through text-sm">{change.old}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-green-600 dark:text-green-400 font-medium text-sm">{change.new}</span>
-                    </div>
+                    <div className="text-[#ff5630] font-medium line-through text-sm">{change.old}</div>
+                    <div className="text-[#58B884] font-medium text-sm">{change.new}</div>
                   </div>
                 </div>
               ))}
               {getChanges().length === 0 && (
-                <div className="text-center text-muted-foreground py-4">
+                <div className="text-center text-muted-foreground text-sm py-4">
                   No changes to review
                 </div>
               )}
@@ -1746,14 +1571,14 @@ function SettingsSection({ user }: { user: User | null }) {
             <div className="flex gap-3">
               <button
                 onClick={cancelSave}
-                className="flex-1 rounded-xl bg-border hover:bg-gray-300 bg-muted dark:hover:bg-gray-600 text-foreground px-4 py-3 font-semibold transition-all duration-200"
+                className="flex-1 rounded-lg border border-border bg-background hover:bg-muted text-foreground px-4 py-2.5 text-sm font-medium transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmSave}
                 disabled={getChanges().length === 0}
-                className="flex-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white px-4 py-3 font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Confirm Changes
               </button>
@@ -1765,9 +1590,10 @@ function SettingsSection({ user }: { user: User | null }) {
       <div className="flex justify-end">
         <button 
           onClick={save} 
-          className="rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white px-8 py-4 text-lg font-semibold shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105"
+          className="inline-flex items-center gap-2 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-6 py-2.5 text-sm font-medium transition-colors"
         >
-          💾 Save Changes
+          <i className="fi fi-rr-disk text-sm" />
+          Save Changes
         </button>
       </div>
     </div>
@@ -1778,14 +1604,16 @@ function RecentNotifications({ apps }: { apps: Application[] | null }) {
   // Only show notifications if user has applications
   if (!apps || apps.length === 0) {
     return (
-      <div className="rounded-3xl border border-white/20 bg-card backdrop-blur-xl p-8 shadow-2xl">
-        <div className="flex items-center gap-4 mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl shadow-lg">🔔</div>
-          <h2 className="text-2xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 dark:from-gray-200 dark:to-gray-400 bg-clip-text text-transparent">Recent Updates</h2>
+      <div className="rounded-xl border border-border bg-card p-6">
+        <div className="flex items-center gap-3 mb-5">
+          <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center">
+            <i className="fi fi-rr-bell text-primary text-base" />
+          </div>
+          <h2 className="text-xl font-semibold text-foreground">Recent Updates</h2>
         </div>
-        <div className="rounded-2xl bg-gradient-to-r from-gray-50 to-slate-50 dark:from-gray-800/20 dark:to-slate-800/20 border border-border p-6 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-2xl shadow-lg mx-auto mb-4">📝</div>
-          <p className="text-muted-foreground font-medium">No updates yet. Submit your first application to see updates here!</p>
+        <div className="rounded-lg bg-background border border-border p-6 text-center">
+          <i className="fi fi-rr-document text-2xl text-muted-foreground block mb-2" />
+          <p className="text-muted-foreground text-sm">No updates yet. Submit your first application to see updates here!</p>
         </div>
       </div>
     );
@@ -1793,45 +1621,41 @@ function RecentNotifications({ apps }: { apps: Application[] | null }) {
 
   // Generate notifications based on actual application status
   const notifications: Array<{
-    icon: string;
+    iconClass: string;
     message: string;
-    bgColor: string;
     borderColor: string;
-    textColor: string;
     iconBg: string;
+    iconColor: string;
   }> = [];
   
   apps.forEach(app => {
     if (app.submittedAt) {
       notifications.push({
-        icon: "✅",
+        iconClass: "fi-rr-check-circle",
         message: "Your application has been submitted successfully.",
-        bgColor: "from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20",
-        borderColor: "border-blue-200 dark:border-blue-700",
-        textColor: "text-blue-800 dark:text-blue-200",
-        iconBg: "from-green-400 to-emerald-500"
+        borderColor: "border-primary/35",
+        iconBg: "bg-primary/15",
+        iconColor: "text-primary"
       });
     }
     
     if (app.status === 'pending_letter_upload') {
       notifications.push({
-        icon: "📋",
+        iconClass: "fi-rr-document",
         message: "Your application has been approved. Please upload the signed letter.",
-        bgColor: "from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20",
-        borderColor: "border-green-200 dark:border-green-700",
-        textColor: "text-green-800 dark:text-green-200",
-        iconBg: "from-green-400 to-emerald-500"
+        borderColor: "border-[#58B884]/35",
+        iconBg: "bg-[#58B884]/15",
+        iconColor: "text-[#58B884]"
       });
     }
     
     if (app.status === 'approved') {
       notifications.push({
-        icon: "🎯",
+        iconClass: "fi-rr-target",
         message: "Field selection will open upon approval.",
-        bgColor: "from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20",
-        borderColor: "border-amber-200 dark:border-amber-700",
-        textColor: "text-amber-800 dark:text-amber-200",
-        iconBg: "from-yellow-400 to-orange-500"
+        borderColor: "border-[#EDBF9B]/35",
+        iconBg: "bg-[#EDBF9B]/15",
+        iconColor: "text-[#EDBF9B]"
       });
     }
   });
@@ -1842,16 +1666,20 @@ function RecentNotifications({ apps }: { apps: Application[] | null }) {
   );
 
   return (
-    <div className="rounded-3xl border border-white/20 bg-card backdrop-blur-xl p-8 shadow-2xl">
-      <div className="flex items-center gap-4 mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl shadow-lg">🔔</div>
-        <h2 className="text-2xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 dark:from-gray-200 dark:to-gray-400 bg-clip-text text-transparent">Recent Updates</h2>
+    <div className="rounded-xl border border-border bg-card p-6">
+      <div className="flex items-center gap-3 mb-5">
+        <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center">
+          <i className="fi fi-rr-bell text-primary text-base" />
+        </div>
+        <h2 className="text-xl font-semibold text-foreground">Recent Updates</h2>
       </div>
-      <ul className="space-y-4">
+      <ul className="space-y-3">
         {uniqueNotifications.map((notif, index) => (
-          <li key={index} className={`rounded-2xl bg-gradient-to-r ${notif.bgColor} border ${notif.borderColor} p-5 flex items-center gap-4 shadow-lg`}>
-            <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${notif.iconBg} flex items-center justify-center text-lg shadow-md`}>{notif.icon}</div>
-            <span className={`${notif.textColor} font-medium`}>{notif.message}</span>
+          <li key={index} className={`rounded-lg bg-background border ${notif.borderColor} p-4 flex items-center gap-3`}>
+            <div className={`w-9 h-9 rounded-lg ${notif.iconBg} flex items-center justify-center flex-shrink-0`}>
+              <i className={`fi ${notif.iconClass} ${notif.iconColor} text-sm`} />
+            </div>
+            <span className="text-foreground text-sm font-medium">{notif.message}</span>
           </li>
         ))}
       </ul>
@@ -1866,7 +1694,7 @@ function StatusPill({ label, active, dotColor }: { label: string; active?: boole
         ? "bg-muted border-border text-foreground"
         : "bg-card border-border text-muted-foreground"
     }`}>
-      <span className={`w-2 h-2 rounded-full flex-shrink-0 ${active ? dotColor : 'bg-gray-300'}`} aria-hidden="true" />
+      <span className={`w-2 h-2 rounded-full flex-shrink-0 ${active ? dotColor : 'bg-muted-foreground/40'}`} aria-hidden="true" />
       {label}
     </div>
   );
