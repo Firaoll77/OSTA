@@ -65,27 +65,27 @@ export default function AuthTabs({ initialTab = "login", showRegister = true }: 
                 <div className="flex gap-1">
                   <motion.button
                     whileTap={{ scale: 0.98 }}
-                    className={`px-5 py-2 rounded text-sm font-medium transition-colors ${
+                    className={`px-5 py-2 rounded-md text-sm font-medium transition-colors ${
                       tab === "login"
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:bg-muted"
+                        ? "bg-background text-foreground border border-border shadow-sm"
+                        : "text-muted-foreground border border-transparent hover:text-foreground"
                     }`}
                     onClick={() => setTab("login")}
                     aria-pressed={tab === "login"}
                   >
-                    Login
+                    Sign in
                   </motion.button>
                   <motion.button
                     whileTap={{ scale: 0.98 }}
-                    className={`px-5 py-2 rounded text-sm font-medium transition-colors ${
+                    className={`px-5 py-2 rounded-md text-sm font-medium transition-colors ${
                       tab === "register"
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:bg-muted"
+                        ? "bg-background text-foreground border border-border shadow-sm"
+                        : "text-muted-foreground border border-transparent hover:text-foreground"
                     }`}
                     onClick={() => setTab("register")}
                     aria-pressed={tab === "register"}
                   >
-                    Register
+                    Create account
                   </motion.button>
                 </div>
               </div>
@@ -175,8 +175,8 @@ function LoginCard() {
   return (
     <div className="rounded-xl border border-border bg-card p-6 sm:p-8 shadow-sm">
       <div className="mb-6">
-        <h2 className="text-xl font-bold text-foreground">Sign in</h2>
-        <p className="text-muted-foreground text-sm mt-1">Use your account to continue.</p>
+        <h2 className="text-xl font-medium tracking-tight text-foreground">Sign in</h2>
+        <p className="text-muted-foreground text-sm mt-1">Use your account to continue</p>
       </div>
 
       <motion.form onSubmit={handleSubmit(onSubmit, onInvalid)} animate={shake} className="space-y-4">
@@ -198,7 +198,7 @@ function LoginCard() {
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="block text-sm font-medium text-foreground">Password</label>
-            <button type="button" onClick={() => setShowForgotPassword(true)} className="text-primary hover:underline font-medium text-xs">
+            <button type="button" onClick={() => setShowForgotPassword(true)} className="text-muted-foreground hover:text-foreground underline underline-offset-4 decoration-border font-medium text-xs transition-colors">
               Forgot password?
             </button>
           </div>
@@ -229,13 +229,19 @@ function LoginCard() {
 
         <button
           type="submit"
-          className="mx-auto block rounded-lg bg-primary px-6 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover active:scale-[0.98] transition-all"
+          className="w-full rounded-lg bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover active:scale-[0.99] transition-colors"
         >
           Sign in
         </button>
       </motion.form>
 
-      <div className="mt-5">
+      <div className="my-5 flex items-center gap-3">
+        <span className="h-px flex-1 bg-border" aria-hidden="true" />
+        <span className="text-xs text-muted-foreground">or</span>
+        <span className="h-px flex-1 bg-border" aria-hidden="true" />
+      </div>
+
+      <div>
         <GoogleSignInButton mode="signin" />
       </div>
 
@@ -286,14 +292,17 @@ function ForgotPasswordModal({ onClose }: { onClose: () => void }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 mobile-sheet-backdrop"
     >
       <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
+        initial={{ scale: 0.96, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.9, opacity: 0 }}
-        className="bg-card border border-border rounded-2xl p-6 w-full max-w-md shadow-xl"
+        exit={{ scale: 0.96, opacity: 0 }}
+        className="bg-card border border-border rounded-2xl p-6 w-full max-w-md shadow-xl mobile-sheet overflow-y-auto"
       >
+        <div className="flex justify-center pb-3 md:hidden" aria-hidden="true">
+          <span className="h-1 w-10 rounded-full bg-border" />
+        </div>
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-xl font-bold text-foreground">
             {isSuccess ? 'Check Your Email' : 'Reset Password'}
@@ -307,12 +316,22 @@ function ForgotPasswordModal({ onClose }: { onClose: () => void }) {
         </div>
 
         {isSuccess ? (
-          <div className="text-center">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#58B884]/15 flex items-center justify-center">
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+            className="text-center"
+          >
+            <motion.div
+              initial={{ scale: 0.7, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+              className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#58B884]/15 border border-[#58B884]/35 flex items-center justify-center"
+            >
               <svg className="w-8 h-8 text-[#58B884]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
-            </div>
+            </motion.div>
             <p className="text-muted-foreground mb-4">
               If an account with that email exists, we've sent password reset instructions to your email address.
             </p>
@@ -322,7 +341,7 @@ function ForgotPasswordModal({ onClose }: { onClose: () => void }) {
             >
               Close
             </button>
-          </div>
+          </motion.div>
         ) : (
           <form onSubmit={handleSubmit}>
             <p className="text-muted-foreground text-sm mb-4">
@@ -448,8 +467,8 @@ function RegisterCard() {
   return (
     <div className="rounded-xl border border-border bg-card p-6 sm:p-8 shadow-sm">
       <div className="mb-6">
-        <h2 className="text-xl font-bold text-foreground">Create account</h2>
-        <p className="text-muted-foreground text-sm mt-1">Register to start your internship application.</p>
+        <h2 className="text-xl font-medium tracking-tight text-foreground">Create account</h2>
+        <p className="text-muted-foreground text-sm mt-1">Register to start your internship application</p>
       </div>
 
       <motion.form onSubmit={handleSubmit(onSubmit, onInvalid)} animate={shake} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -605,10 +624,12 @@ function RegisterCard() {
           <div className="mt-2 flex items-center gap-2">
             <div className="flex flex-1 gap-1">
               {rules.map((r, i) => (
-                <span key={r.label} className={`h-1 flex-1 rounded-full ${i < strength ? "bg-emerald-500" : "bg-muted"}`} />
+                <span key={r.label} className={`h-1 flex-1 rounded-full transition-colors ${i < strength ? "bg-[#58B884]" : "bg-muted"}`} />
               ))}
             </div>
-            <span className="text-[11px] text-muted-foreground">{strengthLabel}</span>
+            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+              {strength}/5{strengthLabel ? ` · ${strengthLabel}` : ""}
+            </span>
           </div>
         </div>
 
@@ -646,7 +667,7 @@ function RegisterCard() {
               {...register("agree", { required: "You must agree to the Terms & Conditions and Privacy Policy" })}
             />
             <span className="text-muted-foreground">
-              I agree to the <Link href="/terms" className="text-primary hover:underline font-medium">Terms &amp; Conditions</Link> and <Link href="/privacy" className="text-primary hover:underline font-medium">Privacy Policy</Link>
+              I agree to the <Link href="/terms" className="text-foreground underline underline-offset-4 decoration-border hover:text-primary font-medium transition-colors">Terms &amp; Conditions</Link> and <Link href="/privacy" className="text-foreground underline underline-offset-4 decoration-border hover:text-primary font-medium transition-colors">Privacy Policy</Link>
             </span>
           </label>
           {errors.agree && <p className="mt-1.5 text-xs text-red-500">{errors.agree.message as string}</p>}

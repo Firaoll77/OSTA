@@ -2,10 +2,10 @@
 @import "@flaticon/flaticon-uicons/css/all/all";
 
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Sora', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Sora', 'Public Sans', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Sora', Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -60,10 +60,110 @@ h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
 }
 
-/* Keep browser select/option legible */
-select, option {
+/* Enhanced dark-theme select menus */
+select {
+  color-scheme: dark;
+  appearance: none;
+  -webkit-appearance: none;
   background-color: var(--card);
   color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23B5B3B0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem 1rem;
+  padding-right: 2.25rem !important;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+select:hover:not(:disabled) {
+  border-color: rgba(240, 239, 238, 0.26);
+}
+
+select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(253, 123, 65, 0.22);
+}
+
+select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+option {
+  background-color: #222529;
+  color: var(--foreground);
+  padding: 0.5rem 0.75rem;
+}
+
+/* ─── Mobile-Native Helpers ───────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  /* 9. Dropdowns use native OS pickers on phones */
+  select {
+    appearance: auto;
+    -webkit-appearance: menulist;
+    background-image: none;
+    padding-right: 0.75rem !important;
+    font-size: 16px;
+  }
+
+  /* 5. Horizontal scroll row that cuts off the last card so people know to swipe */
+  .mobile-peek-row {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+  }
+  .mobile-peek-row::-webkit-scrollbar {
+    display: none;
+  }
+  .mobile-peek-row > * {
+    flex: 0 0 80%;
+    scroll-snap-align: start;
+  }
+
+  /* 3. Bottom sheet presentation for popups/modals on phones */
+  .mobile-sheet-backdrop {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+  .mobile-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    border-top-left-radius: 1.25rem !important;
+    border-top-right-radius: 1.25rem !important;
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom)) !important;
+    max-height: 92svh !important;
+    animation: mobile-sheet-up 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes mobile-sheet-up {
+  from { transform: translateY(100%); opacity: 0.85; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* 1. Prevent accidental text selection during press-and-hold on touch */
+.press-hold-target {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+/* 7. Always allow OS vertical scroll & left-edge swipe-to-go-back */
+main {
+  touch-action: pan-y;
 }
 
 .nextjs-toast-errors,
@@ -113,22 +213,24 @@ nextjs-portal {
 
 /* ─── Calcite Admin Theme ─────────────────────────────────────────────────── */
 .admin-shell {
-  --adm-bg:          #1B1D20;
-  --adm-surface:     #26292D;
-  --adm-surface-2:   #3C4044;
-  --adm-border:      rgba(221, 220, 219, 0.14);
-  --adm-text:        #F0EFEE;
-  --adm-text-muted:  #C4C2C0;
-  --adm-text-dim:    #8D8B89;
-  --adm-accent:      #FD7B41;
-  --adm-accent-hover:#E9682F;
-  --adm-peach:       #EDBF9B;
-  --adm-green:       #58B884;
-  --adm-shadow-card: rgba(0,0,0,.28) 0px 0px 2px 0px, rgba(0,0,0,.18) 0px 12px 24px -4px;
-  --adm-shadow-pop:  rgba(0,0,0,.26) 0px 8px 16px 0px;
-  --adm-radius:      8px;
-  --adm-radius-card: 16px;
-  --adm-font:        'Inter', ui-sans-serif, system-ui, sans-serif;
+  --adm-bg:           #1B1D20;
+  --adm-surface:      #222529;
+  --adm-surface-2:    #2C3035;
+  --adm-border:       rgba(240, 239, 238, 0.08);
+  --adm-border-strong:rgba(240, 239, 238, 0.14);
+  --adm-text:         #F0EFEE;
+  --adm-text-muted:   #C0BEB9;
+  --adm-text-dim:     #9C9A96;
+  --adm-accent:       #FD7B41;
+  --adm-accent-hover: #E9682F;
+  --adm-peach:        #EDBF9B;
+  --adm-green:        #58B884;
+  --adm-red:          #E05A47;
+  --adm-shadow-card:  none;
+  --adm-shadow-pop:   rgba(0, 0, 0, 0.4) 0px 12px 28px -4px;
+  --adm-radius:       8px;
+  --adm-radius-card:  12px;
+  --adm-font:         'Public Sans', ui-sans-serif, system-ui, sans-serif;
 
   font-family: var(--adm-font);
   background-color: var(--adm-bg);

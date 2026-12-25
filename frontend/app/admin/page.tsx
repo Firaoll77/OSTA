@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import api from '../../lib/api';
 import AdminLayout from '../../components/AdminLayout';
+import { PullToRefresh } from '@/components/MobilePrimitives';
 
 interface Activity {
   id: string;
@@ -11,6 +13,15 @@ interface Activity {
   description: string;
   timestamp: string;
 }
+
+const STATUS_ROWS = [
+  { key: 'submitted',             label: 'Pending review', color: '#EDBF9B', href: '/admin/applications?status=submitted' },
+  { key: 'under_review',          label: 'Under review',   color: '#C0BEB9', href: '/admin/applications?status=under_review' },
+  { key: 'requested_more_docs',   label: 'More docs',      color: '#9C9A96', href: '/admin/applications?status=requested_more_docs' },
+  { key: 'pending_letter_upload', label: 'Need letter',    color: '#D9A679', href: '/admin/applications?status=pending_letter_upload' },
+  { key: 'approved',              label: 'Approved',       color: '#58B884', href: '/admin/applications?status=approved' },
+  { key: 'rejected',              label: 'Rejected',       color: '#E05A47', href: '/admin/applications?status=rejected' },
+] as const;
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<any>(null);
@@ -36,217 +47,472 @@ export default function AdminDashboardPage() {
 
   const fetchActivities = async () => {
     try {
-      const r = await api.get('/admin/activities?limit=5');
+      const r = await api.get('/admin/activities?limit=6');
       setActivities(r.data.activities || []);
     } catch {}
   };
 
+  const byStatus: Record<string, number> = stats?.byStatus || {};
   const total = stats
-    ? Object.values(stats.byStatus || {}).reduce((a: number, b: unknown) => a + (typeof b === 'number' ? b : 0), 0)
+    ? Object.values(byStatus).reduce((a: number, b: unknown) => a + (typeof b === 'number' ? b : 0), 0)
     : 0;
+  const pending = stats?.pending ?? 0;
+  const needLetter = byStatus.pending_letter_upload ?? 0;
+  const approved = byStatus.approved ?? 0;
+  const rejected = byStatus.rejected ?? 0;
+  const decided = approved + rejected;
+  const remaining = Math.max(0, total - decided);
+  const approvalRate = total > 0 ? Math.round((approved / total) * 100) : 0;
+
+  // Von Restorff: ONE primary accent button on the entire Overview screen
+  const primaryAction = (
+    <Link
+      href={pending > 0 ? '/admin/review' : '/admin/applications'}
+      className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground text-base font-medium transition-[background-color,transform] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FD7B41]/40"
+    >
+      {pending > 0 ? `Review pending (${pending.toLocaleString()})` : 'View all applications'}
+    </Link>
+  );
 
   return (
-    <AdminLayout title="Overview" description="Monitor applications, fields, and system activity.">
-
+    <AdminLayout
+      title="Overview"
+      description="Applications, placements, and review progress"
+      action={loading ? undefined : primaryAction}
+    >
       {error && (
-        <div className="rounded-xl px-4 py-3 text-sm"
-             style={{ backgroundColor: 'rgba(255,86,48,.12)', color: '#ff5630', border: '1px solid rgba(255,86,48,.3)' }}>
+        <div
+          className="rounded-lg px-4 py-3 text-base"
+          style={{
+            backgroundColor: 'rgba(224,90,71,0.1)',
+            color: 'var(--adm-red)',
+            border: '1px solid rgba(224,90,71,0.28)',
+          }}
+        >
           {error}
         </div>
       )}
 
-      {/* ── Stat cards ────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <PullToRefresh onRefresh={async () => { await Promise.all([fetchStats(), fetchActivities()]); }} className="space-y-6">
+      {/* Stat row: peeking horizontal swipe row on phones, 4-col grid on desktop */}
+      <div className="mobile-peek-row grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          title="Total Applications"
+          label="Total applications"
           value={loading ? null : total}
-          icon="fi-rr-document"
-          accent="#FD7B41"
-          shadow="rgba(253,123,65,.22) 0px 8px 16px 0px"
+          meta="All submitted records"
+          href="/admin/applications"
         />
         <StatCard
-          title="Pending Review"
-          value={loading ? null : (stats?.pending ?? 0)}
-          icon="fi-rr-clock"
-          accent="#EDBF9B"
-          shadow="rgba(237,191,155,.22) 0px 8px 16px 0px"
+          label="Pending review"
+          value={loading ? null : pending}
+          meta={total > 0 ? `${Math.round((pending / total) * 100)}% of total` : 'Waiting for review'}
+          dotColor="#EDBF9B"
+          href="/admin/applications?status=submitted"
         />
         <StatCard
-          title="Approved"
-          value={loading ? null : (stats?.byStatus?.approved ?? 0)}
-          icon="fi-rr-check-circle"
-          accent="#58B884"
-          shadow="rgba(88,184,132,.22) 0px 8px 16px 0px"
+          label="Approved"
+          value={loading ? null : approved}
+          meta={total > 0 ? `${approvalRate}% approval rate` : 'No decisions yet'}
+          dotColor="#58B884"
+          href="/admin/applications?status=approved"
         />
         <StatCard
-          title="Rejected"
-          value={loading ? null : (stats?.byStatus?.rejected ?? 0)}
-          icon="fi-rr-ban"
-          accent="#ff5630"
-          shadow="rgba(255,86,48,.24) 0px 8px 16px 0px"
+          label="Rejected"
+          value={loading ? null : rejected}
+          meta={total > 0 ? `${Math.round((rejected / total) * 100)}% of total` : 'No rejections'}
+          dotColor="#E05A47"
+          href="/admin/applications?status=rejected"
         />
       </div>
 
-      {/* ── Lower two-col ─────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <QuickActions />
-        <RecentActivity activities={activities} />
+      {/* Main focal moment: review progress pipeline (Zeigarnik) + focused queue (Hick's Law) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-7">
+          <StatusBreakdown byStatus={byStatus} total={total} decided={decided} remaining={remaining} loading={loading} />
+        </div>
+        <div className="lg:col-span-5">
+          <ActionQueue pending={pending} needLetter={needLetter} loading={loading} />
+        </div>
       </div>
 
+      {/* Activity log */}
+      <RecentActivity activities={activities} loading={loading} />
+      </PullToRefresh>
     </AdminLayout>
   );
 }
 
 // ─── StatCard ────────────────────────────────────────────────────────────────
 function StatCard({
-  title,
+  label,
   value,
-  icon,
-  accent,
-  shadow,
+  meta,
+  dotColor,
+  href,
 }: {
-  title: string;
+  label: string;
   value: number | null;
-  icon: string;
-  accent: string;
-  shadow: string;
+  meta: string;
+  dotColor?: string;
+  href: string;
 }) {
   return (
-    <div
-      className="rounded-2xl p-5 flex items-center justify-between gap-4"
+    <Link
+      href={href}
+      className="group rounded-xl p-5 flex flex-col justify-between gap-3 transition-[border-color,background-color,transform] active:scale-[0.98] hover:border-[#F0EFEE]/20 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FD7B41]"
       style={{
         backgroundColor: 'var(--adm-surface)',
-        boxShadow: 'var(--adm-shadow-card)',
+        border: '1px solid var(--adm-border)',
         borderRadius: 'var(--adm-radius-card)',
       }}
     >
+      <div className="flex items-center gap-2">
+        {dotColor && (
+          <span
+            className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+            style={{ backgroundColor: dotColor }}
+            aria-hidden="true"
+          />
+        )}
+        <p className="text-sm font-medium" style={{ color: 'var(--adm-text-muted)' }}>
+          {label}
+        </p>
+      </div>
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest mb-2"
-           style={{ color: 'var(--adm-text-muted)', letterSpacing: '0.08em' }}>
-          {title}
-        </p>
-        <p className="text-3xl font-semibold" style={{ color: 'var(--adm-text)', fontWeight: 600 }}>
+        <p
+          className="text-3xl font-medium tracking-tight tabular-nums leading-none"
+          style={{ color: 'var(--adm-text)' }}
+        >
           {value === null ? (
-            <span className="inline-block w-12 h-8 rounded-lg animate-pulse" style={{ backgroundColor: 'var(--adm-surface-2)' }} />
-          ) : value}
+            <span
+              className="inline-block w-14 h-7 rounded"
+              style={{ backgroundColor: 'var(--adm-surface-2)' }}
+            />
+          ) : (
+            value.toLocaleString()
+          )}
+        </p>
+        <p className="text-xs mt-2 tabular-nums" style={{ color: 'var(--adm-text-dim)' }}>
+          {meta}
         </p>
       </div>
-      <div
-        className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
-        style={{ backgroundColor: `${accent}1a`, boxShadow: shadow }}
-      >
-        <i className={`fi ${icon} text-xl`} style={{ color: accent }} />
-      </div>
-    </div>
+    </Link>
   );
 }
 
-// ─── QuickActions ─────────────────────────────────────────────────────────────
-const ACTIONS = [
-  { href: '/admin/review',                              label: 'Review Pending Applications',  icon: 'fi-rr-clock' },
-  { href: '/admin/fields',                              label: 'Manage Internship Fields',     icon: 'fi-rr-briefcase' },
-  { href: '/admin/applications?status=pending_letter_upload', label: 'Upload Pending Letters', icon: 'fi-rr-upload' },
-  { href: '/admin/applications',                        label: 'View All Applications',        icon: 'fi-rr-document' },
-  { href: '/admin/announcements',                       label: 'Post Announcement',            icon: 'fi-rr-megaphone' },
-  { href: '/admin/students',                            label: 'Manage Students',              icon: 'fi-rr-users' },
-];
+// ─── StatusBreakdown (Zeigarnik progress + clickable stages) ─────────────────
+function StatusBreakdown({
+  byStatus,
+  total,
+  decided,
+  remaining,
+  loading,
+}: {
+  byStatus: Record<string, number>;
+  total: number;
+  decided: number;
+  remaining: number;
+  loading: boolean;
+}) {
+  const rows = STATUS_ROWS.map((row) => ({
+    ...row,
+    count: byStatus[row.key] ?? 0,
+  }));
+  const decidedPct = total > 0 ? Math.round((decided / total) * 100) : 0;
 
-function QuickActions() {
   return (
-    <div
-      className="rounded-2xl p-5"
+    <section
+      className="rounded-xl p-5 h-full flex flex-col"
       style={{
         backgroundColor: 'var(--adm-surface)',
-        boxShadow: 'var(--adm-shadow-card)',
+        border: '1px solid var(--adm-border)',
         borderRadius: 'var(--adm-radius-card)',
       }}
     >
-      <h2 className="text-base font-semibold mb-4" style={{ color: 'var(--adm-text)', fontWeight: 600 }}>
-        Quick Actions
-      </h2>
-      <div className="space-y-1">
-        {ACTIONS.map(a => (
-          <Link
-            key={a.href}
-            href={a.href}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors"
-            style={{ color: 'var(--adm-text)', borderRadius: 'var(--adm-radius)' }}
-            onMouseEnter={e => {
-              e.currentTarget.style.backgroundColor = 'rgba(253,123,65,.10)';
-              e.currentTarget.style.color = 'var(--adm-accent)';
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.backgroundColor = 'transparent';
-              e.currentTarget.style.color = 'var(--adm-text)';
-            }}
-          >
-            <i className={`fi ${a.icon} text-base flex-shrink-0`} style={{ width: 18, textAlign: 'center' }} />
-            {a.label}
-            <i className="fi fi-rr-angle-right text-xs ml-auto opacity-40" />
-          </Link>
-        ))}
+      <div className="flex items-baseline justify-between gap-4 mb-5">
+        <div>
+          <h2 className="text-base font-medium" style={{ color: 'var(--adm-text)' }}>
+            Application pipeline
+          </h2>
+          <p className="text-sm mt-0.5 tabular-nums" style={{ color: 'var(--adm-text-dim)' }}>
+            {loading
+              ? 'Loading review progress'
+              : total === 0
+                ? 'No applications yet'
+                : remaining === 0
+                  ? `All ${total.toLocaleString()} applications decided`
+                  : `${decided.toLocaleString()} of ${total.toLocaleString()} decided · ${remaining.toLocaleString()} left`}
+          </p>
+        </div>
+        <span
+          className="text-sm font-mono tabular-nums flex-shrink-0"
+          style={{ color: remaining === 0 && total > 0 ? '#58B884' : 'var(--adm-text-muted)' }}
+        >
+          {loading ? '—' : `${decidedPct}%`}
+        </span>
       </div>
-    </div>
+
+      {/* Single stacked proportion bar */}
+      <div
+        className="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5 mb-5"
+        style={{ backgroundColor: 'var(--adm-bg)' }}
+        aria-hidden="true"
+      >
+        {total > 0 &&
+          rows.map((row) =>
+            row.count > 0 ? (
+              <div
+                key={row.key}
+                className="transition-[width] duration-700 ease-out"
+                style={{
+                  width: `${(row.count / total) * 100}%`,
+                  backgroundColor: row.color,
+                }}
+              />
+            ) : null
+          )}
+      </div>
+
+      {/* Clickable stage rows (min 44px tap target) */}
+      <div className="space-y-1 flex-1">
+        {rows.map((row) => {
+          const pct = total > 0 ? (row.count / total) * 100 : 0;
+          return (
+            <Link
+              key={row.key}
+              href={row.href}
+              className="grid grid-cols-[136px_1fr_68px] sm:grid-cols-[156px_1fr_80px] items-center gap-3 min-h-[44px] px-2 -mx-2 rounded-lg transition-[background-color,transform] active:scale-[0.99] hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FD7B41]"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                  style={{ backgroundColor: row.color }}
+                  aria-hidden="true"
+                />
+                <span className="text-sm truncate" style={{ color: 'var(--adm-text-muted)' }}>
+                  {row.label}
+                </span>
+              </div>
+              <div
+                className="h-1.5 rounded-full overflow-hidden"
+                style={{ backgroundColor: 'var(--adm-bg)' }}
+              >
+                <div
+                  className="h-full rounded-full transition-[width] duration-700 ease-out"
+                  style={{
+                    width: `${pct}%`,
+                    backgroundColor: row.count > 0 ? row.color : 'transparent',
+                  }}
+                />
+              </div>
+              <div className="text-right font-mono text-xs tabular-nums" style={{ color: 'var(--adm-text)' }}>
+                {loading ? '—' : row.count.toLocaleString()}
+                <span className="ml-1.5" style={{ color: 'var(--adm-text-dim)' }}>
+                  {loading ? '' : `${Math.round(pct)}%`}
+                </span>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
-// ─── RecentActivity ───────────────────────────────────────────────────────────
-const ACTIVITY_ICONS: Record<string, { icon: string; color: string }> = {
-  application_approved:  { icon: 'fi-rr-check-circle', color: '#58B884' },
-  application_submitted: { icon: 'fi-rr-document',     color: '#FD7B41' },
-  application_rejected:  { icon: 'fi-rr-ban',          color: '#ff5630' },
-  field_created:         { icon: 'fi-rr-briefcase',    color: '#EDBF9B' },
+// ─── ActionQueue (Hick's Law + Peak-end celebration) ─────────────────────────
+function ActionQueue({
+  pending,
+  needLetter,
+  loading,
+}: {
+  pending: number;
+  needLetter: number;
+  loading: boolean;
+}) {
+  const tasks = [
+    {
+      href: '/admin/review',
+      label: 'Review pending applications',
+      count: pending,
+      dot: '#EDBF9B',
+    },
+    {
+      href: '/admin/applications?status=pending_letter_upload',
+      label: 'Upload pending letters',
+      count: needLetter,
+      dot: '#D9A679',
+    },
+  ].filter((t) => t.count > 0);
+
+  const allCaughtUp = !loading && tasks.length === 0;
+
+  return (
+    <section
+      className="rounded-xl p-5 h-full flex flex-col"
+      style={{
+        backgroundColor: 'var(--adm-surface)',
+        border: '1px solid var(--adm-border)',
+        borderRadius: 'var(--adm-radius-card)',
+      }}
+    >
+      <div className="mb-4">
+        <h2 className="text-base font-medium" style={{ color: 'var(--adm-text)' }}>
+          Needs attention
+        </h2>
+        <p className="text-sm mt-0.5" style={{ color: 'var(--adm-text-dim)' }}>
+          {loading
+            ? 'Checking review queue'
+            : allCaughtUp
+              ? 'Queue is clear'
+              : 'Items waiting for your decision'}
+        </p>
+      </div>
+
+      {loading ? (
+        <div className="space-y-2 flex-1">
+          <div className="h-11 rounded-lg" style={{ backgroundColor: 'var(--adm-bg)' }} />
+          <div className="h-11 rounded-lg" style={{ backgroundColor: 'var(--adm-bg)' }} />
+        </div>
+      ) : allCaughtUp ? (
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="flex-1 flex flex-col items-center justify-center text-center py-8 px-4 rounded-lg"
+          style={{ backgroundColor: 'var(--adm-bg)', border: '1px solid var(--adm-border)' }}
+        >
+          <motion.div
+            initial={{ scale: 0.65, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+            className="w-12 h-12 rounded-full flex items-center justify-center mb-3"
+            style={{ backgroundColor: 'rgba(88,184,132,0.14)', border: '1px solid rgba(88,184,132,0.35)' }}
+          >
+            <svg className="w-6 h-6 text-[#58B884]" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+            </svg>
+          </motion.div>
+          <p className="text-base font-medium" style={{ color: 'var(--adm-text)' }}>
+            All caught up
+          </p>
+          <p className="text-sm mt-1" style={{ color: 'var(--adm-text-dim)' }}>
+            No pending applications or missing letters
+          </p>
+        </motion.div>
+      ) : (
+        <div className="space-y-2 flex-1">
+          {tasks.map((t) => (
+            <Link
+              key={t.href}
+              href={t.href}
+              className="flex items-center gap-3 min-h-[48px] px-3.5 rounded-lg border transition-[background-color,border-color,transform] active:scale-[0.98] hover:border-[#F0EFEE]/20 hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FD7B41]"
+              style={{
+                backgroundColor: 'var(--adm-bg)',
+                borderColor: 'var(--adm-border)',
+              }}
+            >
+              <span
+                className="w-2 h-2 rounded-full flex-shrink-0"
+                style={{ backgroundColor: t.dot }}
+                aria-hidden="true"
+              />
+              <span className="text-sm font-medium flex-1 truncate" style={{ color: 'var(--adm-text)' }}>
+                {t.label}
+              </span>
+              <span
+                className="font-mono text-xs tabular-nums px-2 py-0.5 rounded-md flex-shrink-0"
+                style={{ backgroundColor: 'var(--adm-surface-2)', color: 'var(--adm-text)' }}
+              >
+                {t.count.toLocaleString()}
+              </span>
+              <i
+                className="fi fi-rr-angle-right text-xs flex-shrink-0"
+                style={{ color: 'var(--adm-text-dim)' }}
+                aria-hidden="true"
+              />
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {/* Single quiet secondary link instead of repeating the whole sidebar */}
+      <div className="mt-4 pt-4 border-t" style={{ borderColor: 'var(--adm-border)' }}>
+        <Link
+          href="/admin/fields"
+          className="inline-flex items-center justify-center w-full min-h-[44px] px-4 rounded-lg border text-sm font-medium transition-[background-color,transform] active:scale-[0.98] hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FD7B41]"
+          style={{ borderColor: 'var(--adm-border)', color: 'var(--adm-text)' }}
+        >
+          Manage internship fields
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+// ─── RecentActivity ──────────────────────────────────────────────────────────
+const ACTIVITY_DOTS: Record<string, string> = {
+  application_approved:  '#58B884',
+  application_submitted: '#EDBF9B',
+  application_rejected:  '#E05A47',
+  field_created:         '#C0BEB9',
 };
 
 function formatTimeAgo(ts: string) {
   const diff = Date.now() - new Date(ts).getTime();
-  const mins  = Math.floor(diff / 60000);
+  const mins = Math.floor(diff / 60000);
   const hours = Math.floor(diff / 3600000);
-  const days  = Math.floor(diff / 86400000);
-  if (mins < 1)  return 'Just now';
+  const days = Math.floor(diff / 86400000);
+  if (mins < 1) return 'Just now';
   if (mins < 60) return `${mins}m ago`;
   if (hours < 24) return `${hours}h ago`;
   return `${days}d ago`;
 }
 
-function RecentActivity({ activities }: { activities: Activity[] }) {
+function RecentActivity({ activities, loading }: { activities: Activity[]; loading: boolean }) {
   return (
-    <div
-      className="rounded-2xl p-5"
+    <section
+      className="rounded-xl p-5"
       style={{
         backgroundColor: 'var(--adm-surface)',
-        boxShadow: 'var(--adm-shadow-card)',
+        border: '1px solid var(--adm-border)',
         borderRadius: 'var(--adm-radius-card)',
       }}
     >
-      <h2 className="text-base font-semibold mb-4" style={{ color: 'var(--adm-text)', fontWeight: 600 }}>
-        Recent Activity
-      </h2>
+      <div className="flex items-baseline justify-between gap-4 mb-3">
+        <h2 className="text-base font-medium" style={{ color: 'var(--adm-text)' }}>
+          Recent activity
+        </h2>
+        <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--adm-text-dim)' }}>
+          {loading ? '—' : `${activities.length} events`}
+        </span>
+      </div>
 
       {activities.length === 0 ? (
-        <div className="py-10 text-center text-sm" style={{ color: 'var(--")' }}>
+        <div className="py-8 text-center text-sm" style={{ color: 'var(--adm-text-dim)' }}>
           No recent activity
         </div>
       ) : (
-        <div className="space-y-1">
-          {activities.map(a => {
-            const cfg = ACTIVITY_ICONS[a.type] ?? { icon: 'fi-rr-info', color: '#637381' };
+        <div className="divide-y" style={{ borderColor: 'var(--adm-border)' }}>
+          {activities.map((a) => {
+            const dot = ACTIVITY_DOTS[a.type] ?? '#9C9A96';
             return (
               <div
                 key={a.id}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg"
-                style={{ borderRadius: 'var(--adm-radius)' }}
+                className="flex items-center gap-3 min-h-[44px] py-2"
+                style={{ borderColor: 'var(--adm-border)' }}
               >
-                <div
-                  className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-                  style={{ backgroundColor: `${cfg.color}1a` }}
-                >
-                  <i className={`fi ${cfg.icon} text-sm`} style={{ color: cfg.color }} />
-                </div>
+                <span
+                  className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                  style={{ backgroundColor: dot }}
+                  aria-hidden="true"
+                />
                 <p className="flex-1 text-sm min-w-0 truncate" style={{ color: 'var(--adm-text)' }}>
                   {a.description}
                 </p>
-                <span className="text-xs flex-shrink-0" style={{ color: 'var(--")' }}>
+                <span
+                  className="text-xs font-mono tabular-nums flex-shrink-0"
+                  style={{ color: 'var(--adm-text-dim)' }}
+                >
                   {formatTimeAgo(a.timestamp)}
                 </span>
               </div>
@@ -254,6 +520,6 @@ function RecentActivity({ activities }: { activities: Activity[] }) {
           })}
         </div>
       )}
-    </div>
+    </section>
   );
 }

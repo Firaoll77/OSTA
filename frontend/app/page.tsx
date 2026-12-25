@@ -204,7 +204,7 @@ export default function Home() {
             </h2>
             <Link
               href="/announcements"
-              className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+              className="text-sm font-medium text-foreground/80 underline-offset-4 hover:text-primary hover:underline transition-colors"
             >
               {t("viewAll")} →
             </Link>
@@ -275,7 +275,7 @@ export default function Home() {
               </p>
               <Link
                 href="/faq"
-                className="mt-6 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+                className="mt-6 inline-block text-sm font-medium text-foreground/80 underline-offset-4 hover:text-primary hover:underline transition-colors"
               >
                 {t("viewAllFaqs")} →
               </Link>
@@ -346,7 +346,7 @@ export default function Home() {
 
               <div className="grid grid-cols-1 gap-4 border-y border-border py-5 sm:grid-cols-2">
                 <div>
-                  <div className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
+                  <div className="text-xs font-medium text-muted-foreground">
                     {t("officeAddressLabel")}
                   </div>
                   <p className="mt-1 text-sm text-foreground">
@@ -354,7 +354,7 @@ export default function Home() {
                   </p>
                 </div>
                 <div>
-                  <div className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
+                  <div className="text-xs font-medium text-muted-foreground">
                     {t("email")}
                   </div>
                   <p className="mt-1 text-sm text-foreground">contact@osta.gov.et</p>

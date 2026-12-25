@@ -19,7 +19,7 @@ const STATUS_MAP: Record<string, { label: string; dot: string; text: string }> =
   pending_letter_upload:  { label: "Need Letter",  dot: "#ff7849", text: "#ff7849" },
   approved:               { label: "Approved",     dot: "#58B884", text: "#58B884" },
   rejected:               { label: "Rejected",     dot: "#ff5630", text: "#ff5630" },
-  requested_more_docs:    { label: "More Docs",    dot: "#7635dc", text: "#7635dc" },
+  requested_more_docs:    { label: "More Docs",    dot: "#B5B3B0", text: "#B5B3B0" },
 };
 
 function StatusBadge({ status }: { status: string }) {
@@ -258,13 +258,12 @@ function AdminApplicationsContent() {
              style={{ backgroundColor: "var(--adm-surface)", boxShadow: "var(--adm-shadow-card)" }}>
 
           {/* Table header */}
-          <div className="hidden lg:grid px-5 py-3 text-xs font-semibold uppercase tracking-widest"
+          <div className="hidden lg:grid px-5 py-3 text-xs font-medium"
                style={{
-                 color: "var(--adm-text-muted)",
+                 color: "var(--adm-text-dim)",
                  borderBottom: "1px solid var(--adm-border)",
                  backgroundColor: "var(--adm-bg)",
                  gridTemplateColumns: isPendingTab ? "2fr 2fr 1fr 1fr 1fr" : "2fr 2fr 1fr 1fr 80px",
-                 letterSpacing: "0.08em",
                }}>
             <span>Student</span>
             <span>University</span>
@@ -476,8 +475,8 @@ function ReviewPanel({
     <div className="space-y-4">
       {/* Documents */}
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest mb-2"
-           style={{ color: "var(--adm-text-muted)", letterSpacing: "0.08em" }}>
+        <p className="text-xs font-medium mb-2"
+           style={{ color: "var(--adm-text-dim)" }}>
           Documents
         </p>
         {!docs && (

@@ -4,6 +4,7 @@ const morgan = require('morgan');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const path = require('path');
+const dns = require('dns');
 
 const authRoutes = require('./routes/auth');
 const appRoutes = require('./routes/applications');
@@ -61,7 +62,17 @@ const PORT = process.env.PORT || 4000;
 
 async function start() {
   const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/osta_internships';
-  await mongoose.connect(mongoUri, { useNewUrlParser: true, useUnifiedTopology: true });
+  try {
+    await mongoose.connect(mongoUri, { useNewUrlParser: true, useUnifiedTopology: true });
+  } catch (err) {
+    if (err?.syscall === 'querySrv' && ['ECONNREFUSED', 'ETIMEOUT', 'ESERVFAIL', 'ENOTFOUND'].includes(err?.code)) {
+      console.warn(`System DNS failed SRV lookup (${err.code}); retrying with fallback DNS (8.8.8.8, 1.1.1.1)...`);
+      dns.setServers(['8.8.8.8', '1.1.1.1']);
+      await mongoose.connect(mongoUri, { useNewUrlParser: true, useUnifiedTopology: true });
+    } else {
+      throw err;
+    }
+  }
   console.log('Connected to MongoDB:', mongoUri);
   app.listen(PORT, () => console.log(`Server listening on port ${PORT}`));
 }

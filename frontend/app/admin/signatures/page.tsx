@@ -107,8 +107,8 @@ export default function AdminSignaturePage() {
 
   return (
     <AdminLayout 
-      title="Digital Signature Management" 
-      description="Upload and manage your digital signature for signing student documents"
+      title="Digital signatures" 
+      description="Upload and manage your signature for student approval letters"
     >
       <Toaster position="top-center" reverseOrder={false} />
 
@@ -189,8 +189,8 @@ export default function AdminSignaturePage() {
             </div>
 
             <div>
-              <p className="text-lg font-medium text-foreground">
-                {isUploading ? 'Uploading...' : 'Drop your signature file here'}
+              <p className="text-sm font-medium text-foreground">
+                {isUploading ? 'Uploading…' : 'Drop your signature file here'}
               </p>
               <p className="text-sm text-muted-foreground">
                 or click to browse files
@@ -206,9 +206,9 @@ export default function AdminSignaturePage() {
       </div>
 
       {/* Instructions */}
-      <div className="rounded-lg p-6 border border-border bg-card">
-        <h3 className="text-lg font-semibold text-foreground mb-3">
-          Signature Guidelines
+      <div className="rounded-xl p-6 border border-border bg-card max-w-3xl">
+        <h3 className="text-sm font-medium text-foreground mb-3">
+          Signature guidelines
         </h3>
         <div className="space-y-2 text-sm text-muted-foreground">
           <p>• <strong>Image signatures:</strong> Use PNG or JPEG with transparent background for best results</p>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import api from '../../lib/api';
 
 interface Announcement {
@@ -14,10 +15,21 @@ interface Announcement {
   updatedAt: string;
 }
 
+type FilterKey = 'all' | 'high' | 'info' | 'warning' | 'success';
+
+const FILTERS: { key: FilterKey; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'high', label: 'High priority' },
+  { key: 'info', label: 'Notices' },
+  { key: 'warning', label: 'Warnings' },
+  { key: 'success', label: 'Updates' },
+];
+
 export default function AnnouncementsPage() {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<FilterKey>('all');
 
   useEffect(() => {
     fetchAnnouncements();
@@ -25,8 +37,10 @@ export default function AnnouncementsPage() {
 
   const fetchAnnouncements = async () => {
     try {
+      setLoading(true);
+      setError(null);
       const response = await api.get('/announcements');
-      setAnnouncements(response.data.announcements);
+      setAnnouncements(response.data.announcements || []);
     } catch (e: any) {
       setError(e?.response?.data?.error || e.message || 'Failed to load announcements');
     } finally {
@@ -34,142 +48,160 @@ export default function AnnouncementsPage() {
     }
   };
 
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case 'info':    return 'fi-rr-megaphone';
-      case 'warning': return 'fi-rr-triangle-warning';
-      case 'success': return 'fi-rr-check-circle';
-      case 'error':   return 'fi-rr-ban';
-      default:        return 'fi-rr-megaphone';
-    }
-  };
-
-  const getTypeColors = (type: string) => {
-    switch (type) {
-      case 'info':    return 'border-primary/35 bg-card';
-      case 'warning': return 'border-[#EDBF9B]/40 bg-card';
-      case 'success': return 'border-[#58B884]/40 bg-card';
-      case 'error':   return 'border-[#ff5630]/40 bg-card';
-      default:        return 'border-border bg-card';
-    }
-  };
-
-  const getTypeIconColor = (type: string) => {
-    switch (type) {
-      case 'info':    return 'text-primary';
-      case 'warning': return 'text-[#EDBF9B]';
-      case 'success': return 'text-[#58B884]';
-      case 'error':   return 'text-[#ff5630]';
-      default:        return 'text-muted-foreground';
-    }
-  };
-
-  const getPriorityBadge = (priority: string) => {
-    switch (priority) {
-      case 'high':   return 'bg-[#ff5630]/15 text-[#ff5630]';
-      case 'medium': return 'bg-[#EDBF9B]/15 text-[#EDBF9B]';
-      case 'low':    return 'bg-[#58B884]/15 text-[#58B884]';
-      default:       return 'bg-muted text-muted-foreground';
-    }
-  };
+  const filtered = useMemo(() => {
+    if (filter === 'all') return announcements;
+    if (filter === 'high') return announcements.filter((a) => a.priority === 'high');
+    return announcements.filter((a) => a.type === filter);
+  }, [announcements, filter]);
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 space-y-6">
-      {/* Header */}
-      <div className="rounded-xl border border-border bg-card p-6">
-        <div className="flex items-center gap-3">
-          <i className="fi fi-rr-megaphone text-2xl text-primary" />
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Announcements</h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              Latest news and important updates from OSTA.
-            </p>
-          </div>
-        </div>
-      </div>
+    <main className="mx-auto max-w-3xl px-4 sm:px-6 py-12 sm:py-16">
+      {/* Publication header */}
+      <header className="pb-6 border-b border-border">
+        <h1 className="text-3xl sm:text-[34px] font-medium tracking-[-0.02em] text-foreground">
+          Announcements
+        </h1>
+        <p className="mt-2 text-[15px] text-muted-foreground">
+          Updates, deadlines, and placement notices from Oromia Science and Technology Authority.
+        </p>
 
-      {/* Content */}
-      {loading ? (
-        <div className="text-center py-16">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-border border-t-foreground mx-auto"></div>
-          <p className="mt-4 text-sm text-muted-foreground">Loading announcements…</p>
-        </div>
-      ) : error ? (
-        <div className="rounded-xl border border-[#ff5630]/35 bg-card p-6">
-          <div className="flex items-center gap-3 mb-3">
-            <i className="fi fi-rr-triangle-warning text-xl text-[#ff5630]" />
-            <p className="font-medium text-foreground">Failed to load announcements</p>
-          </div>
-          <p className="text-sm text-muted-foreground mb-4">{error}</p>
-          <button
-            onClick={fetchAnnouncements}
-            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary-hover transition-colors"
-          >
-            Try again
-          </button>
-        </div>
-      ) : announcements.length === 0 ? (
-        <div className="rounded-xl border border-border bg-card p-16 text-center">
-          <i className="fi fi-rr-inbox text-4xl text-muted-foreground" />
-          <h3 className="text-base font-semibold text-foreground mt-4 mb-1">No announcements yet</h3>
-          <p className="text-sm text-muted-foreground">Check back later for important updates from OSTA.</p>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {announcements.map((announcement) => (
-            <div
-              key={announcement._id}
-              className={`rounded-xl border-2 p-6 transition-shadow hover:shadow-sm ${getTypeColors(announcement.type)}`}
-            >
-              <div className="flex items-start gap-4">
-                <i className={`fi ${getTypeIcon(announcement.type)} text-xl mt-0.5 flex-shrink-0 ${getTypeIconColor(announcement.type)}`} />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-2">
-                    <h3 className="text-base font-semibold text-foreground">{announcement.title}</h3>
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${getPriorityBadge(announcement.priority)}`}>
-                      {announcement.priority} priority
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground mb-3">
-                    {new Date(announcement.createdAt).toLocaleDateString('en-US', {
-                      year: 'numeric', month: 'long', day: 'numeric',
-                      hour: '2-digit', minute: '2-digit'
-                    })}
-                  </p>
-                  <div
-                    className="text-sm text-foreground leading-relaxed"
-                    dangerouslySetInnerHTML={{ __html: announcement.content.replace(/\n/g, '<br>') }}
-                  />
+        {/* Simple underline tabs — only when there are multiple notices to filter */}
+        {!loading && !error && announcements.length > 1 && (
+          <nav className="mt-6 flex items-center gap-5 overflow-x-auto -mb-[25px]" aria-label="Filter announcements">
+            {FILTERS.map((f) => {
+              const active = filter === f.key;
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  onClick={() => setFilter(f.key)}
+                  className={`pb-3 text-sm whitespace-nowrap border-b-2 transition-colors ${
+                    active
+                      ? 'border-primary text-foreground font-medium'
+                      : 'border-transparent text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
+          </nav>
+        )}
+      </header>
+
+      {/* Notice ledger */}
+      <section>
+        {loading ? (
+          <div className="divide-y divide-border">
+            {[0, 1].map((i) => (
+              <div key={i} className="py-8 grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-3 sm:gap-8">
+                <div className="h-4 w-24 rounded bg-card" />
+                <div className="space-y-3">
+                  <div className="h-5 w-2/3 rounded bg-card" />
+                  <div className="h-4 w-full rounded bg-card" />
+                  <div className="h-4 w-4/5 rounded bg-card" />
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        ) : error ? (
+          <div className="py-12">
+            <p className="text-sm font-medium text-foreground">Could not load announcements.</p>
+            <p className="text-sm text-muted-foreground mt-1">{error}</p>
+            <button
+              onClick={fetchAnnouncements}
+              className="mt-4 text-sm font-medium text-primary hover:underline"
+            >
+              Try again
+            </button>
+          </div>
+        ) : announcements.length === 0 ? (
+          <div className="py-16">
+            <p className="text-[15px] text-foreground">No announcements have been published yet.</p>
+            <p className="text-sm text-muted-foreground mt-1">
+              Deadlines and placement updates will be posted here.
+            </p>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="py-12">
+            <p className="text-sm text-muted-foreground">
+              No notices in this category.{' '}
+              <button
+                type="button"
+                onClick={() => setFilter('all')}
+                className="text-primary hover:underline"
+              >
+                Show all
+              </button>
+            </p>
+          </div>
+        ) : (
+          <div className="divide-y divide-border">
+            {filtered.map((announcement) => {
+              const dateObj = new Date(announcement.createdAt);
+              const isHigh = announcement.priority === 'high';
 
-      {/* Footer */}
-      <div className="rounded-xl border border-border bg-card p-6">
-        <h3 className="text-base font-semibold text-foreground mb-1">Need more help?</h3>
-        <p className="text-sm text-muted-foreground mb-4">
-          For urgent matters or questions, contact us directly.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <a
-            href="/contact"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary-hover transition-colors"
-          >
-            <i className="fi fi-rr-envelope text-sm" />
-            Contact us
-          </a>
-          <a
-            href="/faq"
-            className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg text-sm font-medium text-foreground hover:bg-muted transition-colors"
-          >
-            <i className="fi fi-rr-interrogation text-sm" />
-            View FAQ
-          </a>
+              return (
+                <article
+                  key={announcement._id}
+                  className="py-8 sm:py-10 grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-2 sm:gap-8 items-start"
+                >
+                  <div className="font-mono text-xs tabular-nums text-muted-foreground pt-1">
+                    <time dateTime={announcement.createdAt}>
+                      {dateObj.toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })}
+                    </time>
+                  </div>
+
+                  <div className="min-w-0">
+                    {isHigh && (
+                      <p className="text-xs font-medium text-[#E05A47] mb-1.5">
+                        Important
+                      </p>
+                    )}
+
+                    <h2 className="text-lg sm:text-xl font-medium tracking-[-0.01em] text-foreground leading-snug">
+                      {announcement.title}
+                    </h2>
+
+                    <div
+                      className="mt-3 text-[15px] text-muted-foreground leading-[1.65] max-w-[62ch]"
+                      dangerouslySetInnerHTML={{
+                        __html: announcement.content.replace(/\n/g, '<br>'),
+                      }}
+                    />
+
+                    <div className="mt-5">
+                      <Link
+                        href="/apply"
+                        className="text-sm font-medium text-primary hover:underline"
+                      >
+                        Go to application
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Quiet text footer */}
+      <footer className="pt-8 border-t border-border text-sm text-muted-foreground flex flex-wrap items-center gap-x-6 gap-y-2">
+        <span>Need help with an announcement?</span>
+        <div className="flex items-center gap-5">
+          <Link href="/contact" className="text-foreground hover:text-primary transition-colors underline underline-offset-4 decoration-border hover:decoration-primary">
+            Contact office
+          </Link>
+          <Link href="/faq" className="text-foreground hover:text-primary transition-colors underline underline-offset-4 decoration-border hover:decoration-primary">
+            Read FAQ
+          </Link>
         </div>
-      </div>
+      </footer>
     </main>
   );
 }

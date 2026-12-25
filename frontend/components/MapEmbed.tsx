@@ -22,7 +22,7 @@ export default function MapEmbed({ className = 'min-h-[16rem] w-full' }: MapEmbe
         <iframe
           aria-label="Oromia Science and Technology Authority Location"
           src={GOOGLE_MAPS_EMBED_URL}
-          className="h-full min-h-[16rem] w-full border-0 grayscale contrast-[1.08]"
+          className="h-full min-h-[16rem] w-full border-0"
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
         />

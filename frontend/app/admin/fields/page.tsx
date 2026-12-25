@@ -7,13 +7,13 @@ import { Field } from "@/types";
 import AdminLayout from "@/components/AdminLayout";
 
 const S = {
-  card: { backgroundColor: 'var(--adm-surface)', boxShadow: 'var(--adm-shadow-card)', borderRadius: 16 } as React.CSSProperties,
+  card: { backgroundColor: 'var(--adm-surface)', border: '1px solid var(--adm-border)', borderRadius: 'var(--adm-radius-card)' } as React.CSSProperties,
   textPrimary: { color: 'var(--adm-text)' } as React.CSSProperties,
   textMuted: { color: 'var(--adm-text-muted)' } as React.CSSProperties,
   input: { backgroundColor: 'var(--adm-bg)', border: '1px solid var(--adm-border)', color: 'var(--adm-text)', borderRadius: 8, width: '100%', padding: '8px 12px', fontSize: 14, outline: 'none' } as React.CSSProperties,
   thRow: { backgroundColor: 'var(--adm-bg)', borderBottom: '1px solid var(--adm-border)' } as React.CSSProperties,
   tr: { borderBottom: '1px solid var(--adm-border)' } as React.CSSProperties,
-  btnPrimary: { backgroundColor: 'var(--adm-accent)', color: '#202225', borderRadius: 8, padding: '8px 20px', fontSize: 14, fontWeight: 500, border: 'none', cursor: 'pointer' } as React.CSSProperties,
+  btnPrimary: { backgroundColor: 'var(--adm-accent)', color: '#18191B', borderRadius: 8, padding: '8px 18px', fontSize: 14, fontWeight: 500, border: 'none', cursor: 'pointer' } as React.CSSProperties,
 };
 
 export default function AdminFieldsPage() {
@@ -79,52 +79,50 @@ export default function AdminFieldsPage() {
   };
 
   return (
-    <AdminLayout title="Internship Fields" description="Manage internship fields, quotas, and student assignments.">
-      {error && <div className="rounded-lg p-3 text-sm" style={{ backgroundColor: 'rgba(255,86,48,.12)', border: '1px solid rgba(255,86,48,.3)', color: '#ff5630' }}>{error}</div>}
+    <AdminLayout title="Internship fields" description="Manage internship fields, quotas, and student assignments">
+      {error && <div className="rounded-lg p-3 text-sm" style={{ backgroundColor: 'rgba(224,90,71,.1)', border: '1px solid rgba(224,90,71,.28)', color: 'var(--adm-red)' }}>{error}</div>}
 
       {/* Add Field form */}
-      <div className="rounded-2xl p-5" style={S.card}>
-        <h2 className="text-base font-semibold mb-4" style={S.textPrimary}>Add New Field</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium mb-1" style={S.textMuted}>Name</label>
-            <input value={name} onChange={e => setName(e.target.value)} style={S.input} />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1" style={S.textMuted}>Quota</label>
-            <input type="number" value={quota} onChange={e => setQuota(parseInt(e.target.value || '0', 10))} style={S.input} />
+      <div className="rounded-xl p-5 max-w-5xl" style={S.card}>
+        <h2 className="text-sm font-medium mb-4" style={S.textPrimary}>Add new field</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+          <div className="sm:col-span-6">
+            <label className="block text-xs font-medium mb-1.5" style={S.textMuted}>Name</label>
+            <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Software Engineering" style={S.input} />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium mb-1" style={S.textMuted}>Description</label>
-            <textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} style={{ ...S.input, resize: 'vertical' }} />
+            <label className="block text-xs font-medium mb-1.5" style={S.textMuted}>Quota</label>
+            <input type="number" min={0} value={quota} onChange={e => setQuota(parseInt(e.target.value || '0', 10))} style={{ ...S.input, fontVariantNumeric: 'tabular-nums' }} />
           </div>
-          <div>
-            <label className="block text-sm font-medium mb-1" style={S.textMuted}>Start Date</label>
+          <div className="sm:col-span-4">
+            <label className="block text-xs font-medium mb-1.5" style={S.textMuted}>Start date</label>
             <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={S.input} />
           </div>
-          <div className="flex items-end pb-1">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} className="h-4 w-4 rounded" />
-              <span className="text-sm font-medium" style={S.textPrimary}>Active</span>
-            </label>
+          <div className="sm:col-span-12">
+            <label className="block text-xs font-medium mb-1.5" style={S.textMuted}>Description</label>
+            <textarea value={description} onChange={e => setDescription(e.target.value)} rows={2} placeholder="Brief overview of what interns will work on" style={{ ...S.input, resize: 'vertical' }} />
           </div>
         </div>
-        <div className="flex justify-end mt-4">
-          <button onClick={addField} style={S.btnPrimary}>Add Field</button>
+        <div className="flex items-center justify-between gap-4 mt-4 pt-4 border-t" style={{ borderColor: 'var(--adm-border)' }}>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} className="h-4 w-4 rounded accent-[#FD7B41]" />
+            <span className="text-sm font-medium" style={S.textPrimary}>Active</span>
+          </label>
+          <button onClick={addField} style={S.btnPrimary}>Add field</button>
         </div>
       </div>
 
       {/* Fields table */}
-      <div className="rounded-2xl p-5" style={S.card}>
-        <h2 className="text-base font-semibold mb-4" style={S.textPrimary}>All Fields</h2>
+      <div className="rounded-xl p-5 max-w-5xl" style={S.card}>
+        <h2 className="text-sm font-medium mb-4" style={S.textPrimary}>All fields</h2>
         {loading && <p className="text-center py-8 text-sm" style={S.textMuted}>Loading…</p>}
-        {!loading && fields.length === 0 && <p className="text-center py-8 text-sm" style={S.textMuted}>No fields found.</p>}
+        {!loading && fields.length === 0 && <p className="text-center py-8 text-sm" style={S.textMuted}>No fields found</p>}
         {!loading && fields.length > 0 && (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead><tr style={S.thRow}>
-                {['Name','Description','Quota','Assigned','Active','Start Date','Actions'].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-widest whitespace-nowrap" style={S.textMuted}>{h}</th>
+                {['Name','Description','Quota','Assigned','Active','Start date','Actions'].map(h => (
+                  <th key={h} className="px-4 py-3 text-left text-xs font-medium whitespace-nowrap" style={S.textMuted}>{h}</th>
                 ))}
               </tr></thead>
               <tbody>
@@ -159,10 +157,13 @@ export default function AdminFieldsPage() {
         )}
       </div>
 
-      {/* Students Modal */}
+      {/* Students Modal — bottom sheet on phones */}
       {showStudentsModal && (
-        <div className="fixed inset-0 flex items-center justify-center p-4 z-50" style={{ backgroundColor: 'rgba(0,0,0,.6)' }}>
-          <div className="rounded-2xl w-full max-w-4xl max-h-[80vh] flex flex-col overflow-hidden" style={{ backgroundColor: 'var(--adm-surface)', border: '1px solid var(--adm-border)' }}>
+        <div className="fixed inset-0 flex items-center justify-center p-4 z-50 mobile-sheet-backdrop" style={{ backgroundColor: 'rgba(0,0,0,.6)' }}>
+          <div className="rounded-2xl w-full max-w-4xl max-h-[80vh] flex flex-col overflow-hidden mobile-sheet" style={{ backgroundColor: 'var(--adm-surface)', border: '1px solid var(--adm-border)' }}>
+            <div className="flex justify-center pt-2.5 pb-1 md:hidden flex-shrink-0" aria-hidden="true">
+              <span className="h-1 w-10 rounded-full" style={{ backgroundColor: 'var(--adm-border-strong)' }} />
+            </div>
             <div className="px-6 py-4 flex items-center justify-between flex-shrink-0" style={{ borderBottom: '1px solid var(--adm-border)' }}>
               <h3 className="text-base font-semibold" style={S.textPrimary}>Students — {selectedField?.name}</h3>
               <div className="flex items-center gap-3">

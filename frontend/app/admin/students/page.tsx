@@ -17,7 +17,7 @@ interface StudentStats {
 }
 
 const S = {
-  card: { backgroundColor: 'var(--adm-surface)', boxShadow: 'var(--adm-shadow-card)', borderRadius: 16 } as React.CSSProperties,
+  card: { backgroundColor: 'var(--adm-surface)', border: '1px solid var(--adm-border)', borderRadius: 'var(--adm-radius-card)' } as React.CSSProperties,
   textPrimary: { color: 'var(--adm-text)' } as React.CSSProperties,
   textMuted: { color: 'var(--adm-text-muted)' } as React.CSSProperties,
   thRow: { backgroundColor: 'var(--adm-bg)', borderBottom: '1px solid var(--adm-border)' } as React.CSSProperties,
@@ -26,10 +26,10 @@ const S = {
 };
 
 const STAT_CARDS = [
-  { key: 'totalStudents',           label: 'Total Students',    icon: 'fi-rr-users',     accent: '#FD7B41' },
-  { key: 'activeStudents',          label: 'Active Students',   icon: 'fi-rr-check',     accent: '#58B884' },
-  { key: 'studentsWithApplications',label: 'With Applications', icon: 'fi-rr-document',  accent: '#7635dc' },
-  { key: 'recentRegistrations',     label: 'Recent (30 days)',  icon: 'fi-rr-clock',     accent: '#EDBF9B' },
+  { key: 'totalStudents',            label: 'Total students',    dot: '#FD7B41' },
+  { key: 'activeStudents',           label: 'Active students',   dot: '#58B884' },
+  { key: 'studentsWithApplications', label: 'With applications', dot: '#EDBF9B' },
+  { key: 'recentRegistrations',      label: 'Recent (30 days)',  dot: '#B5B3B0' },
 ];
 
 export default function AdminStudentsPage() {
@@ -69,30 +69,30 @@ export default function AdminStudentsPage() {
   };
 
   return (
-    <AdminLayout title="Students Management" description="View and manage student accounts and their status.">
-      {error && <div className="rounded-lg p-3 text-sm" style={{ backgroundColor: 'rgba(255,86,48,.12)', border: '1px solid rgba(255,86,48,.3)', color: '#ff5630' }}>{error}</div>}
+    <AdminLayout title="Students" description="Manage student accounts and status">
+      {error && <div className="rounded-lg p-3 text-sm" style={{ backgroundColor: 'rgba(224,90,71,.1)', border: '1px solid rgba(224,90,71,.28)', color: 'var(--adm-red)' }}>{error}</div>}
 
       {stats && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {STAT_CARDS.map(sc => (
-            <div key={sc.key} className="rounded-2xl p-5 flex items-center justify-between" style={S.card}>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={S.textMuted}>{sc.label}</p>
-                <p className="text-3xl font-semibold" style={S.textPrimary}>{(stats as any)[sc.key]}</p>
+            <div key={sc.key} className="rounded-xl p-5 flex flex-col gap-3" style={S.card}>
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: sc.dot }} aria-hidden="true" />
+                <p className="text-xs font-medium" style={S.textMuted}>{sc.label}</p>
               </div>
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${sc.accent}1a` }}>
-                <i className={`fi ${sc.icon} text-lg`} style={{ color: sc.accent }} />
-              </div>
+              <p className="text-3xl font-medium tracking-tight tabular-nums leading-none" style={S.textPrimary}>
+                {Number((stats as any)[sc.key] ?? 0).toLocaleString()}
+              </p>
             </div>
           ))}
         </div>
       )}
 
-      <div className="rounded-2xl p-5" style={S.card}>
+      <div className="rounded-xl p-5" style={S.card}>
         <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between mb-5">
           <div className="relative max-w-sm w-full">
             <i className="fi fi-rr-search absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none" style={S.textMuted} />
-            <input type="text" placeholder="Search students..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} style={{ ...S.input, paddingLeft: 36 }} />
+            <input type="text" placeholder="Search students" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} style={{ ...S.input, paddingLeft: 36 }} />
           </div>
           <button
             onClick={handleExportCSV}
@@ -113,7 +113,7 @@ export default function AdminStudentsPage() {
             <table className="min-w-full text-sm">
               <thead><tr style={S.thRow}>
                 {['Student','Status','Applications','Latest Application','Actions'].map(h => (
-                  <th key={h} className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-widest" style={S.textMuted}>{h}</th>
+                  <th key={h} className="px-6 py-3 text-left text-xs font-medium" style={S.textMuted}>{h}</th>
                 ))}
               </tr></thead>
               <tbody>

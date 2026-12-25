@@ -11,14 +11,14 @@ interface UniversityStats {
 }
 
 const S = {
-  card: { backgroundColor: 'var(--adm-surface)', boxShadow: 'var(--adm-shadow-card)', borderRadius: 16 } as React.CSSProperties,
+  card: { backgroundColor: 'var(--adm-surface)', border: '1px solid var(--adm-border)', borderRadius: 'var(--adm-radius-card)' } as React.CSSProperties,
   input: { backgroundColor: 'var(--adm-bg)', border: '1px solid var(--adm-border)', color: 'var(--adm-text)', borderRadius: 8, width: '100%', padding: '8px 12px', fontSize: 14, outline: 'none' } as React.CSSProperties,
   textPrimary: { color: 'var(--adm-text)' } as React.CSSProperties,
   textMuted: { color: 'var(--adm-text-muted)' } as React.CSSProperties,
   border: { borderColor: 'var(--adm-border)' } as React.CSSProperties,
-  btnPrimary: { backgroundColor: 'var(--adm-accent)', color: '#202225', borderRadius: 8, padding: '8px 16px', fontSize: 14, fontWeight: 500, border: 'none', cursor: 'pointer' } as React.CSSProperties,
+  btnPrimary: { backgroundColor: 'var(--adm-accent)', color: '#18191B', borderRadius: 8, padding: '8px 16px', fontSize: 14, fontWeight: 500, border: 'none', cursor: 'pointer' } as React.CSSProperties,
   btnOutline: { border: '1px solid var(--adm-border)', color: 'var(--adm-text-muted)', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 500, backgroundColor: 'transparent', cursor: 'pointer' } as React.CSSProperties,
-  btnDanger: { border: '1px solid rgba(255,86,48,.4)', color: '#ff5630', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 500, backgroundColor: 'transparent', cursor: 'pointer' } as React.CSSProperties,
+  btnDanger: { border: '1px solid rgba(224,90,71,.35)', color: 'var(--adm-red)', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 500, backgroundColor: 'transparent', cursor: 'pointer' } as React.CSSProperties,
   thRow: { backgroundColor: 'var(--adm-bg)', borderBottom: '1px solid var(--adm-border)' } as React.CSSProperties,
   tr: { borderBottom: '1px solid var(--adm-border)' } as React.CSSProperties,
 };
@@ -73,35 +73,35 @@ export default function AdminUniversitiesPage() {
   };
 
   return (
-    <AdminLayout title="Universities Management" description="Manage university information and verification status.">
-      {error && <div className="rounded-lg p-3 text-sm" style={{ backgroundColor: 'rgba(255,86,48,.12)', border: '1px solid rgba(255,86,48,.3)', color: '#ff5630' }}>{error}</div>}
+    <AdminLayout title="Universities" description="Manage university records and verification status">
+      {error && <div className="rounded-lg p-3 text-sm" style={{ backgroundColor: 'rgba(224,90,71,.1)', border: '1px solid rgba(224,90,71,.28)', color: 'var(--adm-red)' }}>{error}</div>}
 
       {stats && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="rounded-2xl p-5 flex items-center justify-between" style={S.card}>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={S.textMuted}>Total Universities</p>
-              <p className="text-3xl font-semibold" style={S.textPrimary}>{stats.totalUniversities}</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-5xl">
+          <div className="rounded-xl p-5 flex flex-col gap-3" style={S.card}>
+            <div className="flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--adm-accent)' }} aria-hidden="true" />
+              <p className="text-xs font-medium" style={S.textMuted}>Total universities</p>
             </div>
-            <i className="fi fi-rr-graduation-cap text-2xl" style={{ color: 'var(--adm-accent)' }} />
+            <p className="text-3xl font-medium tracking-tight tabular-nums leading-none" style={S.textPrimary}>{stats.totalUniversities.toLocaleString()}</p>
           </div>
-          <div className="rounded-2xl p-5 flex items-center justify-between" style={S.card}>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={S.textMuted}>Verified Universities</p>
-              <p className="text-3xl font-semibold" style={S.textPrimary}>{stats.verifiedUniversities}</p>
+          <div className="rounded-xl p-5 flex flex-col gap-3" style={S.card}>
+            <div className="flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--adm-green)' }} aria-hidden="true" />
+              <p className="text-xs font-medium" style={S.textMuted}>Verified universities</p>
             </div>
-            <i className="fi fi-rr-check-circle text-2xl" style={{ color: 'var(--adm-green)' }} />
+            <p className="text-3xl font-medium tracking-tight tabular-nums leading-none" style={S.textPrimary}>{stats.verifiedUniversities.toLocaleString()}</p>
           </div>
         </div>
       )}
 
-      <div className="rounded-2xl p-5" style={S.card}>
+      <div className="rounded-xl p-5 max-w-5xl" style={S.card}>
         <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between mb-5">
           <div className="relative max-w-sm w-full">
-            <i className="fi fi-rr-search absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none" style={S.textMuted} />
-            <input type="text" placeholder="Search universities..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} style={{ ...S.input, paddingLeft: 36 }} />
+            <i className="fi fi-rr-search absolute left-3 top-1/2 -translate-y-1/2 text-xs pointer-events-none" style={S.textMuted} />
+            <input type="text" placeholder="Search universities" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} style={{ ...S.input, paddingLeft: 34 }} />
           </div>
-          <button onClick={() => setShowAddModal(true)} style={S.btnPrimary}>Add University</button>
+          <button onClick={() => setShowAddModal(true)} style={S.btnPrimary}>Add university</button>
         </div>
 
         {loading ? (
@@ -112,8 +112,8 @@ export default function AdminUniversitiesPage() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead><tr style={S.thRow}>
-                {['Name','Code','Contact Email','Verified','Actions'].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-widest" style={S.textMuted}>{h}</th>
+                {['Name','Code','Contact email','Verified','Actions'].map(h => (
+                  <th key={h} className="px-4 py-3 text-left text-xs font-medium" style={S.textMuted}>{h}</th>
                 ))}
               </tr></thead>
               <tbody>
@@ -143,10 +143,13 @@ export default function AdminUniversitiesPage() {
       </div>
 
       {showAddModal && (
-        <div className="fixed inset-0 flex items-center justify-center p-4 z-50" style={{ backgroundColor: 'rgba(0,0,0,.6)' }}>
-          <div className="rounded-2xl w-full max-w-md" style={{ backgroundColor: 'var(--adm-surface)', border: '1px solid var(--adm-border)' }}>
+        <div className="fixed inset-0 flex items-center justify-center p-4 z-50 mobile-sheet-backdrop" style={{ backgroundColor: 'rgba(0,0,0,.6)' }}>
+          <div className="rounded-xl w-full max-w-md mobile-sheet overflow-y-auto" style={{ backgroundColor: 'var(--adm-surface)', border: '1px solid var(--adm-border)' }}>
+            <div className="flex justify-center pt-2.5 pb-1 md:hidden" aria-hidden="true">
+              <span className="h-1 w-10 rounded-full" style={{ backgroundColor: 'var(--adm-border-strong)' }} />
+            </div>
             <div className="px-6 py-4" style={{ borderBottom: '1px solid var(--adm-border)' }}>
-              <h3 className="text-base font-semibold" style={S.textPrimary}>{editingUniversity ? 'Edit University' : 'Add University'}</h3>
+              <h3 className="text-sm font-medium" style={S.textPrimary}>{editingUniversity ? 'Edit university' : 'Add university'}</h3>
             </div>
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
               {[{ label: 'Name', key: 'name', type: 'text', required: true }, { label: 'Code', key: 'code', type: 'text', required: true }, { label: 'Contact Email', key: 'contactEmail', type: 'email', required: false }, { label: 'Contact Phone', key: 'contactPhone', type: 'tel', required: false }].map(f => (

@@ -171,25 +171,24 @@ export default function StudentDashboardPage() {
     <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-7xl px-4 py-6">
         {/* Top bar */}
-        <div className="rounded border border-border bg-card px-4 sm:px-6 py-5 mb-8 flex items-center justify-between shadow-sm">
-          <div className="flex items-center gap-4">
+        <div className="rounded-xl border border-border bg-card px-4 sm:px-6 py-4 mb-6 flex items-center justify-between">
+          <div className="flex items-center gap-3.5">
             {/* Mobile menu button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden rounded border border-border bg-background p-3 hover:bg-muted transition-colors"
+              className="md:hidden rounded-lg border border-border bg-background p-2.5 hover:bg-muted transition-colors"
               aria-label="Toggle menu"
             >
               <svg className="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            
-            <div className="w-10 h-10 rounded bg-muted flex items-center justify-center flex-shrink-0">
-              <i className="fi fi-rr-graduation-cap text-xl text-muted-foreground" />
-            </div>
+
             <div>
-              <div className="text-xl sm:text-2xl font-semibold text-foreground">Student Dashboard</div>
-              <div className="text-sm text-muted-foreground hidden sm:block">{profileUser?.name ? `Welcome back, ${profileUser.name}!` : "Welcome to your dashboard"}</div>
+              <h1 className="text-xl sm:text-2xl font-medium tracking-tight text-foreground">Student dashboard</h1>
+              <p className="text-xs sm:text-sm text-muted-foreground hidden sm:block">
+                {profileUser?.name ? `${profileUser.name} · Internship portal` : "Track your application and placement"}
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -268,17 +267,20 @@ export default function StudentDashboardPage() {
         </div>
       )}
 
-      {/* Mobile menu overlay */}
+      {/* Mobile menu — opens full screen on phones */}
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
-          <div className="fixed inset-0 bg-black/50" onClick={() => setIsMobileMenuOpen(false)}></div>
-          <div className="fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-card shadow-xl transform transition-transform duration-300 ease-in-out">
-            <div className="p-6">
+          <div
+            className="fixed inset-0 h-full w-full bg-card overflow-y-auto"
+            style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
+          >
+            <div className="p-5">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-foreground">Navigation</h3>
+                <h3 className="text-lg font-medium text-foreground">Navigation</h3>
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="rounded p-2 hover:bg-muted transition-colors"
+                  aria-label="Close navigation menu"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-lg hover:bg-muted transition-colors"
                 >
                   <svg className="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -377,48 +379,83 @@ function SidebarButton({ label, active, onClick, disabled }: { label: string; ac
 
 function OverviewSection({ latest, loading, error, isApproved, onDownload, apps }: { latest?: Application; loading: boolean; error: string | null; isApproved: boolean; onDownload: () => void; apps: Application[] | null; }) {
   const hasApprovalLetter = latest?.approvalLetterPath || false;
+  const completedSteps = !latest ? 1 : isApproved ? 3 : 2;
+  const progressPct = Math.round((completedSteps / 3) * 100);
+
   return (
     <>
-        <div className="rounded border border-border bg-card p-6 shadow-sm">
-        <div className="flex items-center gap-3 mb-4">
-          <i className="fi fi-rr-rocket-lunch text-xl text-primary" />
+      {/* Zeigarnik progress header */}
+      <div className="rounded-xl border border-border bg-card p-5 sm:p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
           <div>
-            <div className="text-xl font-semibold text-foreground">{latest ? "Track Your Journey" : "Start Your Journey"}</div>
-            <p className="text-muted-foreground mt-0.5 text-sm">{latest ? "Monitor your internship application progress" : "Begin your internship application today"}</p>
+            <h2 className="text-lg font-medium text-foreground">
+              {isApproved ? "Placement approved" : latest ? "Application in progress" : "Start your application"}
+            </h2>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              {isApproved
+                ? "Your internship application has been approved"
+                : latest
+                  ? "Waiting on review and approval decision"
+                  : "Choose an internship field and upload your documents"}
+            </p>
           </div>
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {completedSteps} of 3 complete ({progressPct}%)
+          </span>
+        </div>
+
+        <div className="h-1.5 w-full rounded-full bg-background overflow-hidden">
+          <div
+            className="h-full rounded-full transition-[width] duration-500 ease-out"
+            style={{
+              width: `${progressPct}%`,
+              backgroundColor: isApproved ? '#58B884' : '#FD7B41',
+            }}
+          />
+        </div>
+
+        <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
+          <span className="text-foreground font-medium">1. Account ready</span>
+          <span className={latest ? "text-foreground font-medium text-center" : "text-muted-foreground text-center"}>
+            2. Documents submitted
+          </span>
+          <span className={isApproved ? "text-[#58B884] font-medium text-right" : "text-muted-foreground text-right"}>
+            3. Approved
+          </span>
         </div>
       </div>
 
-      <div className="rounded border border-border bg-card p-6 shadow-sm">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <i className="fi fi-rr-chart-pie-alt text-xl text-primary" />
-            <h2 className="text-xl font-semibold text-foreground">Application Status</h2>
-          </div>
-          {isApproved && hasApprovalLetter && (
-            <button onClick={onDownload} className="inline-flex items-center gap-2 rounded bg-primary text-primary-foreground px-4 py-2 font-medium hover:bg-primary-hover transition-colors text-sm">
-              <i className="fi fi-rr-download text-sm" />
-              Download Letter
+      {/* Application Status */}
+      <div className="rounded-xl border border-border bg-card p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <h2 className="text-lg font-medium text-foreground">Application status</h2>
+          {isApproved && hasApprovalLetter ? (
+            <button onClick={onDownload} className="inline-flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 py-2 font-medium hover:bg-primary-hover transition-colors text-sm">
+              Download approval letter
             </button>
-          )}
+          ) : !latest && !loading ? (
+            <Link href="/apply" className="inline-flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 py-2 font-medium hover:bg-primary-hover transition-colors text-sm">
+              Apply now
+            </Link>
+          ) : null}
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-          <StatusPill label="Pending Review" active={latest?.status === "submitted" || latest?.status === "under_review"} dotColor="bg-yellow-500" />
-          <StatusPill label="Approved" active={latest?.status === "approved"} dotColor="bg-green-500" />
-          <StatusPill label="Rejected" active={latest?.status === "rejected"} dotColor="bg-red-500" />
+        <div className="mobile-peek-row grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <StatusPill label="Pending review" active={latest?.status === "submitted" || latest?.status === "under_review"} dotColor="bg-[#EDBF9B]" />
+          <StatusPill label="Approved" active={latest?.status === "approved"} dotColor="bg-[#58B884]" />
+          <StatusPill label="Rejected" active={latest?.status === "rejected"} dotColor="bg-[#E05A47]" />
         </div>
         {latest && (
-          <div className="mt-4 p-3 bg-background rounded border border-border">
-            <div className="text-sm text-foreground">Current status: <span className="font-semibold capitalize">{latest.status.replace('_', ' ')}</span></div>
+          <div className="mt-4 p-4 bg-background rounded-lg border border-border">
+            <div className="text-sm text-foreground">Current status: <span className="font-medium capitalize">{latest.status.replace(/_/g, ' ')}</span></div>
             {latest.comments && latest.comments.length > 0 && (
-              <div className="mt-3 p-3 bg-card rounded border border-border">
-                <div className="text-sm font-semibold text-foreground mb-2">Admin Messages:</div>
+              <div className="mt-3 p-3 bg-card rounded-lg border border-border">
+                <div className="text-xs font-medium text-foreground mb-2">Reviewer messages</div>
                 {latest.comments.map((comment: any, index: number) => (
                   <div key={index} className="mb-2 last:mb-0">
-                    <div className="text-sm text-muted-foreground bg-background p-2 rounded">
+                    <div className="text-sm text-muted-foreground bg-background p-2.5 rounded">
                       "{comment.text}"
                     </div>
-                    <div className="text-xs text-muted-foreground mt-1">
+                    <div className="text-xs font-mono tabular-nums text-muted-foreground mt-1">
                       {new Date(comment.at).toLocaleDateString()} at {new Date(comment.at).toLocaleTimeString()}
                     </div>
                   </div>
@@ -427,10 +464,9 @@ function OverviewSection({ latest, loading, error, isApproved, onDownload, apps 
                   <div className="mt-3 pt-3 border-t border-border">
                     <Link 
                       href={`/applications/${latest._id}/upload-docs`}
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary-hover transition-colors text-sm font-medium"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary-hover transition-colors text-sm font-medium"
                     >
-                      <i className="fi fi-rr-paperclip text-sm" />
-                      Upload Additional Documents
+                      Upload additional documents
                     </Link>
                   </div>
                 )}
@@ -439,32 +475,29 @@ function OverviewSection({ latest, loading, error, isApproved, onDownload, apps 
           </div>
         )}
         {!latest && !loading && (
-          <div className="mt-4 p-4 bg-background rounded border border-border text-center">
-            <i className="fi fi-rr-target text-2xl text-muted-foreground mb-2 block" />
-            <div className="text-sm text-foreground">Ready to start? <Link href="/apply" className="font-medium underline hover:text-primary">Apply now</Link></div>
+          <div className="mt-4 p-4 bg-background rounded-lg border border-border text-sm text-muted-foreground">
+            No application submitted yet. Use <span className="text-foreground font-medium">Apply now</span> above to choose a field and upload your documents.
           </div>
         )}
         {loading && <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground"><div className="animate-spin h-4 w-4 rounded-full border-2 border-border border-t-foreground" />Loading…</div>}
-        {error && <div className="mt-4 p-3 bg-[#ff5630]/10 rounded border border-[#ff5630]/35 text-sm text-[#ff5630]">{error}</div>}
+        {error && <div className="mt-4 p-3 bg-[#E05A47]/10 rounded-lg border border-[#E05A47]/30 text-sm text-[#E05A47]">{error}</div>}
       </div>
 
-      <div className="rounded border border-border bg-card p-6 shadow-sm">
-        <div className="flex items-center gap-3 mb-6">
-          <i className="fi fi-rr-bolt text-xl text-primary" />
-          <h2 className="text-xl font-semibold text-foreground">Quick Actions</h2>
-        </div>
-        <div className="flex flex-wrap gap-4">
-          <Link href="/apply" className="inline-flex items-center gap-2 rounded bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary-hover transition-colors">
-            <i className="fi fi-rr-add-document text-sm" /> Apply Now
-          </Link>
-          {isApproved && hasApprovalLetter && (
-            <button onClick={onDownload} className="inline-flex items-center gap-2 rounded bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary-hover transition-colors">
-              <i className="fi fi-rr-download text-sm" /> Download Letter
-            </button>
+      {/* Secondary Actions (quiet chrome — Von Restorff) */}
+      <div className="rounded-xl border border-border bg-card p-5 sm:p-6">
+        <h2 className="text-sm font-medium text-foreground mb-4">Quick actions</h2>
+        <div className="flex flex-wrap gap-3">
+          {latest && (
+            <Link href="/apply" className="inline-flex items-center gap-2 rounded-lg border border-border bg-background text-foreground px-4 py-2 text-sm font-medium hover:bg-muted transition-colors">
+              New application
+            </Link>
           )}
+          <Link href="/dashboard/profile" className="inline-flex items-center gap-2 rounded-lg border border-border bg-background text-foreground px-4 py-2 text-sm font-medium hover:bg-muted transition-colors">
+            Edit profile
+          </Link>
           {isApproved && !hasApprovalLetter && (
-            <div className="inline-flex items-center gap-2 rounded bg-border text-foreground px-6 py-3 font-medium">
-              <i className="fi fi-rr-clock text-sm" /> Letter Being Prepared
+            <div className="inline-flex items-center gap-2 rounded-lg bg-background border border-border text-muted-foreground px-4 py-2 text-sm font-medium">
+              Approval letter being prepared
             </div>
           )}
         </div>
@@ -1747,45 +1780,48 @@ function SettingsSection({ user }: { user: User | null }) {
                 <div className="text-sm text-muted-foreground space-y-2">
                   <p className="text-foreground font-medium">Password</p>
                   <p>Keep your account secure by using a strong password:</p>
-                  <ul className="list-disc list-inside space-y-1 text-xs">
-                    <li>Use at least 6 characters</li>
+                  <ul className="list-disc list-inside space-y-1 text-sm">
+                    <li>Use at least 8 characters</li>
                     <li>Include uppercase and lowercase letters</li>
                     <li>Add numbers and special characters</li>
                   </ul>
                 </div>
               ) : (
-                <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <label className="block text-sm font-medium text-foreground">Current Password</label>
+                <div className="space-y-5">
+                  <div className="space-y-1">
+                    <label className="block text-sm font-medium text-foreground">Current password</label>
                     <input
                       type="password"
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
-                      className="block w-full px-3.5 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors text-sm"
+                      className="block w-full min-h-[44px] px-3.5 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors text-base"
                       placeholder="Enter current password"
                     />
                   </div>
                   
-                  <div className="space-y-1.5">
-                    <label className="block text-sm font-medium text-foreground">New Password</label>
+                  <div className="space-y-1">
+                    <label className="block text-sm font-medium text-foreground">New password</label>
                     <input
                       type="password"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="block w-full px-3.5 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors text-sm"
-                      placeholder="Create a strong password (min 6 characters)"
+                      className="block w-full min-h-[44px] px-3.5 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors text-base"
+                      placeholder="At least 8 characters"
                     />
                   </div>
                   
-                  <div className="space-y-1.5">
-                    <label className="block text-sm font-medium text-foreground">Confirm New Password</label>
+                  <div className="space-y-1">
+                    <label className="block text-sm font-medium text-foreground">Confirm new password</label>
                     <input
                       type="password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="block w-full px-3.5 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors text-sm"
-                      placeholder="Confirm your new password"
+                      className="block w-full min-h-[44px] px-3.5 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors text-base"
+                      placeholder="Re-enter new password"
                     />
+                    {confirmPassword && newPassword !== confirmPassword && (
+                      <p className="text-sm text-[#E05A47]">Passwords do not match.</p>
+                    )}
                   </div>
 
                   <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-border">
@@ -1793,7 +1829,7 @@ function SettingsSection({ user }: { user: User | null }) {
                       type="button"
                       onClick={resetPasswordForm}
                       disabled={passwordLoading}
-                      className="px-4 py-2 border border-border rounded-lg text-foreground bg-background hover:bg-muted transition-colors text-sm font-medium disabled:opacity-50"
+                      className="min-h-[44px] px-4 py-2 border border-border rounded-lg text-foreground bg-background hover:bg-muted transition-[background-color,transform] active:scale-[0.98] text-sm font-medium disabled:opacity-50"
                     >
                       Cancel
                     </button>
@@ -1801,7 +1837,7 @@ function SettingsSection({ user }: { user: User | null }) {
                       type="button"
                       onClick={handlePasswordChange}
                       disabled={passwordLoading || !currentPassword || !newPassword || !confirmPassword || newPassword !== confirmPassword}
-                      className="inline-flex items-center gap-2 px-5 py-2 bg-primary hover:bg-primary-hover text-primary-foreground rounded-lg transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2 bg-primary hover:bg-primary-hover text-primary-foreground rounded-lg transition-[background-color,transform] active:scale-[0.98] text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {passwordLoading ? (
                         <>
@@ -1867,7 +1903,10 @@ function SettingsSection({ user }: { user: User | null }) {
                 <div>
                   <h4 className="text-sm font-medium text-foreground">Two-Factor Authentication</h4>
                   <p className="text-xs text-muted-foreground mt-0.5">Add an extra layer of security</p>
-                  <button className="mt-1.5 text-xs font-medium text-primary hover:underline">
+                  <button
+                    type="button"
+                    className="mt-2.5 inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border border-border bg-background hover:bg-muted text-sm font-medium text-foreground transition-[background-color,transform] active:scale-[0.98]"
+                  >
                     Enable 2FA
                   </button>
                 </div>
@@ -1930,10 +1969,13 @@ function SettingsSection({ user }: { user: User | null }) {
         </div>
       </div>
       
-      {/* Diff View Modal */}
+      {/* Diff View Modal — bottom sheet on phones */}
       {showDiff && (
-        <div className="fixed inset-0 bg-[#1B1D20]/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-card border border-border rounded-xl max-w-lg w-full p-6">
+        <div className="fixed inset-0 bg-[#1B1D20]/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 mobile-sheet-backdrop">
+          <div className="bg-card border border-border rounded-xl max-w-lg w-full p-6 mobile-sheet overflow-y-auto">
+            <div className="flex justify-center pb-3 md:hidden" aria-hidden="true">
+              <span className="h-1 w-10 rounded-full bg-border" />
+            </div>
             <div className="flex items-center gap-3 mb-4">
               <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center">
                 <i className="fi fi-rr-edit text-primary text-sm" />

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useToken } from "@/lib/hooks";
 import { Field as InternshipField, User } from "@/types";
+import { StickyKeyboardBar } from "@/components/MobilePrimitives";
 
 type University = { _id: string; name: string };
 type Step = 1 | 2 | 3 | 4; // 4 = confirmation
@@ -317,7 +318,7 @@ Generated on: ${new Date().toLocaleString()}
   }
 
   return (
-    <main className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8">
+    <main className="min-h-screen bg-background text-foreground p-4 pb-28 sm:p-6 lg:p-8 md:pb-8">
       <div className="max-w-4xl mx-auto">
         {/* Top bar */}
         <div className="bg-card rounded-2xl px-4 sm:px-6 py-4 mb-6 flex items-center justify-between gap-3 border border-border">
@@ -513,15 +514,15 @@ Generated on: ${new Date().toLocaleString()}
                 </div>
               )}
 
-              <div className="flex justify-end pt-6">
+              <StickyKeyboardBar className="md:flex md:justify-end md:pt-6">
                 <button
                   disabled={loading || !selectedFieldId}
                   onClick={handleProceedToDocs}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-6 py-2.5 text-sm font-semibold hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg bg-primary text-primary-foreground px-6 py-2.5 text-base font-medium hover:bg-primary-hover active:scale-[0.98] transition-[background-color,transform] disabled:opacity-50 disabled:cursor-not-allowed w-full md:w-auto"
                 >
                   {loading ? "Saving…" : "Continue to Documents →"}
                 </button>
-              </div>
+              </StickyKeyboardBar>
             </div>
           </section>
         )}
@@ -545,22 +546,22 @@ Generated on: ${new Date().toLocaleString()}
               <UploadField label="University Letter *" file={docUniversityLetter} onFile={setDocUniversityLetter} />
               <UploadField label="CV (PDF, optional)" accept="application/pdf" file={docCV} onFile={setDocCV} />
             </div>
-            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-6">
+            <StickyKeyboardBar className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 md:pt-6">
               <button
                 disabled={loading}
                 onClick={() => setStep(1)}
-                className="rounded-lg border border-border px-6 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors"
+                className="min-h-[44px] rounded-lg border border-border px-6 py-2.5 text-base font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-[background-color,transform]"
               >
                 ← Back
               </button>
               <button
                 disabled={loading}
                 onClick={validateDocuments}
-                className="rounded-lg bg-primary text-primary-foreground px-6 py-2.5 text-sm font-semibold hover:bg-primary-hover transition-colors disabled:opacity-50"
+                className="min-h-[44px] rounded-lg bg-primary text-primary-foreground px-6 py-2.5 text-base font-medium hover:bg-primary-hover active:scale-[0.98] transition-[background-color,transform] disabled:opacity-50"
               >
                 Review Application →
               </button>
-            </div>
+            </StickyKeyboardBar>
           </section>
         )}
 
