@@ -46,6 +46,21 @@
   --peach:             #EDBF9B;
 
   --radius: 0.5rem;
+  --radius-outer: 12px;
+  --pad: 0px;
+  --radius-floor: 4px;
+  --radius-independent: 8px;
+}
+
+/* Concentric nested border-radius system:
+   inner = max(floor, outer - (padding + border))
+   For large gaps (padding + border >= outer), use --radius-independent (8–12px). */
+.nested-radius {
+  border-radius: max(var(--radius-floor), calc(var(--radius-outer) - var(--pad)));
+}
+
+.nested-radius-independent {
+  border-radius: var(--radius-independent);
 }
 
 body {

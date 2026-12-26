@@ -10,6 +10,7 @@ import HeroMomentumStage from "@/components/HeroMomentumStage";
 import MapEmbed from "@/components/MapEmbed";
 import FaqAccordion from "@/components/FaqAccordion";
 import InteractiveCta from "@/components/InteractiveCta";
+import ScrollWaveDivider from "@/components/ScrollWaveDivider";
 
 export default function Home() {
   const { t } = useLanguage();
@@ -97,7 +98,7 @@ export default function Home() {
 
       {/* 1. Hero — Full-viewport scene + Halftone/Duotone + Momentum depth inertia */}
       <HeroMomentumStage
-        className="relative flex min-h-[calc(100svh-4rem)] items-center overflow-hidden border-b border-border py-16 sm:py-20"
+        className="relative flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-background py-16 sm:py-20"
       >
         <HeroVisual />
 
@@ -154,45 +155,84 @@ export default function Home() {
         </div>
       </HeroMomentumStage>
 
-      {/* 2. Program Overview (Concise requirements & timeline below hero) */}
-      <section aria-labelledby="overview-heading" className="border-b border-border bg-card py-14 lg:py-16">
+      <ScrollWaveDivider from="var(--background)" to="var(--card)" />
+
+      {/* 2. Program Overview — clean, high-visibility 3-column section */}
+      <section aria-labelledby="overview-heading" className="bg-card py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2
-            id="overview-heading"
-            className="mb-10 text-xl font-medium tracking-[-0.01em] text-foreground sm:text-2xl"
-          >
-            {t("overviewHeading")}
-          </h2>
+          <div className="mb-12 max-w-2xl">
+            <h2
+              id="overview-heading"
+              className="text-3xl font-semibold tracking-[-0.02em] text-foreground [text-wrap:balance] sm:text-4xl"
+            >
+              {t("overviewHeading")}
+            </h2>
+          </div>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-12">
-            <div>
-              <h3 className="text-sm font-medium text-foreground">{t("eligibilityTitle")}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground [text-wrap:pretty]">
-                {t("eligibilityDesc")}
-              </p>
-            </div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-6">
+            {/* Eligibility */}
+            <article className="group flex flex-col justify-between rounded-xl border border-border bg-background p-7 sm:p-8 transition-colors hover:border-foreground/25">
+              <div>
+                <div className="mb-7 flex h-12 w-12 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors group-hover:border-foreground/25">
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6-10.125a1.875 1.875 0 1 1-3.75 0 1.875 1.875 0 0 1 3.75 0Zm1.294 6.336a6.721 6.721 0 0 1-3.17.789 6.721 6.721 0 0 1-3.168-.789 3.376 3.376 0 0 1 6.338 0Z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-medium tracking-[-0.015em] text-foreground">
+                  {t("eligibilityTitle")}
+                </h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground [text-wrap:pretty]">
+                  {t("eligibilityDesc")}
+                </p>
+              </div>
+              <div className="mt-8 h-px w-full bg-border" aria-hidden="true" />
+            </article>
 
-            <div>
-              <h3 className="text-sm font-medium text-foreground">{t("requiredDocsTitle")}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground [text-wrap:pretty]">
-                {t("requiredDocsDesc")}
-              </p>
-            </div>
+            {/* Required Documents */}
+            <article className="group flex flex-col justify-between rounded-xl border border-border bg-background p-7 sm:p-8 transition-colors hover:border-foreground/25">
+              <div>
+                <div className="mb-7 flex h-12 w-12 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors group-hover:border-foreground/25">
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-medium tracking-[-0.015em] text-foreground">
+                  {t("requiredDocsTitle")}
+                </h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground [text-wrap:pretty]">
+                  {t("requiredDocsDesc")}
+                </p>
+              </div>
+              <div className="mt-8 h-px w-full bg-border" aria-hidden="true" />
+            </article>
 
-            <div>
-              <h3 className="text-sm font-medium text-foreground">{t("reviewPlacementTitle")}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground [text-wrap:pretty]">
-                {t("reviewPlacementDesc")}
-              </p>
-            </div>
+            {/* Review & Placement (focal accent card) */}
+            <article className="group flex flex-col justify-between rounded-xl border border-primary/40 bg-background p-7 sm:p-8 transition-colors hover:border-primary/70">
+              <div>
+                <div className="mb-7 flex h-12 w-12 items-center justify-center rounded-lg border border-primary/35 bg-primary/15 text-primary">
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-medium tracking-[-0.015em] text-foreground">
+                  {t("reviewPlacementTitle")}
+                </h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground [text-wrap:pretty]">
+                  {t("reviewPlacementDesc")}
+                </p>
+              </div>
+              <div className="mt-8 h-[2px] w-full rounded-full bg-primary/70" aria-hidden="true" />
+            </article>
           </div>
         </div>
       </section>
 
-      {/* 2. Announcements */}
+      <ScrollWaveDivider from="var(--card)" to="var(--background)" flip />
+
+      {/* 3. Announcements */}
       <section
         aria-labelledby="news-heading"
-        className="border-b border-border bg-card py-20 lg:py-24"
+        className="bg-background py-20 lg:py-24"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 flex items-baseline justify-between gap-4">
@@ -215,7 +255,7 @@ export default function Home() {
               {[1, 2].map((i) => (
                 <div
                   key={i}
-                  className="rounded-lg border border-border bg-background p-6"
+                  className="rounded-lg border border-border bg-card p-6"
                 >
                   <div className="mb-3 h-5 w-1/2 rounded bg-muted" />
                   <div className="mb-2 h-4 w-full rounded bg-muted" />
@@ -237,7 +277,7 @@ export default function Home() {
                 <Link
                   key={announcement._id}
                   href="/announcements"
-                  className="group block rounded-lg border border-border bg-background p-6 transition-colors hover:border-foreground/30"
+                  className="group block rounded-lg border border-border bg-card p-6 transition-colors hover:border-foreground/30"
                 >
                   <time className="font-mono text-xs text-muted-foreground">
                     {new Date(announcement.createdAt).toLocaleDateString("en-US", {
@@ -259,8 +299,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. Frequently Asked Questions (Asymmetric Split) */}
-      <section aria-labelledby="faq-heading" className="border-b border-border py-20 lg:py-24">
+      <ScrollWaveDivider from="var(--background)" to="var(--card)" />
+
+      {/* 4. Frequently Asked Questions (Asymmetric Split) */}
+      <section aria-labelledby="faq-heading" className="bg-card py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div className="lg:col-span-4">
@@ -284,7 +326,7 @@ export default function Home() {
             <div className="lg:col-span-8">
               <FaqAccordion
                 defaultOpenId="eligibility"
-                surface="card"
+                surface="background"
                 items={[
                   {
                     id: "eligibility",
@@ -310,7 +352,6 @@ export default function Home() {
                       <div className="space-y-3">
                         <p>{t("faqAnswer3")}</p>
                         <div className="flex flex-wrap gap-6 font-mono text-xs text-foreground">
-                          <span>{t("universityReviewTime")}</span>
                           <span>{t("ostaReviewTime")}</span>
                         </div>
                       </div>
@@ -323,10 +364,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. Office Location & Inquiry Form */}
+      <ScrollWaveDivider from="var(--card)" to="var(--background)" flip />
+
+      {/* 5. Office Location & Inquiry Form */}
       <section
         aria-labelledby="contact-heading"
-        className="bg-card py-20 lg:py-24"
+        className="bg-background py-20 lg:py-24"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
@@ -365,7 +408,7 @@ export default function Home() {
             </div>
 
             {/* Inquiry Form */}
-            <div className="rounded-lg border border-border bg-background p-6 sm:p-8 lg:col-span-6">
+            <div className="rounded-xl border border-border bg-card p-6 sm:p-8 lg:col-span-6">
               <h3 className="text-lg font-medium text-foreground">{t("sendInquiryTitle")}</h3>
               <form onSubmit={handleContactSubmit} className="mt-6 space-y-4">
                 <div>
@@ -383,7 +426,7 @@ export default function Home() {
                     placeholder={t("inquiryPlaceholderName")}
                     value={contactForm.name}
                     onChange={handleContactChange}
-                    className="min-h-[48px] w-full rounded-md border border-border bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
+                    className="min-h-[48px] w-full rounded-lg border border-border bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -401,7 +444,7 @@ export default function Home() {
                     placeholder={t("inquiryPlaceholderEmail")}
                     value={contactForm.email}
                     onChange={handleContactChange}
-                    className="min-h-[48px] w-full rounded-md border border-border bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
+                    className="min-h-[48px] w-full rounded-lg border border-border bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -418,7 +461,7 @@ export default function Home() {
                     placeholder={t("inquiryPlaceholderSubject")}
                     value={contactForm.subject}
                     onChange={handleContactChange}
-                    className="min-h-[48px] w-full rounded-md border border-border bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
+                    className="min-h-[48px] w-full rounded-lg border border-border bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -435,7 +478,7 @@ export default function Home() {
                     placeholder={t("inquiryPlaceholderMessage")}
                     value={contactForm.message}
                     onChange={handleContactChange}
-                    className="w-full rounded-md border border-border bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
+                    className="w-full rounded-lg border border-border bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
                   />
                 </div>
                 <InteractiveCta

@@ -45,13 +45,13 @@ export default function ContactPage() {
             </li>
           </ul>
           <div className="pt-2 flex flex-wrap gap-2">
-            <a href="https://t.me/oromiascientechnology" target="_blank" rel="noopener noreferrer" aria-label="Telegram" className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
+            <a href="https://t.me/oromiascientechnology" target="_blank" rel="noopener noreferrer" aria-label="Telegram" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
               <i className="fi fi-brands-telegram text-sm" /> Telegram
             </a>
-            <a href="https://www.facebook.com/ATSTQO" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
+            <a href="https://www.facebook.com/ATSTQO" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
               <i className="fi fi-brands-facebook text-sm" /> Facebook
             </a>
-            <a href="https://et.linkedin.com/in/otib123" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
+            <a href="https://et.linkedin.com/in/otib123" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors">
               <i className="fi fi-brands-linkedin text-sm" /> LinkedIn
             </a>
           </div>
@@ -88,7 +88,7 @@ export default function ContactPage() {
               </button>
             </form>
           ) : (
-            <div className="rounded-lg border border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800 p-4 text-sm text-green-700 dark:text-green-300 flex items-center gap-2">
+            <div className="rounded-lg border border-[#58B884]/35 bg-[#58B884]/10 p-4 text-sm text-[#58B884] flex items-center gap-2">
               <i className="fi fi-rr-check-circle text-base flex-shrink-0" />
               Message sent. We will respond via email.
             </div>

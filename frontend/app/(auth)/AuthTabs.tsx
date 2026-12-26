@@ -24,6 +24,31 @@ function EyeToggleIcon({ visible }: { visible: boolean }) {
   );
 }
 
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <p id={id} role="alert" className="mt-1.5 flex items-start gap-1.5 text-xs text-[#E05A47]">
+      <svg className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+      </svg>
+      <span>{message}</span>
+    </p>
+  );
+}
+
+/** Formats Ethiopian mobile numbers cleanly with spaces as the user types. */
+function formatEthiopianPhone(raw: string): string {
+  const cleaned = raw.replace(/[^\d+]/g, '');
+  if (cleaned.startsWith('+251')) {
+    const rest = cleaned.slice(4).replace(/\D/g, '').slice(0, 9);
+    const parts = [rest.slice(0, 3), rest.slice(3, 6), rest.slice(6, 9)].filter(Boolean);
+    return parts.length ? `+251 ${parts.join(' ')}` : '+251';
+  }
+  const digits = cleaned.replace(/\D/g, '').slice(0, 10);
+  const parts = [digits.slice(0, 4), digits.slice(4, 7), digits.slice(7, 10)].filter(Boolean);
+  return parts.join(' ');
+}
+
 type Tab = "login" | "register";
 
 type LoginForm = {
@@ -61,11 +86,14 @@ export default function AuthTabs({ initialTab = "login", showRegister = true }: 
           <>
             {/* Tab Navigation */}
             <div className="mb-6 flex items-center justify-center">
-              <div className="rounded-lg border border-border bg-card p-1">
+              <div
+                className="rounded-lg border border-border bg-card p-1"
+                style={{ '--radius-outer': '8px', '--pad': '5px', '--radius-floor': '4px' } as React.CSSProperties}
+              >
                 <div className="flex gap-1">
                   <motion.button
                     whileTap={{ scale: 0.98 }}
-                    className={`px-5 py-2 rounded-md text-sm font-medium transition-colors ${
+                    className={`px-5 py-2 nested-radius text-sm font-medium transition-colors ${
                       tab === "login"
                         ? "bg-background text-foreground border border-border shadow-sm"
                         : "text-muted-foreground border border-transparent hover:text-foreground"
@@ -77,7 +105,7 @@ export default function AuthTabs({ initialTab = "login", showRegister = true }: 
                   </motion.button>
                   <motion.button
                     whileTap={{ scale: 0.98 }}
-                    className={`px-5 py-2 rounded-md text-sm font-medium transition-colors ${
+                    className={`px-5 py-2 nested-radius text-sm font-medium transition-colors ${
                       tab === "register"
                         ? "bg-background text-foreground border border-border shadow-sm"
                         : "text-muted-foreground border border-transparent hover:text-foreground"
@@ -131,7 +159,7 @@ function LoginCard() {
   const [showPassword, setShowPassword] = useState(false);
   const shake = useAnimation();
 
-  const { register, handleSubmit, formState: { errors } } = useForm<LoginForm>({
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginForm>({
     defaultValues: { email: presetEmail, password: presetPassword, remember: false },
     mode: "onSubmit",
     reValidateMode: "onChange",
@@ -168,8 +196,8 @@ function LoginCard() {
   };
 
   const inputClass = (hasError?: boolean) =>
-    `w-full rounded-lg border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 transition-colors placeholder:text-muted-foreground ${
-      hasError ? "border-red-400 focus:border-red-500 focus:ring-red-500/15" : "border-border focus:border-primary focus:ring-primary/20"
+    `w-full min-h-[44px] rounded-lg border bg-background px-3.5 py-2.5 text-base text-foreground focus:outline-none focus:ring-2 transition-colors placeholder:text-muted-foreground ${
+      hasError ? "border-[#E05A47] focus:border-[#E05A47] focus:ring-[#E05A47]/20" : "border-border focus:border-primary focus:ring-primary/20"
     }`;
 
   return (
@@ -179,71 +207,84 @@ function LoginCard() {
         <p className="text-muted-foreground text-sm mt-1">Use your account to continue</p>
       </div>
 
-      <motion.form onSubmit={handleSubmit(onSubmit, onInvalid)} animate={shake} className="space-y-4">
+      <motion.form onSubmit={handleSubmit(onSubmit, onInvalid)} animate={shake} noValidate className="space-y-4">
         <div>
-          <label className="block text-sm font-medium mb-1.5 text-foreground">Email</label>
+          <label htmlFor="login-email" className="block text-sm font-medium mb-1.5 text-foreground">Email</label>
           <input
+            id="login-email"
             type="email"
+            autoComplete="email"
+            inputMode="email"
             className={inputClass(!!errors.email)}
             placeholder="name@example.com"
             aria-invalid={!!errors.email}
+            aria-describedby={errors.email ? "login-email-err" : undefined}
             {...register("email", {
-              required: "Email is required",
-              pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: "Enter a valid email" }
+              required: "Enter your email address.",
+              pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: "Enter a valid email address." }
             })}
           />
-          {errors.email && <p className="mt-1.5 text-xs text-red-500">{errors.email.message}</p>}
+          <FieldError id="login-email-err" message={errors.email?.message} />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="block text-sm font-medium text-foreground">Password</label>
+            <label htmlFor="login-password" className="block text-sm font-medium text-foreground">Password</label>
             <button type="button" onClick={() => setShowForgotPassword(true)} className="text-muted-foreground hover:text-foreground underline underline-offset-4 decoration-border font-medium text-xs transition-colors">
               Forgot password?
             </button>
           </div>
           <div className="relative">
             <input
+              id="login-password"
               type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
               className={`${inputClass(!!errors.password)} pr-12`}
               placeholder="Password"
               aria-invalid={!!errors.password}
-              {...register("password", { required: "Password is required" })}
+              aria-describedby={errors.password ? "login-password-err" : undefined}
+              {...register("password", { required: "Enter your password." })}
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute inset-y-0 right-2 flex items-center rounded px-2 text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="absolute inset-y-0 right-1 flex min-w-[40px] items-center justify-center rounded text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
             >
               <EyeToggleIcon visible={showPassword} />
             </button>
           </div>
-          {errors.password && <p className="mt-1.5 text-xs text-red-500">{errors.password.message}</p>}
+          <FieldError id="login-password-err" message={errors.password?.message} />
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer w-fit">
-          <input type="checkbox" className="h-4 w-4 rounded border-border text-primary focus:ring-primary/30" {...register("remember")} />
+        <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer w-fit min-h-[36px]">
+          <input type="checkbox" className="h-4 w-4 rounded border-border accent-[#FD7B41] focus:ring-primary/30" {...register("remember")} />
           Remember me
         </label>
 
         <button
           type="submit"
-          className="w-full rounded-lg bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover active:scale-[0.99] transition-colors"
+          disabled={isSubmitting}
+          className="inline-flex w-full min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-base font-medium text-primary-foreground hover:bg-primary-hover active:scale-[0.98] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          Sign in
+          {isSubmitting && (
+            <span className="h-4 w-4 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin" aria-hidden="true" />
+          )}
+          {isSubmitting ? "Signing in…" : "Sign in"}
         </button>
       </motion.form>
 
-      <div className="my-5 flex items-center gap-3">
-        <span className="h-px flex-1 bg-border" aria-hidden="true" />
-        <span className="text-xs text-muted-foreground">or</span>
-        <span className="h-px flex-1 bg-border" aria-hidden="true" />
-      </div>
+      {Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) && (
+        <>
+          <div className="my-5 flex items-center gap-3">
+            <span className="h-px flex-1 bg-border" aria-hidden="true" />
+            <span className="text-xs text-muted-foreground">or</span>
+            <span className="h-px flex-1 bg-border" aria-hidden="true" />
+          </div>
 
-      <div>
-        <GoogleSignInButton mode="signin" />
-      </div>
+          <GoogleSignInButton mode="signin" />
+        </>
+      )}
 
       {/* Forgot Password Modal */}
       {showForgotPassword && <ForgotPasswordModal onClose={() => setShowForgotPassword(false)} />}
@@ -298,7 +339,7 @@ function ForgotPasswordModal({ onClose }: { onClose: () => void }) {
         initial={{ scale: 0.96, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.96, opacity: 0 }}
-        className="bg-card border border-border rounded-2xl p-6 w-full max-w-md shadow-xl mobile-sheet overflow-y-auto"
+        className="bg-card border border-border rounded-xl p-6 w-full max-w-md shadow-xl mobile-sheet overflow-y-auto"
       >
         <div className="flex justify-center pb-3 md:hidden" aria-hidden="true">
           <span className="h-1 w-10 rounded-full bg-border" />
@@ -423,8 +464,8 @@ function RegisterCard() {
   const strengthLabel = ["", "Weak", "Fair", "Good", "Strong", "Strong"][strength];
 
   const inputClass = (hasError?: boolean) =>
-    `w-full rounded-lg border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 transition-colors placeholder:text-muted-foreground ${
-      hasError ? "border-red-400 focus:border-red-500 focus:ring-red-500/15" : "border-border focus:border-primary focus:ring-primary/20"
+    `w-full min-h-[44px] rounded-lg border bg-background px-3.5 py-2.5 text-base text-foreground focus:outline-none focus:ring-2 transition-colors placeholder:text-muted-foreground ${
+      hasError ? "border-[#E05A47] focus:border-[#E05A47] focus:ring-[#E05A47]/20" : "border-border focus:border-primary focus:ring-primary/20"
     }`;
 
   const onInvalid = () => {
@@ -441,7 +482,7 @@ function RegisterCard() {
         name: data.name,
         email: data.email,
         password: data.password,
-        phone: data.phone,
+        phone: data.phone.replace(/[\s\-()]/g, ''),
         department: (data.department || '').trim(),
         role: 'student',
         universityName: universityName, // Send university name instead of ID
@@ -465,69 +506,94 @@ function RegisterCard() {
   };
 
   return (
-    <div className="rounded-xl border border-border bg-card p-6 sm:p-8 shadow-sm">
-      <div className="mb-6">
+    <div className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+      <div className="mb-4">
         <h2 className="text-xl font-medium tracking-tight text-foreground">Create account</h2>
-        <p className="text-muted-foreground text-sm mt-1">Register to start your internship application</p>
+        <p className="text-muted-foreground text-sm mt-0.5">Register to start your internship application</p>
       </div>
 
-      <motion.form onSubmit={handleSubmit(onSubmit, onInvalid)} animate={shake} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) && (
+        <>
+          <GoogleSignInButton mode="signup" />
+
+          <div className="my-4 flex items-center gap-3">
+            <span className="h-px flex-1 bg-border" aria-hidden="true" />
+            <span className="text-xs text-muted-foreground">or</span>
+            <span className="h-px flex-1 bg-border" aria-hidden="true" />
+          </div>
+        </>
+      )}
+
+      <motion.form onSubmit={handleSubmit(onSubmit, onInvalid)} animate={shake} noValidate className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="sm:col-span-2">
-          <label className="block text-sm font-medium mb-1.5 text-foreground">Full name</label>
+          <label htmlFor="reg-name" className="block text-sm font-medium mb-1 text-foreground">Full name</label>
           <input
+            id="reg-name"
             type="text"
+            autoComplete="name"
             className={inputClass(!!errors.name)}
             placeholder="Full name"
             aria-invalid={!!errors.name}
-            {...register("name", { required: "Full name is required" })}
+            aria-describedby={errors.name ? "reg-name-err" : undefined}
+            {...register("name", { required: "Enter your full name." })}
           />
-          {errors.name && <p className="mt-1.5 text-xs text-red-500">{errors.name.message}</p>}
+          <FieldError id="reg-name-err" message={errors.name?.message} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1.5 text-foreground">Email</label>
+          <label htmlFor="reg-email" className="block text-sm font-medium mb-1 text-foreground">Email</label>
           <input
+            id="reg-email"
             type="email"
+            autoComplete="email"
+            inputMode="email"
             className={inputClass(!!errors.email)}
-            placeholder="name@example.com"
+            placeholder="name@university.edu.et"
             aria-invalid={!!errors.email}
+            aria-describedby={errors.email ? "reg-email-err" : undefined}
             {...register("email", {
-              required: "Email is required",
+              required: "Enter your email address.",
               pattern: {
                 value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                message: "Enter a valid email"
+                message: "Enter a valid email address."
               }
             })}
           />
-          {errors.email && <p className="mt-1.5 text-xs text-red-500">{errors.email.message}</p>}
-          <p className="mt-1 text-xs text-muted-foreground">Use your institutional email.</p>
+          <FieldError id="reg-email-err" message={errors.email?.message} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1.5 text-foreground">Phone number</label>
+          <label htmlFor="reg-phone" className="block text-sm font-medium mb-1 text-foreground">Phone number</label>
           <input
+            id="reg-phone"
             type="tel"
+            autoComplete="tel"
+            inputMode="tel"
             className={inputClass(!!errors.phone)}
-            placeholder="0912345678"
+            placeholder="0912 345 678"
             aria-invalid={!!errors.phone}
+            aria-describedby={errors.phone ? "reg-phone-err" : undefined}
             {...register("phone", {
-              required: "Phone number is required",
-              pattern: {
-                value: /^(\+251|0)[79]\d{8}$/,
-                message: "Enter a valid Ethiopian phone number"
-              }
+              required: "Enter your phone number.",
+              onChange: (e) => {
+                e.target.value = formatEthiopianPhone(e.target.value);
+              },
+              validate: (v) =>
+                /^(\+251|0)[79]\d{8}$/.test((v || '').replace(/[\s\-()]/g, '')) ||
+                "Enter a valid Ethiopian number (0912 345 678).",
             })}
           />
-          {errors.phone && <p className="mt-1.5 text-xs text-red-500">{errors.phone.message}</p>}
-          <p className="mt-1 text-xs text-muted-foreground">e.g. 0912345678 or +251912345678</p>
+          <FieldError id="reg-phone-err" message={errors.phone?.message} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1.5 text-foreground">University</label>
+          <label htmlFor="reg-university" className="block text-sm font-medium mb-1 text-foreground">University</label>
           <select
+            id="reg-university"
             className={inputClass(!!errors.university)}
             aria-invalid={!!errors.university}
-            {...register("university", { required: "Select a university" })}
+            aria-describedby={errors.university ? "reg-university-err" : undefined}
+            {...register("university", { required: "Select your university." })}
           >
             <option value="">Select university</option>
             <option value="Adama University">Adama University</option>
@@ -562,52 +628,58 @@ function RegisterCard() {
             <option value="Wollo University">Wollo University</option>
             <option value="other">Other (type below)</option>
           </select>
-          {errors.university && <p className="mt-1.5 text-xs text-red-500">{errors.university.message}</p>}
+          <FieldError id="reg-university-err" message={errors.university?.message} />
           {selectedUniversity === "other" && (
-            <div className="mt-3">
-              <label className="block text-sm font-medium mb-1.5 text-foreground">University name</label>
+            <div className="mt-2">
+              <label htmlFor="reg-university-other" className="block text-sm font-medium mb-1 text-foreground">University name</label>
               <input
+                id="reg-university-other"
                 type="text"
                 className={inputClass(!!errors.universityOther)}
                 placeholder="Your university name"
                 aria-invalid={!!errors.universityOther}
+                aria-describedby={errors.universityOther ? "reg-university-other-err" : undefined}
                 {...register("universityOther", {
-                  validate: (v) => (selectedUniversity !== "other" || (v && v.trim().length >= 2)) || "Enter your university name",
+                  validate: (v) => (selectedUniversity !== "other" || (v && v.trim().length >= 2)) || "Enter your university name.",
                 })}
               />
-              {errors.universityOther && <p className="mt-1.5 text-xs text-red-500">{errors.universityOther.message as string}</p>}
+              <FieldError id="reg-university-other-err" message={errors.universityOther?.message as string | undefined} />
             </div>
           )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1.5 text-foreground">Department</label>
+          <label htmlFor="reg-dept" className="block text-sm font-medium mb-1 text-foreground">Department</label>
           <input
+            id="reg-dept"
             type="text"
             className={inputClass(!!errors.department)}
             placeholder="e.g. Computer Science"
             aria-invalid={!!errors.department}
-            {...register("department", { required: "Department is required" })}
+            aria-describedby={errors.department ? "reg-dept-err" : undefined}
+            {...register("department", { required: "Enter your department." })}
           />
-          {errors.department && <p className="mt-1.5 text-xs text-red-500">{errors.department.message}</p>}
+          <FieldError id="reg-dept-err" message={errors.department?.message} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1.5 text-foreground">Password</label>
+          <label htmlFor="reg-password" className="block text-sm font-medium mb-1 text-foreground">Password</label>
           <div className="relative">
             <input
+              id="reg-password"
               type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
               className={`${inputClass(!!errors.password)} pr-12`}
-              placeholder="Create a password"
+              placeholder="8+ characters"
               aria-invalid={!!errors.password}
+              aria-describedby={errors.password ? "reg-password-err" : undefined}
               {...register("password", {
-                required: "Password is required",
-                minLength: { value: 8, message: "Password must be at least 8 characters" },
+                required: "Create a password.",
+                minLength: { value: 8, message: "Password must be at least 8 characters." },
                 validate: {
-                  hasUpperCase: (value) => /[A-Z]/.test(value) || "Include an uppercase letter",
-                  hasLowerCase: (value) => /[a-z]/.test(value) || "Include a lowercase letter",
-                  hasNumber: (value) => /\d/.test(value) || "Include a number",
-                  hasSpecialChar: (value) => /[!@#$%^&*(),.?":{}|<>]/.test(value) || "Include a special character"
+                  hasUpperCase: (value) => /[A-Z]/.test(value) || "Include an uppercase letter.",
+                  hasLowerCase: (value) => /[a-z]/.test(value) || "Include a lowercase letter.",
+                  hasNumber: (value) => /\d/.test(value) || "Include a number.",
                 }
               })}
             />
@@ -615,79 +687,83 @@ function RegisterCard() {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute inset-y-0 right-2 flex items-center rounded px-2 text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="absolute inset-y-0 right-1 flex min-w-[40px] items-center justify-center rounded text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
             >
               <EyeToggleIcon visible={showPassword} />
             </button>
           </div>
-          {errors.password && <p className="mt-1.5 text-xs text-red-500">{errors.password.message}</p>}
-          <div className="mt-2 flex items-center gap-2">
-            <div className="flex flex-1 gap-1">
-              {rules.map((r, i) => (
-                <span key={r.label} className={`h-1 flex-1 rounded-full transition-colors ${i < strength ? "bg-[#58B884]" : "bg-muted"}`} />
-              ))}
+          <FieldError id="reg-password-err" message={errors.password?.message} />
+          {password.length > 0 && (
+            <div className="mt-1.5 flex items-center gap-2">
+              <div className="flex flex-1 gap-1">
+                {rules.map((r, i) => (
+                  <span key={r.label} className={`h-1 flex-1 rounded-full transition-colors ${i < strength ? "bg-[#58B884]" : "bg-muted"}`} />
+                ))}
+              </div>
+              <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                {strength}/5{strengthLabel ? ` · ${strengthLabel}` : ""}
+              </span>
             </div>
-            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-              {strength}/5{strengthLabel ? ` · ${strengthLabel}` : ""}
-            </span>
-          </div>
+          )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1.5 text-foreground">Confirm password</label>
+          <label htmlFor="reg-confirm" className="block text-sm font-medium mb-1 text-foreground">Confirm password</label>
           <div className="relative">
             <input
+              id="reg-confirm"
               type={showConfirm ? "text" : "password"}
+              autoComplete="new-password"
               className={`${inputClass(!!errors.confirmPassword)} pr-12`}
-              placeholder="Confirm password"
+              placeholder="Re-enter password"
               aria-invalid={!!errors.confirmPassword}
+              aria-describedby={errors.confirmPassword ? "reg-confirm-err" : undefined}
               {...register("confirmPassword", {
-                required: "Confirm your password",
-                validate: (v) => v === password || "Passwords do not match"
+                required: "Confirm your password.",
+                validate: (v) => v === password || "Passwords do not match."
               })}
             />
             <button
               type="button"
               onClick={() => setShowConfirm((v) => !v)}
               aria-label={showConfirm ? "Hide confirmation" : "Show confirmation"}
-              className="absolute inset-y-0 right-2 flex items-center rounded px-2 text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="absolute inset-y-0 right-1 flex min-w-[40px] items-center justify-center rounded text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
             >
               <EyeToggleIcon visible={showConfirm} />
             </button>
           </div>
-          {errors.confirmPassword && <p className="mt-1.5 text-xs text-red-500">{errors.confirmPassword.message}</p>}
+          <FieldError id="reg-confirm-err" message={errors.confirmPassword?.message} />
         </div>
 
-        <div className="sm:col-span-2 pt-1">
-          <label className="flex items-start gap-3 text-sm cursor-pointer">
+        <div className="sm:col-span-2 pt-0.5">
+          <label className="flex items-start gap-2.5 text-sm cursor-pointer">
             <input
               type="checkbox"
-              className="h-4 w-4 mt-0.5 rounded border-border text-primary focus:ring-primary/30"
+              className="h-4 w-4 mt-0.5 rounded border-border accent-[#FD7B41] focus:ring-primary/30"
               aria-invalid={!!errors.agree}
-              {...register("agree", { required: "You must agree to the Terms & Conditions and Privacy Policy" })}
+              aria-describedby={errors.agree ? "reg-agree-err" : undefined}
+              {...register("agree", { required: "Agree to the Terms & Conditions and Privacy Policy to continue." })}
             />
             <span className="text-muted-foreground">
               I agree to the <Link href="/terms" className="text-foreground underline underline-offset-4 decoration-border hover:text-primary font-medium transition-colors">Terms &amp; Conditions</Link> and <Link href="/privacy" className="text-foreground underline underline-offset-4 decoration-border hover:text-primary font-medium transition-colors">Privacy Policy</Link>
             </span>
           </label>
-          {errors.agree && <p className="mt-1.5 text-xs text-red-500">{errors.agree.message as string}</p>}
+          <FieldError id="reg-agree-err" message={errors.agree?.message as string | undefined} />
         </div>
 
-        <div className="sm:col-span-2">
+        <div className="sm:col-span-2 pt-1">
           <button
             type="submit"
-            disabled={!agreed || isSubmitting}
-            className="mx-auto block w-full max-w-xs rounded-lg bg-primary text-primary-foreground py-2 text-sm font-semibold hover:bg-primary-hover active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
+            disabled={isSubmitting}
+            className="inline-flex w-full min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground py-2.5 text-base font-medium hover:bg-primary-hover active:scale-[0.98] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {isSubmitting ? "Creating account..." : "Create account"}
+            {isSubmitting && (
+              <span className="h-4 w-4 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin" aria-hidden="true" />
+            )}
+            {isSubmitting ? "Creating account…" : "Create account"}
           </button>
-          {!agreed && <p className="mt-2 text-xs text-muted-foreground text-center">Agree to the Terms &amp; Privacy Policy to continue.</p>}
         </div>
       </motion.form>
-
-      <div className="mt-5">
-        <GoogleSignInButton mode="signup" />
-      </div>
     </div>
   );
 }

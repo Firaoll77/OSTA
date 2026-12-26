@@ -26,6 +26,50 @@ function hashResetToken(token) {
 }
 
 const ETHIOPIAN_PHONE_REGEX = /^(\+251|0)[79]\d{8}$/;
+const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+// Simple in-memory per-IP rate limiter for auth endpoints (no external deps)
+const authBuckets = new Map();
+function createRateLimiter(maxRequests, windowMs) {
+  return (req, res, next) => {
+    const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown')
+      .split(',')[0]
+      .trim();
+    const key = `${req.path}:${ip}`;
+    const now = Date.now();
+    const entry = authBuckets.get(key);
+
+    if (!entry || now > entry.resetAt) {
+      authBuckets.set(key, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+
+    if (entry.count >= maxRequests) {
+      const retryAfter = Math.ceil((entry.resetAt - now) / 1000);
+      res.setHeader('Retry-After', String(retryAfter));
+      return res.status(429).json({
+        error: `Too many requests. Please wait ${retryAfter} seconds and try again.`,
+      });
+    }
+
+    entry.count += 1;
+    return next();
+  };
+}
+
+const loginLimiter = createRateLimiter(12, 15 * 60 * 1000);
+const registerLimiter = createRateLimiter(8, 15 * 60 * 1000);
+const forgotLimiter = createRateLimiter(5, 15 * 60 * 1000);
+
+function normalizePhone(raw) {
+  if (typeof raw !== 'string') return '';
+  // Strip spaces, dashes, parentheses so formatted inputs like "0912 345 678" work cleanly
+  return raw.replace(/[\s\-()]/g, '').trim();
+}
+
+function sanitizeLog(val) {
+  return String(val || '').replace(/[\r\n]/g, ' ').slice(0, 120);
+}
 
 async function resolveUniversity(universityName) {
   const trimmed = typeof universityName === 'string' ? universityName.trim() : '';
@@ -87,45 +131,94 @@ async function buildUserPayload(user, resolvedUniversityName) {
   };
 }
 
-router.post('/register', async (req, res) => {
-  const { name, email, password, role, universityName, phone, department } = req.body;
-  if (!name || !email || !password) return res.status(400).json({ error: 'Missing fields' });
+router.post('/register', registerLimiter, async (req, res) => {
+  try {
+    // Explicit allow-list only — prevents mass assignment (never trust req.body.role or _id)
+    const rawName = req.body?.name;
+    const rawEmail = req.body?.email;
+    const rawPassword = req.body?.password;
+    const rawUniversityName = req.body?.universityName;
+    const rawPhone = req.body?.phone;
+    const rawDepartment = req.body?.department;
 
-  const normalizedEmail = String(email).trim().toLowerCase();
-  const existing = await User.findOne({ email: normalizedEmail }) || await User.findOne({ email });
-  if (existing) return res.status(400).json({ error: 'Email already in use' });
-  
-  const { universityId, universityCode, universityName: resolvedUniName } = await resolveUniversity(universityName);
+    if (typeof rawName !== 'string' || typeof rawEmail !== 'string' || typeof rawPassword !== 'string') {
+      return res.status(400).json({ error: 'Name, email, and password are required.' });
+    }
 
-  const passwordHash = await bcrypt.hash(password, 12);
-  const user = new User({ 
-    name, 
-    email: normalizedEmail, 
-    passwordHash, 
-    role: role || 'student', 
-    universityId, 
-    universityCode,
-    phone,
-    department: typeof department === 'string' ? department.trim() : ''
-  });
-  await user.save();
-  
-  const token = signAuthToken(user);
-  res.json({ ok: true, user: await buildUserPayload(user, resolvedUniName), token });
+    const name = rawName.trim().slice(0, 120);
+    const normalizedEmail = rawEmail.trim().toLowerCase();
+    const phone = normalizePhone(rawPhone);
+    const department = typeof rawDepartment === 'string' ? rawDepartment.trim().slice(0, 120) : '';
+    const universityName = typeof rawUniversityName === 'string' ? rawUniversityName.trim().slice(0, 160) : '';
+
+    if (name.length < 2) {
+      return res.status(400).json({ error: 'Please enter your full name (at least 2 characters).' });
+    }
+    if (!EMAIL_REGEX.test(normalizedEmail)) {
+      return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+    if (rawPassword.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters long.' });
+    }
+    if (!/[A-Z]/.test(rawPassword) || !/[a-z]/.test(rawPassword) || !/\d/.test(rawPassword)) {
+      return res.status(400).json({ error: 'Password must include uppercase, lowercase, and a number.' });
+    }
+    if (phone && !ETHIOPIAN_PHONE_REGEX.test(phone)) {
+      return res.status(400).json({ error: 'Enter a valid Ethiopian mobile number (e.g. 0912 345 678).' });
+    }
+
+    const existing = await User.findOne({ email: normalizedEmail });
+    if (existing) {
+      return res.status(409).json({ error: 'An account with this email already exists.' });
+    }
+
+    const { universityId, universityCode, universityName: resolvedUniName } = await resolveUniversity(universityName);
+
+    const passwordHash = await bcrypt.hash(rawPassword, 12);
+    const user = new User({
+      name,
+      email: normalizedEmail,
+      passwordHash,
+      role: 'student', // Always enforce lowest-privilege role on public signup
+      universityId,
+      universityCode,
+      phone,
+      department,
+    });
+    await user.save();
+
+    const token = signAuthToken(user);
+    return res.status(201).json({ ok: true, user: await buildUserPayload(user, resolvedUniName), token });
+  } catch (err) {
+    console.error('Register error:', sanitizeLog(err?.message));
+    return res.status(500).json({ error: 'Unable to create account right now. Please try again.' });
+  }
 });
 
-router.post('/login', async (req, res) => {
-  const { email, password } = req.body;
-  const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
-  const user = await User.findOne({ email: normalizedEmail }) || await User.findOne({ email });
-  if (!user) return res.status(401).json({ error: 'Invalid credentials' });
-  if (!user.passwordHash) {
-    return res.status(401).json({ error: 'This account uses Google Sign-In. Continue with Google or reset your password.' });
+router.post('/login', loginLimiter, async (req, res) => {
+  try {
+    const rawEmail = req.body?.email;
+    const rawPassword = req.body?.password;
+
+    if (typeof rawEmail !== 'string' || typeof rawPassword !== 'string' || !rawEmail.trim() || !rawPassword) {
+      return res.status(400).json({ error: 'Email and password are required.' });
+    }
+
+    const normalizedEmail = rawEmail.trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail });
+    if (!user) return res.status(401).json({ error: 'Invalid email or password.' });
+    if (!user.passwordHash) {
+      return res.status(401).json({ error: 'This account uses Google Sign-In. Continue with Google or reset your password.' });
+    }
+    const valid = await bcrypt.compare(rawPassword, user.passwordHash);
+    if (!valid) return res.status(401).json({ error: 'Invalid email or password.' });
+
+    const token = signAuthToken(user);
+    return res.json({ ok: true, user: await buildUserPayload(user), token });
+  } catch (err) {
+    console.error('Login error:', sanitizeLog(err?.message));
+    return res.status(500).json({ error: 'Unable to sign in right now. Please try again.' });
   }
-  const valid = await bcrypt.compare(password, user.passwordHash);
-  if (!valid) return res.status(401).json({ error: 'Invalid credentials' });
-  const token = signAuthToken(user);
-  res.json({ ok: true, user: await buildUserPayload(user), token });
 });
 
 router.post('/google', async (req, res) => {
@@ -202,9 +295,9 @@ router.put('/profile', auth, async (req, res) => {
     }
 
     if (phone !== undefined) {
-      const normalizedPhone = typeof phone === 'string' ? phone.trim() : '';
+      const normalizedPhone = normalizePhone(phone);
       if (normalizedPhone && !ETHIOPIAN_PHONE_REGEX.test(normalizedPhone)) {
-        return res.status(400).json({ error: 'Invalid Ethiopian phone number format (+2519xxxxxxxx or 09xxxxxxxx)' });
+        return res.status(400).json({ error: 'Invalid Ethiopian phone number format (+251 9XX XXX XXX or 09XX XXX XXX)' });
       }
     }
 
@@ -289,7 +382,7 @@ router.put('/password', auth, async (req, res) => {
 });
 
 // Forgot password - generate reset token and email reset link
-router.post('/forgot-password', async (req, res) => {
+router.post('/forgot-password', forgotLimiter, async (req, res) => {
   try {
     const { email } = req.body;
     if (!email) return res.status(400).json({ error: 'Email is required' });
