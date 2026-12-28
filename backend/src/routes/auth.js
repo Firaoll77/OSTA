@@ -6,7 +6,7 @@ const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/user');
 const University = require('../models/university');
 const auth = require('../middleware/auth');
-const { sendPasswordResetEmail } = require('../utils/email');
+const { sendPasswordResetEmail, sendVerificationEmail } = require('../utils/email');
 
 const router = express.Router();
 const googleClient = process.env.GOOGLE_CLIENT_ID
@@ -126,6 +126,7 @@ async function buildUserPayload(user, resolvedUniversityName) {
     universityCode: user.universityCode || null,
     universityName: universityName || '',
     studentId: user.studentId || '',
+    emailVerified: Boolean(user.emailVerified),
     authProvider: user.authProvider || 'local',
     hasPassword: Boolean(user.passwordHash)
   };
@@ -175,6 +176,7 @@ router.post('/register', registerLimiter, async (req, res) => {
     const { universityId, universityCode, universityName: resolvedUniName } = await resolveUniversity(universityName);
 
     const passwordHash = await bcrypt.hash(rawPassword, 12);
+    const verifyToken = crypto.randomBytes(32).toString('hex');
     const user = new User({
       name,
       email: normalizedEmail,
@@ -184,11 +186,29 @@ router.post('/register', registerLimiter, async (req, res) => {
       universityCode,
       phone,
       department,
+      emailVerified: false,
+      emailVerificationToken: hashResetToken(verifyToken),
+      emailVerificationExpires: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
     await user.save();
 
+    const frontendBase = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, '');
+    const verifyUrl = `${frontendBase}/verify-email?token=${verifyToken}`;
+    let verificationEmailSent = false;
+    try {
+      const mailResult = await sendVerificationEmail(user, verifyUrl);
+      verificationEmailSent = Boolean(mailResult?.sent);
+    } catch (mailErr) {
+      console.error('Failed to send verification email:', sanitizeLog(mailErr?.message));
+    }
+
     const token = signAuthToken(user);
-    return res.status(201).json({ ok: true, user: await buildUserPayload(user, resolvedUniName), token });
+    return res.status(201).json({
+      ok: true,
+      user: await buildUserPayload(user, resolvedUniName),
+      token,
+      verificationEmailSent,
+    });
   } catch (err) {
     console.error('Register error:', sanitizeLog(err?.message));
     return res.status(500).json({ error: 'Unable to create account right now. Please try again.' });
@@ -449,6 +469,71 @@ router.post('/reset-password', async (req, res) => {
   } catch (e) {
     console.error('Reset password error:', e);
     res.status(500).json({ error: 'Failed to reset password' });
+  }
+});
+
+// Verify email with token
+router.post('/verify-email', forgotLimiter, async (req, res) => {
+  try {
+    const rawToken = req.body?.token;
+    if (typeof rawToken !== 'string' || !rawToken.trim()) {
+      return res.status(400).json({ error: 'Verification token is required.' });
+    }
+
+    const hashed = hashResetToken(rawToken.trim());
+    const user = await User.findOne({
+      emailVerificationToken: hashed,
+      emailVerificationExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      return res.status(400).json({ error: 'This verification link is invalid or has expired.' });
+    }
+
+    user.emailVerified = true;
+    user.emailVerificationToken = undefined;
+    user.emailVerificationExpires = undefined;
+    await user.save();
+
+    return res.json({ ok: true, message: 'Email verified successfully.', user: await buildUserPayload(user) });
+  } catch (e) {
+    console.error('Verify email error:', sanitizeLog(e?.message));
+    return res.status(500).json({ error: 'Unable to verify email right now.' });
+  }
+});
+
+// Resend verification email
+router.post('/resend-verification', forgotLimiter, async (req, res) => {
+  try {
+    const rawEmail = req.body?.email;
+    if (typeof rawEmail !== 'string' || !rawEmail.trim()) {
+      return res.status(400).json({ error: 'Email is required.' });
+    }
+
+    const normalizedEmail = rawEmail.trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail });
+    if (!user || user.emailVerified) {
+      return res.json({ ok: true, message: 'If an unverified account exists for that email, a new verification link has been sent.' });
+    }
+
+    const verifyToken = crypto.randomBytes(32).toString('hex');
+    user.emailVerificationToken = hashResetToken(verifyToken);
+    user.emailVerificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    await user.save();
+
+    const frontendBase = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, '');
+    const verifyUrl = `${frontendBase}/verify-email?token=${verifyToken}`;
+
+    try {
+      await sendVerificationEmail(user, verifyUrl);
+    } catch (mailErr) {
+      console.error('Failed to resend verification email:', sanitizeLog(mailErr?.message));
+    }
+
+    return res.json({ ok: true, message: 'If an unverified account exists for that email, a new verification link has been sent.' });
+  } catch (e) {
+    console.error('Resend verification error:', sanitizeLog(e?.message));
+    return res.status(500).json({ error: 'Unable to send verification email right now.' });
   }
 });
 

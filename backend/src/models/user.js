@@ -12,6 +12,9 @@ const userSchema = new mongoose.Schema({
   phone: { type: String },
   department: { type: String },
   studentId: { type: String },
+  emailVerified: { type: Boolean, default: false },
+  emailVerificationToken: { type: String },
+  emailVerificationExpires: { type: Date },
   resetPasswordToken: { type: String },
   resetPasswordExpires: { type: Date },
   createdAt: { type: Date, default: Date.now }

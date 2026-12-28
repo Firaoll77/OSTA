@@ -484,7 +484,6 @@ function RegisterCard() {
         password: data.password,
         phone: data.phone.replace(/[\s\-()]/g, ''),
         department: (data.department || '').trim(),
-        role: 'student',
         universityName: universityName, // Send university name instead of ID
       };
       const res = await fetch(`${API}/auth/register`, {
@@ -494,7 +493,11 @@ function RegisterCard() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Registration failed');
-      toast.success('Account created. Redirecting...');
+      toast.success(
+        json.verificationEmailSent
+          ? 'Account created. Check your email to verify your address.'
+          : 'Account created. Redirecting…'
+      );
       localStorage.setItem('token', json.token);
       localStorage.setItem('user', JSON.stringify(json.user));
       setTimeout(() => {

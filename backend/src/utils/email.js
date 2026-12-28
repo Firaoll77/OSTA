@@ -278,7 +278,52 @@ const sendPasswordResetEmail = async (user, resetUrl) => {
   return { sent: true, provider: 'smtp' };
 };
 
+const sendVerificationEmail = async (user, verifyUrl) => {
+  const from = process.env.SMTP_FROM || process.env.SMTP_USER || 'noreply@osta.gov.et';
+  const recipientName = user.name || 'Student';
+  const subject = 'OSTA Internship Portal — Verify Your Email';
+  const text = `Hello ${recipientName},\n\nWelcome to the OSTA Internship Portal. Verify your email address using this link (expires in 24 hours):\n${verifyUrl}\n\nIf you did not create this account, ignore this email.`;
+  const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Verify Your OSTA Email</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #1B1D20; background: #f5f5f4; padding: 24px;">
+  <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 10px; padding: 28px; border: 1px solid #e5e5e5;">
+    <h2 style="margin: 0 0 12px; color: #1B1D20;">Verify your email address</h2>
+    <p>Hello ${recipientName},</p>
+    <p>Thanks for registering on the OSTA Internship Portal. Click the button below to confirm your email address. This link expires in <strong>24 hours</strong>.</p>
+    <p style="margin: 24px 0;">
+      <a href="${verifyUrl}" style="display: inline-block; background: #FD7B41; color: #18191B; text-decoration: none; font-weight: 600; padding: 12px 22px; border-radius: 8px;">
+        Verify Email
+      </a>
+    </p>
+    <p style="font-size: 13px; color: #525252;">If the button does not work, copy and paste this URL into your browser:</p>
+    <p style="font-size: 12px; word-break: break-all; color: #525252;">${verifyUrl}</p>
+    <hr style="border: none; border-top: 1px solid #e5e5e5; margin: 20px 0;" />
+    <p style="font-size: 12px; color: #737373;">If you did not create this account, you can safely ignore this email.</p>
+  </div>
+</body>
+</html>
+  `;
+
+  if (process.env.BREVO_API_KEY) {
+    return await sendViaBrevoApi({ from, to: user.email, subject, text, html });
+  }
+
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    console.warn('Neither BREVO_API_KEY nor SMTP_USER/SMTP_PASS configured; skipping verification email send.');
+    return { sent: false, reason: 'smtp_unconfigured' };
+  }
+
+  await transporter.sendMail({ from, to: user.email, subject, text, html });
+  return { sent: true, provider: 'smtp' };
+};
+
 module.exports = {
   sendApprovalTemplateEmail,
-  sendPasswordResetEmail
+  sendPasswordResetEmail,
+  sendVerificationEmail
 };
