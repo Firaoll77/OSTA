@@ -7,11 +7,50 @@ const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp.gmail.com',
   port: Number(process.env.SMTP_PORT || 587),
   secure: process.env.SMTP_SECURE === 'true',
+  connectionTimeout: 10000,
+  greetingTimeout: 10000,
+  socketTimeout: 15000,
   auth: {
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS
   }
 });
+
+const sendViaBrevoApi = async ({ from, to, subject, text, html }) => {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) return null;
+
+  const fetchFn = global.fetch || require('node-fetch');
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+
+  try {
+    const res = await fetchFn('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'accept': 'application/json',
+        'content-type': 'application/json',
+        'api-key': apiKey,
+      },
+      body: JSON.stringify({
+        sender: { email: from, name: 'OSTA Internship Portal' },
+        to: [{ email: to }],
+        subject,
+        textContent: text,
+        htmlContent: html,
+      }),
+      signal: controller.signal,
+    });
+
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error(`Brevo API error (${res.status}): ${body}`);
+    }
+    return { sent: true, provider: 'brevo_api' };
+  } finally {
+    clearTimeout(timeout);
+  }
+};
 
 const sendApprovalTemplateEmail = async (application, admin, comment) => {
   console.log('=== Starting Email Sending Process ===');
@@ -188,12 +227,10 @@ const sendApprovalTemplateEmail = async (application, admin, comment) => {
 };
 
 const sendPasswordResetEmail = async (user, resetUrl) => {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-    console.warn('SMTP_USER/SMTP_PASS not configured; skipping password reset email send.');
-    return { sent: false, reason: 'smtp_unconfigured' };
-  }
-
+  const from = process.env.SMTP_FROM || process.env.SMTP_USER || 'noreply@osta.gov.et';
   const recipientName = user.name || 'Student';
+  const subject = 'OSTA Internship Portal — Reset Your Password';
+  const text = `Hello ${recipientName},\n\nReset your OSTA Internship Portal password using this link (expires in 1 hour):\n${resetUrl}\n\nIf you did not request this, ignore this email.`;
   const html = `
 <!DOCTYPE html>
 <html>
@@ -220,15 +257,25 @@ const sendPasswordResetEmail = async (user, resetUrl) => {
 </html>
   `;
 
+  // Prefer Brevo HTTPS API (port 443) when configured — never blocked on Render free tier
+  if (process.env.BREVO_API_KEY) {
+    return await sendViaBrevoApi({ from, to: user.email, subject, text, html });
+  }
+
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    console.warn('Neither BREVO_API_KEY nor SMTP_USER/SMTP_PASS configured; skipping password reset email send.');
+    return { sent: false, reason: 'smtp_unconfigured' };
+  }
+
   await transporter.sendMail({
-    from: process.env.SMTP_FROM || process.env.SMTP_USER || 'noreply@osta.gov.et',
+    from,
     to: user.email,
-    subject: 'OSTA Internship Portal — Reset Your Password',
-    text: `Hello ${recipientName},\n\nReset your OSTA Internship Portal password using this link (expires in 1 hour):\n${resetUrl}\n\nIf you did not request this, ignore this email.`,
+    subject,
+    text,
     html
   });
 
-  return { sent: true };
+  return { sent: true, provider: 'smtp' };
 };
 
 module.exports = {
