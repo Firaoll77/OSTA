@@ -7,6 +7,7 @@ const documentSchema = new mongoose.Schema({
   mimeType: { type: String },
   size: { type: Number },
   storagePath: { type: String, required: true },
+  storageProvider: { type: String, enum: ['local', 'supabase'], default: 'local' },
   docType: { type: String, enum: ['id_card','transcript','uni_form','other'], default: 'other' },
   uploadedAt: { type: Date, default: Date.now }
 });

@@ -7,24 +7,28 @@ const fs = require('fs');
 const Application = require('../models/application');
 const Document = require('../models/document');
 const auth = require('../middleware/auth');
+const { uploadFile, downloadFile } = require('../utils/storage');
 
 const router = express.Router();
 
-// storage
-const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads');
-if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+const ALLOWED_MIME_TYPES = new Set([
+  'application/pdf',
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+]);
 
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, UPLOAD_DIR);
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
+      return cb(new Error('Only PDF, JPG, PNG, and WebP files are allowed.'));
+    }
+    cb(null, true);
   },
-  filename: function (req, file, cb) {
-    const unique = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    cb(null, unique + '-' + file.originalname.replace(/[^a-zA-Z0-9.\-]/g, '_'));
-  }
 });
-
-const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
 
 // Get application statistics (public endpoint) - MUST be before any routes with /:id
 router.get('/stats', async (req, res) => {
@@ -116,31 +120,52 @@ router.post('/:id/submit', auth, async (req, res) => {
 
 // Upload document for application
 router.post('/:id/documents', auth, upload.single('file'), async (req, res) => {
-  const app = await Application.findById(req.params.id);
-  if (!app) return res.status(404).json({ error: 'Application not found' });
-  if (!app.studentId.equals(req.user._id)) return res.status(403).json({ error: 'Forbidden' });
-  const file = req.file;
-  if (!file) return res.status(400).json({ error: 'No file uploaded' });
-  const doc = new Document({ applicationId: app._id, uploaderId: req.user._id, filename: file.originalname, mimeType: file.mimetype, size: file.size, storagePath: path.relative(process.cwd(), file.path) });
-  await doc.save();
-
-  // notify admin if missing docs uploaded (basic heuristic: always notify for now)
   try {
-    const { createNotification } = require('../utils/notify');
-    const User = require('../models/user');
-    const admins = await User.find({ role: { $in: ['admin','osta'] } }).select('_id');
-    for (const a of admins) {
-      await createNotification(a._id, {
-        type: 'admin_document_uploaded',
-        title: 'Document uploaded',
-        message: `${req.user.name || req.user.email} uploaded ${file.originalname}`,
-        related: { applicationId: app._id },
-        action: { label: 'View', url: `/admin/applications/${app._id}` }
-      });
-    }
-  } catch (e) { console.error('Notify error', e); }
+    const app = await Application.findById(req.params.id);
+    if (!app) return res.status(404).json({ error: 'Application not found' });
+    if (!app.studentId.equals(req.user._id)) return res.status(403).json({ error: 'Forbidden' });
+    const file = req.file;
+    if (!file) return res.status(400).json({ error: 'No file uploaded' });
 
-  res.json({ ok: true, document: doc });
+    const stored = await uploadFile({
+      buffer: file.buffer,
+      originalname: file.originalname,
+      mimeType: file.mimetype,
+      folder: `applications/${app._id}`,
+    });
+
+    const doc = new Document({
+      applicationId: app._id,
+      uploaderId: req.user._id,
+      filename: file.originalname,
+      mimeType: file.mimetype,
+      size: file.size,
+      storagePath: stored.storagePath,
+      storageProvider: stored.storageProvider,
+    });
+    await doc.save();
+
+    // notify admin if missing docs uploaded (basic heuristic: always notify for now)
+    try {
+      const { createNotification } = require('../utils/notify');
+      const User = require('../models/user');
+      const admins = await User.find({ role: { $in: ['admin','osta'] } }).select('_id');
+      for (const a of admins) {
+        await createNotification(a._id, {
+          type: 'admin_document_uploaded',
+          title: 'Document uploaded',
+          message: `${req.user.name || req.user.email} uploaded ${file.originalname}`,
+          related: { applicationId: app._id },
+          action: { label: 'View', url: `/admin/applications/${app._id}` }
+        });
+      }
+    } catch (e) { console.error('Notify error', e); }
+
+    res.json({ ok: true, document: doc });
+  } catch (err) {
+    console.error('Upload document error:', err);
+    res.status(500).json({ error: err.message || 'Failed to upload document' });
+  }
 });
 
 // Upload additional documents for applications requesting more docs
@@ -169,13 +194,20 @@ router.post('/:id/upload-additional', auth, upload.fields([
     for (const [fieldName, fileArray] of Object.entries(files)) {
       if (fileArray && fileArray.length > 0) {
         const file = fileArray[0];
+        const stored = await uploadFile({
+          buffer: file.buffer,
+          originalname: file.originalname,
+          mimeType: file.mimetype,
+          folder: `applications/${app._id}`,
+        });
         const doc = new Document({
           applicationId: app._id,
           uploaderId: req.user._id,
           filename: file.originalname,
           mimeType: file.mimetype,
           size: file.size,
-          storagePath: path.relative(process.cwd(), file.path)
+          storagePath: stored.storagePath,
+          storageProvider: stored.storageProvider,
         });
         await doc.save();
         savedDocs.push(doc);
@@ -237,20 +269,29 @@ router.get('/:id/documents', auth, async (req, res) => {
 
 // Download a document by id
 router.get('/documents/:docId/download', auth, async (req, res) => {
-  const doc = await Document.findById(req.params.docId).populate('applicationId');
-  if (!doc) return res.status(404).json({ error: 'Document not found' });
-  const app = doc.applicationId;
-  // permission checks - admin and osta can access all
-  if (req.user.role === 'student' && !app.studentId.equals(req.user._id)) return res.status(403).json({ error: 'Forbidden' });
-  if (req.user.role === 'university' && req.user.universityId && !app.universityId.equals(req.user.universityId)) return res.status(403).json({ error: 'Forbidden' });
-  if (!['admin', 'osta', 'student', 'university'].includes(req.user.role)) return res.status(403).json({ error: 'Forbidden' });
-  // stream file
-  const filePath = path.join(process.cwd(), doc.storagePath);
-  if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'File not found on disk' });
-  res.setHeader('Content-Type', doc.mimeType || 'application/octet-stream');
-  res.setHeader('Content-Disposition', `attachment; filename="${doc.filename.replace(/\"/g, '')}"`);
-  const stream = fs.createReadStream(filePath);
-  stream.pipe(res);
+  try {
+    const doc = await Document.findById(req.params.docId).populate('applicationId');
+    if (!doc) return res.status(404).json({ error: 'Document not found' });
+    const app = doc.applicationId;
+    // permission checks - admin and osta can access all
+    if (req.user.role === 'student' && !app.studentId.equals(req.user._id)) return res.status(403).json({ error: 'Forbidden' });
+    if (req.user.role === 'university' && req.user.universityId && !app.universityId.equals(req.user.universityId)) return res.status(403).json({ error: 'Forbidden' });
+    if (!['admin', 'osta', 'student', 'university'].includes(req.user.role)) return res.status(403).json({ error: 'Forbidden' });
+
+    const buffer = await downloadFile({
+      storagePath: doc.storagePath,
+      storageProvider: doc.storageProvider,
+    });
+    if (!buffer) return res.status(404).json({ error: 'File not found in storage' });
+
+    const safeDownloadName = String(doc.filename || 'document').replace(/["\r\n]/g, '');
+    res.setHeader('Content-Type', doc.mimeType || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeDownloadName}"`);
+    res.send(buffer);
+  } catch (err) {
+    console.error('Download document error:', err);
+    res.status(500).json({ error: 'Failed to download document' });
+  }
 });
 
 // Get application (role-based)
